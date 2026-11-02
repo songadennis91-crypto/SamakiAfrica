@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bgRaila" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff7700"/>
+      <stop offset="100%" stop-color="#0047ab"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="58" fill="url(#bgRaila)" stroke="#0d2b45" stroke-width="3"/>
+  <!-- Head & Torso -->
+  <circle cx="60" cy="46" r="22" fill="#4d2e1f"/>
+  <!-- Fedora Hat -->
+  <ellipse cx="60" cy="30" rx="26" ry="6" fill="#2d3748"/>
+  <path d="M 42 30 C 42 16 78 16 78 30 Z" fill="#1a202c"/>
+  <!-- Beard -->
+  <path d="M 52 56 Q 60 66 68 56 Z" fill="#e2e8f0"/>
+  <!-- Blue Suit & Orange Tie -->
+  <path d="M 28 108 C 30 78 50 72 60 72 C 70 72 90 78 92 108 Z" fill="#0c2340"/>
+  <polygon points="56,73 64,73 62,98 60,102 58,98" fill="#ff7700"/>
+  <polygon points="54,72 60,78 58,72" fill="#fff"/>
+  <polygon points="66,72 60,78 62,72" fill="#fff"/>
+</svg>

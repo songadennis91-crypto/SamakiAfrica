@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bgRuto" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd700"/>
+      <stop offset="100%" stop-color="#008443"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="58" fill="url(#bgRuto)" stroke="#0d2b45" stroke-width="3"/>
+  <!-- Head & Torso Silhouette -->
+  <circle cx="60" cy="46" r="22" fill="#5c3826"/>
+  <!-- Glasses -->
+  <rect x="46" y="42" width="12" height="9" rx="2" fill="none" stroke="#222" stroke-width="2"/>
+  <rect x="62" y="42" width="12" height="9" rx="2" fill="none" stroke="#222" stroke-width="2"/>
+  <line x1="58" y1="46" x2="62" y2="46" stroke="#222" stroke-width="2"/>
+  <!-- Smile -->
+  <path d="M 52 57 Q 60 63 68 57" stroke="#fff" stroke-width="2" fill="none"/>
+  <!-- Suit & Yellow Tie -->
+  <path d="M 28 108 C 30 78 50 72 60 72 C 70 72 90 78 92 108 Z" fill="#1b2a47"/>
+  <polygon points="56,73 64,73 62,98 60,102 58,98" fill="#ffd700"/>
+  <polygon points="54,72 60,78 58,72" fill="#fff"/>
+  <polygon points="66,72 60,78 62,72" fill="#fff"/>
+</svg>

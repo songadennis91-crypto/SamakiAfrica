@@ -1,0 +1,45 @@
+{
+  "name": "Kenya Electoral Integrity & Secure Voting Platform",
+  "short_name": "Kenya Voting",
+  "description": "Verified Citizens, Trusted Elections, A Stronger Kenya. Secure One-Person-One-Vote cryptographic voting platform.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d2b45",
+  "theme_color": "#0d2b45",
+  "categories": ["government", "elections", "utilities"],
+  "icons": [
+    {
+      "src": "assets/kenya_coat_of_arms.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/kenya_flag.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Register as Voter",
+      "short_name": "Register",
+      "description": "Register a verified Kenyan citizen to vote",
+      "url": "/index.html#voter-portal"
+    },
+    {
+      "name": "Live Tally & Results",
+      "short_name": "Results",
+      "description": "View live presidential and parliamentary vote tallies",
+      "url": "/index.html#results"
+    },
+    {
+      "name": "Candidates Directory",
+      "short_name": "Candidates",
+      "description": "Browse and nominate candidates",
+      "url": "/index.html#candidates"
+    }
+  ]
+}

@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kenya Electoral Integrity &amp; Secure Voting Platform</title>
+    <meta name="theme-color" content="#0d2b45">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kenya Voting">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="assets/kenya_coat_of_arms.svg">
+    <link rel="apple-touch-icon" href="assets/kenya_coat_of_arms.svg">
+    <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Primary Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Tricolor Kenya Ribbon -->
+    <div class="kenya-stripe"></div>
+
+    <!-- Official Platform Header -->
+    <header class="platform-header">
+        <div class="header-container">
+            <div class="brand-wrapper">
+                <img src="assets/kenya_coat_of_arms.svg" alt="Republic of Kenya Emblem" class="coat-of-arms">
+                <div class="brand-text">
+                    <h1>KENYA ELECTORAL INTEGRITY &amp; SECURE VOTING PLATFORM</h1>
+                    <div class="sub-pillars">Verified Citizens &nbsp;|&nbsp; Trusted Elections &nbsp;|&nbsp; A Stronger Kenya</div>
+                    <div class="motto">&ldquo;Your Vote. Your Future. Our Shared Responsibility.&rdquo;</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="header-actions">
+                    <button class="header-reg-btn header-reg-voter" onclick="openRegistrationModal()" title="Register as a new Kenyan Citizen Voter">
+                        <i class="fa-solid fa-user-plus"></i> Register Voter
+                    </button>
+                    <button class="header-reg-btn header-reg-candidate" onclick="openNominateCandidateModal()" title="Nominate an aspirant candidate">
+                        <i class="fa-solid fa-id-badge"></i> Nominate Candidate
+                    </button>
+                </div>
+                <div class="flag-badge">
+                    <img src="assets/kenya_flag.svg" alt="Kenyan Flag">
+                    <div class="flag-badge-text">
+                        Free &bull; Fair<br>Transparent
+                    </div>
+                </div>
+                <div class="user-session-pill" id="session-pill">
+                    <div class="user-avatar" id="user-avatar-icon"><i class="fa-solid fa-user"></i></div>
+                    <span id="session-user-label">Guest / Not Logged In</span>
+                    <button class="btn btn-outline" id="auth-action-btn" style="padding: 0.35rem 0.8rem; font-size: 0.88rem; margin-left: 0.5rem;" onclick="openAuthModal()">
+                        Sign In
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Prototype Educational Disclaimer -->
+    <div class="disclaimer-banner">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><strong>EDUCATIONAL PROTOTYPE SYSTEM:</strong> Built for electoral integrity engineering and cryptographic ballot secrecy demonstration. Uses mock data. Not affiliated with or certified by the IEBC.</span>
+    </div>
+
+    <!-- Simple Quick-Start Explainer Banner -->
+    <div class="simple-guide-banner">
+        <div class="simple-banner-content">
+            <div class="simple-banner-text">
+                <span class="simple-badge"><i class="fa-solid fa-lightbulb"></i> NEW HERE?</span>
+                <strong>Understand this voting system in 30 seconds:</strong>
+                <span class="simple-banner-sub">How your ID is verified, how your vote stays 100% secret, and how fraud is prevented.</span>
+            </div>
+            <div class="simple-banner-actions">
+                <button class="btn btn-success" onclick="openRegistrationModal()">
+                    <i class="fa-solid fa-user-plus"></i> Register to Vote
+                </button>
+                <button class="btn btn-primary" onclick="openNominateCandidateModal()">
+                    <i class="fa-solid fa-user-tie"></i> Nominate Candidate
+                </button>
+                <button class="btn btn-simple-guide" onclick="openSimpleGuideModal()">
+                    <i class="fa-solid fa-circle-question"></i> Explain Simply
+                </button>
+                <button class="btn btn-simple-tab" onclick="switchTab('tab-simple')">
+                    <i class="fa-solid fa-book-open"></i> Simple Guide Tab
+                </button>
+                <button class="btn btn-simple-demo" onclick="startQuickInteractiveDemo()">
+                    <i class="fa-solid fa-play"></i> 2-Min Demo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <div class="nav-bar-wrapper">
+        <nav class="nav-bar">
+            <button class="nav-tab-btn active" data-tab="tab-overview" onclick="switchTab('tab-overview')">
+                <i class="fa-solid fa-layer-group"></i> System Overview
+            </button>
+            <button class="nav-tab-btn nav-tab-highlight" data-tab="tab-simple" onclick="switchTab('tab-simple')">
+                <i class="fa-solid fa-lightbulb"></i> How It Works (Simple)
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-voter" onclick="switchTab('tab-voter')">
+                <i class="fa-solid fa-user-check"></i> Voter Portal &amp; Booth
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-candidates" onclick="switchTab('tab-candidates')">
+                <i class="fa-solid fa-users-viewfinder"></i> Candidates &amp; Aspirants <span class="badge-pill" id="nav-candidates-count">24</span>
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-admin" onclick="switchTab('tab-admin')">
+                <i class="fa-solid fa-gauge-high"></i> Admin Dashboard
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-parties" onclick="switchTab('tab-parties')">
+                <i class="fa-solid fa-flag"></i> Parties Register <span class="badge-pill" id="nav-parties-count">9</span>
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-results" onclick="switchTab('tab-results')">
+                <i class="fa-solid fa-chart-column"></i> Live Results
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-kevie" onclick="switchTab('tab-kevie')">
+                <i class="fa-solid fa-brain"></i> K-EVIE AI Engine <span class="badge-pill" id="kevie-badge">ACTIVE</span>
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-fraud" onclick="switchTab('tab-fraud')">
+                <i class="fa-solid fa-bullhorn"></i> Fraud Portal
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-audit" onclick="switchTab('tab-audit')">
+                <i class="fa-solid fa-link"></i> Audit Ledger
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-security" onclick="switchTab('tab-security')">
+                <i class="fa-solid fa-shield-halved"></i> Security Center
+            </button>
+        </nav>
+    </div>
+
+    <!-- Voter Journey Stepper (Dual Mode: Simple 3-Step vs Full 8-Step) -->
+    <section class="voter-journey-section">
+        <div class="journey-card">
+            <div class="journey-header">
+                <div>
+                    <h3><i class="fa-solid fa-route"></i> Voter Journey &mdash; From Check-In to Verified Results</h3>
+                    <div style="font-size: 0.92rem; color: var(--text-muted); margin-top: 0.2rem;">
+                        How a citizen casts a private ballot with 100% mathematical integrity
+                    </div>
+                </div>
+                <div class="stepper-mode-toggle">
+                    <button class="stepper-toggle-btn active" id="btn-stepper-simple" onclick="setStepperMode('simple')">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Simple 3-Step View
+                    </button>
+                    <button class="stepper-toggle-btn" id="btn-stepper-full" onclick="setStepperMode('full')">
+                        <i class="fa-solid fa-microchip"></i> Full 8-Step Chain
+                    </button>
+                </div>
+            </div>
+
+            <!-- Simple 3-Step Citizen Flow (Default) -->
+            <div class="stepper-grid stepper-grid-simple" id="stepper-simple-container">
+                <div class="step-card simple-step active">
+                    <div class="step-num">1</div>
+                    <div class="step-icon"><i class="fa-solid fa-id-card-clip"></i></div>
+                    <div class="step-title">1. Check-In &amp; Verify</div>
+                    <div class="step-desc">Show your National ID. Confirms you are an 18+ registered Kenyan citizen. Only genuine citizens can enter.</div>
+                </div>
+                <div class="step-card simple-step active">
+                    <div class="step-num">2</div>
+                    <div class="step-icon"><i class="fa-solid fa-box-archive"></i></div>
+                    <div class="step-title">2. Cast Secret Ballot</div>
+                    <div class="step-desc">Pick your candidate in total privacy. Just like a paper ballot box, your name is <strong>never</strong> attached to your vote.</div>
+                </div>
+                <div class="step-card simple-step active">
+                    <div class="step-num">3</div>
+                    <div class="step-icon"><i class="fa-solid fa-receipt"></i></div>
+                    <div class="step-title">3. Proof &amp; Verified Count</div>
+                    <div class="step-desc">Get a secret Receipt Code (`KE-VOTE-2026-XXXX`). Your status locks to "VOTED" to prevent double-voting, and results update live.</div>
+                </div>
+            </div>
+
+            <!-- Full 8-Step Cryptographic Flow (Detailed) -->
+            <div class="stepper-grid" id="stepper-full-container" style="display: none;">
+                <div class="step-card active">
+                    <div class="step-num">1</div>
+                    <div class="step-icon"><i class="fa-solid fa-address-card"></i></div>
+                    <div class="step-title">Identity Submission</div>
+                    <div class="step-desc">ID/Passport Credentials</div>
+                </div>
+                <div class="step-card active">
+                    <div class="step-num">2</div>
+                    <div class="step-icon"><i class="fa-solid fa-shield-heart"></i></div>
+                    <div class="step-title">Citizenship Check</div>
+                    <div class="step-desc">Nationality &amp; Residency</div>
+                </div>
+                <div class="step-card active">
+                    <div class="step-num">3</div>
+                    <div class="step-icon"><i class="fa-solid fa-database"></i></div>
+                    <div class="step-title">Voter Check</div>
+                    <div class="step-desc">Status &amp; Eligibility</div>
+                </div>
+                <div class="step-card active">
+                    <div class="step-num">4</div>
+                    <div class="step-icon"><i class="fa-solid fa-fingerprint"></i></div>
+                    <div class="step-title">Biometrics</div>
+                    <div class="step-desc">Face / Fingerprint Hash</div>
+                </div>
+                <div class="step-card active">
+                    <div class="step-num">5</div>
+                    <div class="step-icon"><i class="fa-solid fa-user-lock"></i></div>
+                    <div class="step-title">One-Person-One-Vote</div>
+                    <div class="step-desc">Zero Duplicate Voting</div>
+                </div>
+                <div class="step-card active">
+                    <div class="step-num">6</div>
+                    <div class="step-icon"><i class="fa-solid fa-box-archive"></i></div>
+                    <div class="step-title">Secure Ballot</div>
+                    <div class="step-desc">Encrypted Interface</div>
+                </div>
+                <div class="step-card active">
+                    <div class="step-num">7</div>
+                    <div class="step-icon"><i class="fa-solid fa-user-secret"></i></div>
+                    <div class="step-title">Ballot Secrecy</div>
+                    <div class="step-desc">PII Decoupled from Choice</div>
+                </div>
+                <div class="step-card active">
+                    <div class="step-num">8</div>
+                    <div class="step-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                    <div class="step-title">Results &amp; Audit</div>
+                    <div class="step-desc">Cryptographic Receipts</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Container -->
+    <main class="main-wrapper">
+
+        <!-- ===============================================================
+             TAB 1: SYSTEM OVERVIEW (EXACT VISUAL COMPOSITION OF REFERENCE)
+             =============================================================== -->
+        <section id="tab-overview" class="tab-pane active">
+            <!-- Top Metric Counters Matching Image -->
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-label">Total Registered</span>
+                        <div class="metric-icon-box icon-blue"><i class="fa-solid fa-users"></i></div>
+                    </div>
+                    <div class="metric-val" id="metric-registered">8,432,120</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-label">Verified Citizens</span>
+                        <div class="metric-icon-box icon-green"><i class="fa-solid fa-user-shield"></i></div>
+                    </div>
+                    <div class="metric-val" id="metric-verified">8,278,904</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-label">Eligible Voters</span>
+                        <div class="metric-icon-box icon-amber"><i class="fa-solid fa-id-badge"></i></div>
+                    </div>
+                    <div class="metric-val" id="metric-eligible">8,201,563</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-label">Ballots Issued</span>
+                        <div class="metric-icon-box icon-purple"><i class="fa-solid fa-receipt"></i></div>
+                    </div>
+                    <div class="metric-val" id="metric-ballots">8,201,102</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-label">Votes Cast</span>
+                        <div class="metric-icon-box icon-green"><i class="fa-solid fa-check-to-slot"></i></div>
+                    </div>
+                    <div class="metric-val" id="metric-cast">8,178,654</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-label">Election Status</span>
+                        <div class="metric-icon-box icon-blue"><i class="fa-solid fa-signal"></i></div>
+                    </div>
+                    <div class="metric-status-open" id="metric-status">OPEN</div>
+                </div>
+            </div>
+
+            <!-- Overview 3-Column Layout Matching Reference -->
+            <div class="overview-grid">
+                
+                <!-- Left Column: The Platform Solves & Key Features -->
+                <aside class="overview-col-left">
+                    <div class="side-card">
+                        <h2 class="card-title-lg"><i class="fa-solid fa-shield-virus text-danger"></i> The Platform Solves</h2>
+                        <ul class="feature-list">
+                            <li>
+                                <i class="fa-solid fa-ban text-danger"></i>
+                                <div>
+                                    <strong>Prevents non-Kenyan citizens from voting</strong><br>
+                                    Stops bribery and illegal voting (e.g. non-verified foreign nationals).
+                                </div>
+                            </li>
+                            <li>
+                                <i class="fa-solid fa-user-check text-success"></i>
+                                <div>
+                                    <strong>Ensures only eligible Kenyan citizens vote</strong><br>
+                                    Verifies real citizenship, registration, and unique national identity.
+                                </div>
+                            </li>
+                            <li>
+                                <i class="fa-solid fa-fingerprint text-primary"></i>
+                                <div>
+                                    <strong>Eliminates duplicate voting</strong><br>
+                                    Uses biometrics and AI to detect impersonation and multiple attempts.
+                                </div>
+                            </li>
+                            <li>
+                                <i class="fa-solid fa-eye text-primary"></i>
+                                <div>
+                                    <strong>Increases transparency</strong><br>
+                                    Real-time monitoring, audit trails, and integrity dashboards for observers.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="side-card">
+                        <h2 class="card-title-lg"><i class="fa-solid fa-list-check text-primary"></i> Key Features</h2>
+                        <ul class="feature-list">
+                            <li><i class="fa-solid fa-check-circle"></i> Citizen identity verification (ID/Passport)</li>
+                            <li><i class="fa-solid fa-check-circle"></i> Kenyan citizenship confirmation</li>
+                            <li><i class="fa-solid fa-check-circle"></i> Voter eligibility check (Official register)</li>
+                            <li><i class="fa-solid fa-check-circle"></i> Biometric authentication simulation</li>
+                            <li><i class="fa-solid fa-check-circle"></i> One person &mdash; one vote enforcement</li>
+                            <li><i class="fa-solid fa-check-circle"></i> AI fraud &amp; anomaly detection (K-EVIE)</li>
+                            <li><i class="fa-solid fa-check-circle"></i> Election integrity observer dashboard</li>
+                            <li><i class="fa-solid fa-check-circle"></i> Cryptographic ballot secrecy vault</li>
+                            <li><i class="fa-solid fa-check-circle"></i> Tamper-evident hash-chained audit ledger</li>
+                            <li><i class="fa-solid fa-check-circle"></i> Bribery / fraud reporting portal</li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <!-- Center Column: Interactive Voting Widget & System Architecture -->
+                <section class="overview-col-center">
+                    
+                    <!-- Cast Your Vote Preview Widget -->
+                    <div class="voting-booth-wrapper">
+                        <div class="booth-banner">
+                            <div>
+                                <h2>General Election 2027 &mdash; Presidential Ballot</h2>
+                                <div class="sub">Select your presidential candidate to exercise your democratic right</div>
+                            </div>
+                            <span class="badge-status badge-success" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                                <i class="fa-solid fa-lock"></i> Encrypted Ballot
+                            </span>
+                        </div>
+
+                        <div class="candidate-grid" id="booth-candidates-container">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1.2rem; border-top: 2px solid #f1f5f9;">
+                            <span style="font-size: 0.95rem; color: var(--text-muted);">
+                                <i class="fa-solid fa-user-shield text-success"></i> Ballot secrecy guaranteed by cryptographic hash isolation
+                            </span>
+                            <button class="btn btn-success btn-lg" onclick="handleCastVoteClick()">
+                                <i class="fa-solid fa-paper-plane"></i> Cast Encrypted Vote
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- System Architecture Diagram Card -->
+                    <div class="side-card">
+                        <h2 class="card-title-lg"><i class="fa-solid fa-network-wired text-primary"></i> System Architecture</h2>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; text-align: center;">
+                            <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
+                                <i class="fa-solid fa-desktop" style="font-size: 2rem; color: var(--sky-blue); margin-bottom: 0.5rem;"></i>
+                                <h4 style="font-size: 1.1rem; font-weight: 800;">Frontend UI</h4>
+                                <p style="font-size: 0.88rem; color: var(--text-muted);">Responsive HTML5 / CSS3 / Vanilla JS</p>
+                            </div>
+                            <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
+                                <i class="fa-brands fa-java" style="font-size: 2rem; color: #ea580c; margin-bottom: 0.5rem;"></i>
+                                <h4 style="font-size: 1.1rem; font-weight: 800;">Backend API</h4>
+                                <p style="font-size: 0.88rem; color: var(--text-muted);">Java 21 / Spring Boot REST Services</p>
+                            </div>
+                            <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
+                                <i class="fa-solid fa-database" style="font-size: 2rem; color: var(--kenya-green); margin-bottom: 0.5rem;"></i>
+                                <h4 style="font-size: 1.1rem; font-weight: 800;">Database &amp; Vault</h4>
+                                <p style="font-size: 0.88rem; color: var(--text-muted);">MySQL Schema &amp; Anonymous Vault</p>
+                            </div>
+                            <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
+                                <i class="fa-solid fa-shield-halved" style="font-size: 2rem; color: var(--primary-navy); margin-bottom: 0.5rem;"></i>
+                                <h4 style="font-size: 1.1rem; font-weight: 800;">Integrity &amp; Ledger</h4>
+                                <p style="font-size: 0.88rem; color: var(--text-muted);">SHA-256 Hash Chain &amp; K-EVIE AI</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Column: Registration Card, ID Verification Preview, K-EVIE Preview -->
+                <aside class="overview-col-right">
+                    
+                    <!-- Identity Verification Card Preview Matching Reference Image -->
+                    <div class="side-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h2 class="card-title-lg" style="margin-bottom: 0; border: none; padding: 0;">
+                                <i class="fa-solid fa-id-card text-primary"></i> Identity Verification
+                            </h2>
+                            <span class="badge-status badge-success"><i class="fa-solid fa-check-circle"></i> Verified</span>
+                        </div>
+                        <div class="id-card-preview">
+                            <img src="assets/candidates/sample_voter_photo.svg" alt="Sample Citizen Photo" class="id-card-photo">
+                            <div class="id-details">
+                                <h4>Juma Mwangi Otieno</h4>
+                                <p><strong>ID Number:</strong> 12345678</p>
+                                <p><strong>Nationality:</strong> Kenyan</p>
+                                <p><strong>DOB:</strong> 2002-07-06 (Age: 24)</p>
+                                <p><strong>Status:</strong> <span style="color: var(--kenya-green); font-weight: 800;">Eligible Citizen</span></p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.8rem;">
+                            <button class="btn btn-success" style="flex: 1;" onclick="openRegistrationModal()"><i class="fa-solid fa-user-plus"></i> Register Voter</button>
+                            <button class="btn btn-primary" style="flex: 1;" onclick="switchTab('tab-voter')"><i class="fa-solid fa-check-to-slot"></i> Voter Booth</button>
+                        </div>
+                        <button class="btn btn-outline" style="width: 100%; margin-top: 0.6rem; color: var(--sky-blue); border-color: var(--sky-blue); background: #f0f9ff;" onclick="openNominateCandidateModal()">
+                            <i class="fa-solid fa-id-badge"></i> Nominate Candidate Aspirant
+                        </button>
+                    </div>
+
+                    <!-- K-EVIE AI Anomaly Detection Card Widget -->
+                    <div class="kevie-panel">
+                        <div class="kevie-header">
+                            <div class="kevie-logo">
+                                <div class="kevie-icon-box"><i class="fa-solid fa-brain"></i></div>
+                                <div>
+                                    <div class="kevie-title">K-EVIE AI Detection</div>
+                                    <div class="kevie-sub">Real-time Anomaly Monitor</div>
+                                </div>
+                            </div>
+                            <span class="badge-status badge-success" id="kevie-status-badge">LOW RISK</span>
+                        </div>
+                        <div class="threat-status-box" id="threat-box">
+                            <div class="status-icon"><i class="fa-solid fa-shield-heart" id="threat-icon"></i></div>
+                            <div>
+                                <h4 id="threat-heading">No threats detected</h4>
+                                <p id="threat-sub">Continuous monitoring for brute force, duplicate IDs, and velocity bursts.</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.95rem; font-weight: 700; color: var(--text-secondary);">
+                                Anomaly Score: <strong id="kevie-score-display" style="color: var(--kenya-green);">12 / 100</strong>
+                            </span>
+                            <button class="btn btn-outline" style="font-size: 0.88rem; padding: 0.4rem 0.8rem;" onclick="triggerKevieSimulation()">
+                                <i class="fa-solid fa-flask"></i> Simulate Test
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fraud & Bribery Portal Card Widget -->
+                    <div class="side-card" style="background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%); border-color: #fca5a5;">
+                        <h2 class="card-title-lg" style="color: var(--kenya-red);">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Report Electoral Concern
+                        </h2>
+                        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            Report bribery, intimidation, impersonation, or suspicious registration. All reports receive an immutable case number.
+                        </p>
+                        <button class="btn btn-danger btn-block" style="width: 100%;" onclick="openFraudModal()">
+                            <i class="fa-solid fa-bullhorn"></i> Submit Incident Report &rarr;
+                        </button>
+                    </div>
+
+                </aside>
+
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB: HOW IT WORKS (SIMPLE & JARGON-FREE)
+             =============================================================== -->
+        <section id="tab-simple" class="tab-pane">
+            <!-- Header Banner -->
+            <div class="simple-page-header">
+                <div class="simple-header-text">
+                    <h2><i class="fa-solid fa-lightbulb text-amber"></i> How the Voting System Works — In Plain English</h2>
+                    <p>No complicated technical jargon. Here is how this platform guarantees free, fair, and tamper-proof elections in Kenya.</p>
+                </div>
+                <button class="btn btn-primary btn-lg" onclick="startQuickInteractiveDemo()">
+                    <i class="fa-solid fa-play"></i> Start 2-Minute Guided Demo
+                </button>
+            </div>
+
+            <!-- The 3 Core Pillars Cards -->
+            <div class="simple-pillars-grid">
+                <div class="simple-pillar-card">
+                    <div class="pillar-icon-circle icon-green">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h3>1. Genuine Citizens Only</h3>
+                    <p>Every voter is verified against the National Registry. You must be an <strong>authentic Kenyan citizen aged 18+</strong> to register and receive a voting session.</p>
+                    <div class="pillar-badge badge-green"><i class="fa-solid fa-check"></i> Zero Fake Voters</div>
+                </div>
+
+                <div class="simple-pillar-card">
+                    <div class="pillar-icon-circle icon-blue">
+                        <i class="fa-solid fa-user-secret"></i>
+                    </div>
+                    <h3>2. 100% Secret Ballot</h3>
+                    <p>Just like dropping a paper slip into a real ballot box: <strong>your name is NEVER attached to your vote</strong>. Even the system administrator cannot see who you voted for.</p>
+                    <div class="pillar-badge badge-blue"><i class="fa-solid fa-lock"></i> Strict Ballot Privacy</div>
+                </div>
+
+                <div class="simple-pillar-card">
+                    <div class="pillar-icon-circle icon-purple">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3>3. Tamper-Proof Count</h3>
+                    <p>Every ballot cast is sealed with a digital cryptographic lock. Once counted, <strong>no vote can be altered, removed, or duplicated</strong> without breaking the visible seal.</p>
+                    <div class="pillar-badge badge-purple"><i class="fa-solid fa-link"></i> One Person, One Vote</div>
+                </div>
+            </div>
+
+            <!-- The "Two-Box" Visual Comparison -->
+            <div class="side-card" style="margin-top: 1.5rem;">
+                <h2 class="card-title-lg"><i class="fa-solid fa-boxes-stacked text-primary"></i> The "Two-Box" Secret System Explained</h2>
+                <p style="font-size: 1.05rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    People often ask: <em>"If the system checks my ID, how can my vote remain secret?"</em> Here is the architecture that solves it:
+                </p>
+
+                <div class="two-box-comparison">
+                    <div class="box-card box-danger">
+                        <div class="box-tag tag-danger"><i class="fa-solid fa-circle-xmark"></i> Typical Unsafe System</div>
+                        <h4>Everything in One Table</h4>
+                        <p class="box-desc">Stores voter identity alongside their choice:</p>
+                        <div class="code-preview-box">
+                            <div><code>Voter: Juma M. Otieno (ID 12345678)</code></div>
+                            <div style="color: #dc2626; font-weight: 800;">&darr; DIRECTLY LINKED &darr;</div>
+                            <div><code>Voted For: Hon. William Ruto</code></div>
+                        </div>
+                        <p class="box-verdict text-danger">
+                            <i class="fa-solid fa-triangle-exclamation"></i> <strong>Dangerous:</strong> Anyone who accesses the database or runs a query can see how every citizen voted. Zero privacy!
+                        </p>
+                    </div>
+
+                    <div class="box-vs-divider">
+                        <div class="vs-circle">VS</div>
+                    </div>
+
+                    <div class="box-card box-success">
+                        <div class="box-tag tag-success"><i class="fa-solid fa-circle-check"></i> Our Secure Platform</div>
+                        <h4>The "Two-Box" Digital Separation</h4>
+                        <p class="box-desc">Separates WHO voted from WHAT was chosen:</p>
+                        <div class="two-boxes-row">
+                            <div class="mini-box">
+                                <span class="mini-box-label">BOX 1: VOTER REGISTER</span>
+                                <strong>Juma Mwangi Otieno</strong>
+                                <div>Status: <span class="badge-status badge-success">VOTED</span></div>
+                                <small style="color: var(--text-muted);">Knows citizen voted, but NOT for whom!</small>
+                            </div>
+                            <div class="mini-box-gap">
+                                <i class="fa-solid fa-ban" style="font-size: 1.5rem; color: #dc2626;"></i>
+                                <span style="font-size: 0.75rem; font-weight: 800; color: #dc2626;">NO LINK</span>
+                            </div>
+                            <div class="mini-box">
+                                <span class="mini-box-label">BOX 2: ANONYMOUS VAULT</span>
+                                <strong>Ballot Choice Recorded</strong>
+                                <div>Choice: <strong>Hon. William Ruto</strong></div>
+                                <small style="color: var(--text-muted);">Knows a vote was cast, but NOT by whom!</small>
+                            </div>
+                        </div>
+                        <p class="box-verdict text-success">
+                            <i class="fa-solid fa-shield-heart"></i> <strong>100% Secret:</strong> There is zero link between the two boxes. Even a database administrator cannot connect a citizen to a candidate!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive 30-Second Test Playground -->
+            <div class="side-card" style="margin-top: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <div>
+                        <h2 class="card-title-lg" style="margin: 0; border: none; padding: 0;">
+                            <i class="fa-solid fa-gamepad text-primary"></i> Interactive Test Playground
+                        </h2>
+                        <span style="font-size: 0.95rem; color: var(--text-muted);">Test the core security features in real time with 1 click:</span>
+                    </div>
+                    <span class="badge-status badge-success"><i class="fa-solid fa-circle-dot"></i> Live Engine Connected</span>
+                </div>
+
+                <div class="playground-buttons-grid">
+                    <button class="playground-btn" onclick="runPlaygroundTest('vote')">
+                        <div class="btn-num">1</div>
+                        <div class="btn-content">
+                            <strong>Cast Ballot as Demo Voter</strong>
+                            <span>Vote for Hon. William Ruto and get a receipt</span>
+                        </div>
+                        <i class="fa-solid fa-check-to-slot"></i>
+                    </button>
+
+                    <button class="playground-btn" onclick="runPlaygroundTest('duplicate')">
+                        <div class="btn-num">2</div>
+                        <div class="btn-content">
+                            <strong>Test Duplicate Vote Block</strong>
+                            <span>Try voting again to watch One-Person-One-Vote lock</span>
+                        </div>
+                        <i class="fa-solid fa-ban"></i>
+                    </button>
+
+                    <button class="playground-btn" onclick="runPlaygroundTest('kevie')">
+                        <div class="btn-num">3</div>
+                        <div class="btn-content">
+                            <strong>Trigger K-EVIE AI Guard</strong>
+                            <span>Simulate rapid login attack and watch the AI flag it</span>
+                        </div>
+                        <i class="fa-solid fa-brain"></i>
+                    </button>
+
+                    <button class="playground-btn" onclick="runPlaygroundTest('ledger')">
+                        <div class="btn-num">4</div>
+                        <div class="btn-content">
+                            <strong>Verify Tamper-Proof Ledger</strong>
+                            <span>Check all SHA-256 digital seals from the Genesis block</span>
+                        </div>
+                        <i class="fa-solid fa-link"></i>
+                    </button>
+                </div>
+
+                <!-- Playground Output Box -->
+                <div class="playground-output-card" id="playground-output">
+                    <div class="output-header">
+                        <i class="fa-solid fa-terminal"></i> <strong>PLAYGROUND LIVE EXPLANATION:</strong>
+                    </div>
+                    <div class="output-body" id="playground-output-text">
+                        Click any test button above to see the security features in action with a plain-English explanation of what happens behind the scenes.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plain-English FAQ Cards -->
+            <div class="side-card" style="margin-top: 1.5rem;">
+                <h2 class="card-title-lg"><i class="fa-solid fa-circle-question text-primary"></i> Frequently Asked Questions</h2>
+                
+                <div class="faq-grid">
+                    <div class="faq-item">
+                        <h4><i class="fa-solid fa-circle-info text-primary"></i> How does the system stop non-Kenyans from voting?</h4>
+                        <p>When you register, your National ID and Date of Birth are verified against the National Registry mock API. Non-Kenyan passport holders or citizens under the legal voting age of 18 are rejected automatically.</p>
+                    </div>
+
+                    <div class="faq-item">
+                        <h4><i class="fa-solid fa-circle-info text-primary"></i> What is K-EVIE AI and what does it do?</h4>
+                        <p>K-EVIE is our automated security engine. Think of it as a 24/7 security guard watching the voting hall: if someone tries 10 bad passwords, tries to vote 5 times in 2 seconds, or uses a stolen ID, K-EVIE instantly raises an alert.</p>
+                    </div>
+
+                    <div class="faq-item">
+                        <h4><i class="fa-solid fa-circle-info text-primary"></i> What is the cryptographic receipt code for?</h4>
+                        <p>After voting, you receive a code like <code>KE-VOTE-2026-X71AB</code>. You can paste this code into the Receipt Verifier anytime to prove your ballot was counted in the vault, without revealing who you voted for.</p>
+                    </div>
+
+                    <div class="faq-item">
+                        <h4><i class="fa-solid fa-circle-info text-primary"></i> Can an admin or hacker alter the results?</h4>
+                        <p>No. Every vote and action is chained into an immutable SHA-256 audit ledger. If anyone alters even a single past vote, the mathematical chain breaks immediately and election observers are alerted.</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===============================================================
+             TAB 2: VOTER PORTAL & VOTING BOOTH
+             =============================================================== -->
+        <section id="tab-voter" class="tab-pane">
+            <!-- Voter Portal Callout Banner for Registration & Authentication -->
+            <div class="voter-portal-callout">
+                <div class="voter-portal-callout-text">
+                    <h3><i class="fa-solid fa-id-card-clip"></i> Citizen Voter Verification &amp; Ballot Portal</h3>
+                    <p>Every Kenyan citizen aged 18+ is constitutionally entitled to cast one secret vote. Register with your National ID or sign in to vote.</p>
+                </div>
+                <div class="voter-portal-callout-btns">
+                    <button class="btn btn-success btn-lg" onclick="openRegistrationModal()">
+                        <i class="fa-solid fa-user-plus"></i> Register as New Voter
+                    </button>
+                    <button class="btn btn-outline btn-lg" style="color: #ffffff; border-color: rgba(255,255,255,0.6);" onclick="openAuthModal()">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Vote
+                    </button>
+                </div>
+            </div>
+
+            <div class="voter-booth-layout-grid">
+                
+                <!-- Voter Profile Card -->
+                <div class="side-card">
+                    <h2 class="card-title-lg"><i class="fa-solid fa-user-circle text-primary"></i> Voter Credentials</h2>
+                    <div id="voter-profile-content">
+                        <!-- Populated by JS -->
+                    </div>
+                    <hr style="margin: 1.2rem 0; border: none; border-top: 1px solid var(--card-border);">
+                    <h4 style="font-size: 1.1rem; font-weight: 800; margin-bottom: 0.8rem;">Verify Receipt</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.8rem;">
+                        Verify that your cryptographic vote receipt code was recorded in the vault.
+                    </p>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" class="form-control" id="receipt-verify-input" placeholder="e.g. KE-VOTE-2026-X71AB" style="font-size: 0.95rem;">
+                        <button class="btn btn-primary" onclick="handleVerifyReceipt()">Verify</button>
+                    </div>
+                    <div id="receipt-result-box" style="margin-top: 1rem;"></div>
+                </div>
+
+                <!-- Main Voting Booth Panel -->
+                <div class="voting-booth-wrapper">
+                    <div class="booth-banner">
+                        <div>
+                            <h2 id="active-election-title">Kenya General Election 2027</h2>
+                            <div class="sub" id="active-position-subtitle">Executive Position: President of the Republic of Kenya</div>
+                        </div>
+                        <span class="badge-status badge-success" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                            <i class="fa-solid fa-fingerprint"></i> Biometric Session Active
+                        </span>
+                    </div>
+
+                    <!-- 6 Constitutional Electoral Levels / Ballot Paper Selector Bar -->
+                    <div class="ballot-paper-stepper-box">
+                        <div class="ballot-stepper-top">
+                            <div>
+                                <span class="ballot-stepper-tag"><i class="fa-solid fa-layer-group"></i> 6 CONSTITUTIONAL ELECTIVE BALLOTS</span>
+                                <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--primary-navy); margin-top: 0.2rem;">
+                                    Mark your choice for each elective level or review the complete 6-in-1 ballot:
+                                </h4>
+                            </div>
+                            <div class="ballot-progress-badge" id="ballot-progress-badge">
+                                <i class="fa-solid fa-clipboard-check"></i> <span id="ballot-progress-text">1 of 6 Ballots Marked</span>
+                            </div>
+                        </div>
+
+                        <div class="ballot-level-pills-row" id="ballot-level-pills">
+                            <button class="level-pill-btn active" data-pos="PRES" onclick="switchBoothLevel('PRES')">
+                                <span class="pill-dot" style="background: #f59e0b;"></span>
+                                <i class="fa-solid fa-landmark-flag"></i> 1. President
+                                <span class="pill-check" id="check-PRES"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                            <button class="level-pill-btn" data-pos="GOV" onclick="switchBoothLevel('GOV')">
+                                <span class="pill-dot" style="background: #0284c7;"></span>
+                                <i class="fa-solid fa-building-columns"></i> 2. Governor
+                                <span class="pill-check" id="check-GOV"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                            <button class="level-pill-btn" data-pos="SEN" onclick="switchBoothLevel('SEN')">
+                                <span class="pill-dot" style="background: #d97706;"></span>
+                                <i class="fa-solid fa-scale-balanced"></i> 3. Senator
+                                <span class="pill-check" id="check-SEN"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                            <button class="level-pill-btn" data-pos="WOMAN_REP" onclick="switchBoothLevel('WOMAN_REP')">
+                                <span class="pill-dot" style="background: #9333ea;"></span>
+                                <i class="fa-solid fa-venus"></i> 4. Woman Rep
+                                <span class="pill-check" id="check-WOMAN_REP"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                            <button class="level-pill-btn" data-pos="MP" onclick="switchBoothLevel('MP')">
+                                <span class="pill-dot" style="background: #16a34a;"></span>
+                                <i class="fa-solid fa-users-line"></i> 5. MP
+                                <span class="pill-check" id="check-MP"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                            <button class="level-pill-btn" data-pos="MCA" onclick="switchBoothLevel('MCA')">
+                                <span class="pill-dot" style="background: #0d9488;"></span>
+                                <i class="fa-solid fa-people-roof"></i> 6. MCA
+                                <span class="pill-check" id="check-MCA"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                            <button class="level-pill-btn" data-pos="ALL" onclick="switchBoothLevel('ALL')">
+                                <i class="fa-solid fa-table-cells-large"></i> Complete 6-in-1 Ballot
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8fafc; border-left: 4px solid var(--kenya-green); padding: 1rem 1.2rem; border-radius: 4px; margin-bottom: 1.5rem;">
+                        <p style="font-size: 1.05rem; font-weight: 600; color: var(--text-secondary);" id="booth-rules-explanation">
+                            <i class="fa-solid fa-circle-info text-primary"></i> <strong>Strict Voting Rules:</strong> You may select only ONE candidate per elective seat (or Abstain). Once submitted, all your selections are anonymized into the ballot vault and cannot be modified.
+                        </p>
+                    </div>
+
+                    <div class="candidate-grid" id="full-candidates-container">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 2px solid #e2e8f0;">
+                        <button class="btn btn-outline" onclick="selectCandidate(0)">
+                            <i class="fa-solid fa-ban"></i> Abstain / Blank Ballot
+                        </button>
+                        <button class="btn btn-success btn-lg" onclick="handleCastVoteClick()">
+                            <i class="fa-solid fa-shield-check"></i> Review &amp; Cast Ballot
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB: CANDIDATES DIRECTORY & NOMINATIONS
+             =============================================================== -->
+        <section id="tab-candidates" class="tab-pane">
+            <div class="side-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem;">
+                            <span class="badge-status badge-success"><i class="fa-solid fa-stamp"></i> Officially Certified</span>
+                            <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600;">Constitutional Aspirants &bull; Kenya General Election 2027</span>
+                        </div>
+                        <h2 class="card-title-lg" style="margin: 0; border: none; padding: 0;">
+                            <i class="fa-solid fa-users-viewfinder text-primary"></i> Certified Candidates &amp; Aspirants Directory
+                        </h2>
+                        <p style="font-size: 1rem; color: var(--text-muted); margin-top: 0.3rem;">
+                            Explore all approved candidates across the 6 elective seats, inspect their policy manifestos, or submit an official nomination.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary btn-lg" onclick="openNominateCandidateModal()">
+                            <i class="fa-solid fa-user-plus"></i> Nominate / Register New Candidate
+                        </button>
+                        <button class="btn btn-outline btn-lg" onclick="switchTab('tab-voter')">
+                            <i class="fa-solid fa-check-to-slot"></i> Go to Voting Booth
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Candidates Quick Stats Bar -->
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.8rem;">
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-muted);">TOTAL ASPIRANTS</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: var(--primary-navy);" id="stat-cand-total">24</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-muted);">PRESIDENTIAL</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: var(--kenya-gold);" id="stat-cand-pres">4</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-muted);">DEVOLVED &amp; LEGISLATIVE</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: var(--sky-blue);" id="stat-cand-devolved">20</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-muted);">PARTIES PARTICIPATING</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: var(--kenya-green);" id="stat-cand-parties">9</div>
+                    </div>
+                </div>
+
+                <!-- Filters & Search Bar -->
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <div class="results-filter-bar" style="margin-bottom: 0;" id="candidate-pos-filter-bar">
+                        <button class="results-filter-btn active" data-pos="ALL" onclick="filterCandidatesByPosition('ALL')">All 6 Levels</button>
+                        <button class="results-filter-btn" data-pos="1" onclick="filterCandidatesByPosition('1')">1. President</button>
+                        <button class="results-filter-btn" data-pos="2" onclick="filterCandidatesByPosition('2')">2. Governor</button>
+                        <button class="results-filter-btn" data-pos="3" onclick="filterCandidatesByPosition('3')">3. Senator</button>
+                        <button class="results-filter-btn" data-pos="4" onclick="filterCandidatesByPosition('4')">4. Woman Rep</button>
+                        <button class="results-filter-btn" data-pos="5" onclick="filterCandidatesByPosition('5')">5. MP</button>
+                        <button class="results-filter-btn" data-pos="6" onclick="filterCandidatesByPosition('6')">6. MCA</button>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex: 1; max-width: 380px;">
+                        <input type="text" class="form-control" id="candidates-search-input" placeholder="Search by name, party, area..." onkeyup="filterCandidatesSearch()" style="font-size: 0.95rem;">
+                        <button class="btn btn-outline" onclick="filterCandidatesSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </div>
+
+                <!-- Candidate Cards Grid -->
+                <div class="candidates-dir-grid" id="candidates-directory-grid">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 3: ADMIN DASHBOARD
+             =============================================================== -->
+        <section id="tab-admin" class="tab-pane">
+            <div class="side-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 class="card-title-lg" style="margin: 0; border: none; padding: 0;">
+                        <i class="fa-solid fa-screwdriver-wrench text-primary"></i> Electoral Administration &amp; Integrity Center
+                    </h2>
+                    <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="openRegistrationModal()"><i class="fa-solid fa-user-plus"></i> Register New Voter</button>
+                        <button class="btn btn-primary" onclick="openNominateCandidateModal()"><i class="fa-solid fa-id-badge"></i> Nominate Candidate</button>
+                        <button class="btn btn-outline" onclick="openCreateElectionModal()"><i class="fa-solid fa-calendar-plus"></i> New Election</button>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1rem;">Recent Electoral Transactions &amp; Audit Logs</h3>
+                <div class="table-responsive">
+                    <table class="custom-table" id="admin-activity-table">
+                        <thead>
+                            <tr>
+                                <th>Block #</th>
+                                <th>Timestamp</th>
+                                <th>Event Type</th>
+                                <th>Actor ID</th>
+                                <th>Role</th>
+                                <th>Action Description</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-activity-tbody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Official Registered Voters Roll -->
+            <div class="side-card" style="margin-top: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h3 style="font-size: 1.3rem; font-weight: 800; margin: 0;">
+                            <i class="fa-solid fa-users text-primary"></i> Official Registered Voters Roll
+                        </h3>
+                        <p style="font-size: 0.92rem; color: var(--text-muted); margin-top: 0.2rem;">
+                            Live voter registry database showing verified citizen credentials, voter numbers, and residency.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.6rem; align-items: center;">
+                        <input type="text" class="form-control" id="admin-voters-search" placeholder="Filter by name / ID..." onkeyup="filterAdminVotersTable()" style="font-size: 0.9rem; max-width: 260px;">
+                        <button class="btn btn-success" onclick="openRegistrationModal()"><i class="fa-solid fa-user-plus"></i> Register Voter</button>
+                        <button class="btn btn-outline" onclick="loadVotersList()"><i class="fa-solid fa-rotate"></i></button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="custom-table" id="admin-voters-table">
+                        <thead>
+                            <tr>
+                                <th>Voter #</th>
+                                <th>Full Legal Name</th>
+                                <th>National ID</th>
+                                <th>Phone Number</th>
+                                <th>Residency</th>
+                                <th>Classification</th>
+                                <th>Status</th>
+                                <th>Eligible</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-voters-tbody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Integrated Departmental & M-Pesa Settings (Combined from User's System) -->
+            <div class="side-card" style="margin-top: 1.5rem;">
+                <h2 class="card-title-lg"><i class="fa-solid fa-coins text-amber"></i> Candidate Nomination Fees &amp; M-Pesa Configuration</h2>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+                    <div class="form-group">
+                        <label>Candidate Nomination Fee (KES)</label>
+                        <input type="number" class="form-control" id="setting-cand-fee" value="100.0">
+                    </div>
+                    <div class="form-group">
+                        <label>M-Pesa Shortcode (Till/Paybill)</label>
+                        <input type="text" class="form-control" id="setting-shortcode" value="174379">
+                    </div>
+                    <div class="form-group">
+                        <label>Settlement Bank Account</label>
+                        <input type="text" class="form-control" id="setting-bank" value="National Bank of Kenya - 0100 2000 3000 4000">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="saveAdminSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB: POLITICAL PARTIES REGISTER (ORPP)
+             =============================================================== -->
+        <section id="tab-parties" class="tab-pane">
+            <div class="side-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem;">
+                            <span class="badge-status badge-success"><i class="fa-solid fa-stamp"></i> ORPP Accredited</span>
+                            <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600;">Office of the Registrar of Political Parties &bull; Kenya</span>
+                        </div>
+                        <h2 class="card-title-lg" style="margin: 0; border: none; padding: 0;">
+                            <i class="fa-solid fa-flag text-primary"></i> Registered Political Parties &amp; Coalitions
+                        </h2>
+                        <p style="font-size: 1rem; color: var(--text-muted); margin-top: 0.3rem;">
+                            Public statutory register of certified Kenyan political parties, official symbols, registered secretariats, and nominated aspirants across all 6 election levels.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.8rem;">
+                        <button class="btn btn-primary" onclick="openPartyRegistrationModal()">
+                            <i class="fa-solid fa-plus-circle"></i> Register New Political Party
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ORPP Statistics Bar -->
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.8rem;">
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-muted);">TOTAL PARTIES</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: var(--primary-navy);" id="stat-parties-total">9</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-muted);">FULLY REGISTERED</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: var(--kenya-green);" id="stat-parties-certified">9</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-muted);">NOMINATED ASPIRANTS</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: var(--sky-blue);" id="stat-parties-candidates">24</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-muted);">CONTESTED SEATS</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: #d97706;">6 Levels</div>
+                    </div>
+                </div>
+
+                <!-- Search & Filter Controls -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap;">
+                    <div style="flex: 1; max-width: 420px; position: relative;">
+                        <input type="text" class="form-control" id="parties-search-input" placeholder="Search by party name or acronym (e.g. UDA, ODM)..." oninput="filterPartiesList()">
+                    </div>
+                    <div style="font-size: 0.95rem; color: var(--text-muted); font-weight: 600;">
+                        Showing all certified political parties compliant with Section 7 of the Political Parties Act.
+                    </div>
+                </div>
+
+                <!-- Dynamic Parties Grid -->
+                <div class="parties-cards-grid" id="parties-grid-container">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 4: LIVE RESULTS
+             =============================================================== -->
+        <section id="tab-results" class="tab-pane">
+            <div class="side-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2 class="card-title-lg" style="margin: 0; border: none; padding: 0;">
+                            <i class="fa-solid fa-square-poll-vertical text-primary"></i> Live Election Results by Level
+                        </h2>
+                        <span style="font-size: 0.95rem; color: var(--text-muted);">Real-time tally verified across all 6 constitutional elective positions and 47 Counties</span>
+                    </div>
+                    <span class="badge-status badge-success" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                        <i class="fa-solid fa-certificate"></i> Demonstrative Data Sealed
+                    </span>
+                </div>
+
+                <!-- Level Filter Bar in Results -->
+                <div class="results-filter-bar" id="results-filter-bar">
+                    <button class="results-filter-btn active" data-pos="ALL" onclick="filterResultsLevel('ALL')">
+                        <i class="fa-solid fa-table-cells-large"></i> All 6 Levels
+                    </button>
+                    <button class="results-filter-btn" data-pos="PRES" onclick="filterResultsLevel('PRES')">
+                        <span class="pill-dot" style="background: #f59e0b;"></span> President
+                    </button>
+                    <button class="results-filter-btn" data-pos="GOV" onclick="filterResultsLevel('GOV')">
+                        <span class="pill-dot" style="background: #0284c7;"></span> Governor
+                    </button>
+                    <button class="results-filter-btn" data-pos="SEN" onclick="filterResultsLevel('SEN')">
+                        <span class="pill-dot" style="background: #d97706;"></span> Senator
+                    </button>
+                    <button class="results-filter-btn" data-pos="WOMAN_REP" onclick="filterResultsLevel('WOMAN_REP')">
+                        <span class="pill-dot" style="background: #9333ea;"></span> Woman Rep
+                    </button>
+                    <button class="results-filter-btn" data-pos="MP" onclick="filterResultsLevel('MP')">
+                        <span class="pill-dot" style="background: #16a34a;"></span> MP
+                    </button>
+                    <button class="results-filter-btn" data-pos="MCA" onclick="filterResultsLevel('MCA')">
+                        <span class="pill-dot" style="background: #0d9488;"></span> MCA
+                    </button>
+                </div>
+
+                <div id="results-display-container">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 5: K-EVIE AI ENGINE
+             =============================================================== -->
+        <section id="tab-kevie" class="tab-pane">
+            <div class="side-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <div>
+                        <h2 class="card-title-lg" style="margin: 0; border: none; padding: 0;">
+                            <i class="fa-solid fa-brain text-danger"></i> K-EVIE AI Anomaly Detection Console
+                        </h2>
+                        <p style="font-size: 1rem; color: var(--text-muted);">
+                            Heuristic &amp; statistical engine analyzing velocity, credential stuffing, and duplicate registration bursts.
+                        </p>
+                    </div>
+                    <button class="btn btn-outline" onclick="triggerKevieSimulation()"><i class="fa-solid fa-flask"></i> Trigger Test Incident</button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">ANOMALY SCORE</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: var(--kenya-green);" id="kevie-tab-score">12</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">THREAT LEVEL</div>
+                        <div style="font-size: 1.8rem; font-weight: 900; color: var(--kenya-green);" id="kevie-tab-level">LOW</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">ACTIVE MONITORS</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: var(--primary-navy);">6</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">RECORDED ALERTS</div>
+                        <div style="font-size: 2.2rem; font-weight: 900; color: var(--sky-blue);" id="kevie-tab-alerts-count">1</div>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1rem;">Anomaly Alert Stream</h3>
+                <div class="table-responsive">
+                    <table class="custom-table" id="kevie-alerts-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Score</th>
+                                <th>Severity</th>
+                                <th>Detection Rule</th>
+                                <th>Description</th>
+                                <th>Entity Reference</th>
+                                <th>Recommended Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kevie-alerts-tbody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 6: FRAUD & BRIBERY REPORTING PORTAL
+             =============================================================== -->
+        <section id="tab-fraud" class="tab-pane">
+            <div class="side-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <div>
+                        <h2 class="card-title-lg" style="margin: 0; border: none; padding: 0;">
+                            <i class="fa-solid fa-bullhorn text-danger"></i> Electoral Integrity &amp; Bribery Reporting Portal
+                        </h2>
+                        <p style="font-size: 1rem; color: var(--text-muted);">
+                            Submit confidential reports regarding electoral malpractice, bribery, voter intimidation, or impersonation.
+                        </p>
+                    </div>
+                    <button class="btn btn-danger" onclick="openFraudModal()"><i class="fa-solid fa-plus"></i> Submit New Report</button>
+                </div>
+
+                <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1rem;">Active Investigation Queue</h3>
+                <div class="table-responsive">
+                    <table class="custom-table" id="fraud-reports-table">
+                        <thead>
+                            <tr>
+                                <th>Case #</th>
+                                <th>Reported</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Incident Summary</th>
+                                <th>Status</th>
+                                <th>Investigator Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fraud-reports-tbody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 7: CRYPTOGRAPHIC AUDIT LEDGER
+             =============================================================== -->
+        <section id="tab-audit" class="tab-pane">
+            <div class="side-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <div>
+                        <h2 class="card-title-lg" style="margin: 0; border: none; padding: 0;">
+                            <i class="fa-solid fa-link text-primary"></i> Cryptographic Audit Ledger (SHA-256)
+                        </h2>
+                        <p style="font-size: 1rem; color: var(--text-muted);">
+                            Immutable hash-chained block records ensuring mathematical tamper evidence for all critical electoral events.
+                        </p>
+                    </div>
+                    <button class="btn btn-success" onclick="verifyAuditLedger()"><i class="fa-solid fa-shield-check"></i> Verify Ledger Integrity</button>
+                </div>
+
+                <div id="ledger-verify-status" style="margin-bottom: 1rem;"></div>
+
+                <div class="table-responsive">
+                    <table class="custom-table" id="audit-ledger-table">
+                        <thead>
+                            <tr>
+                                <th>Block #</th>
+                                <th>Timestamp</th>
+                                <th>Event Type</th>
+                                <th>Actor</th>
+                                <th>Action</th>
+                                <th>Previous Block Hash</th>
+                                <th>Current Block Hash (SHA-256)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-ledger-tbody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 8: SECURITY CENTER
+             =============================================================== -->
+        <section id="tab-security" class="tab-pane">
+            <div class="side-card">
+                <h2 class="card-title-lg"><i class="fa-solid fa-shield-halved text-primary"></i> Platform Security &amp; Compliance Center</h2>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+                        <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 0.5rem;">
+                            <i class="fa-solid fa-key text-primary"></i> Authentication &amp; RBAC
+                        </h4>
+                        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            Multi-tiered access control enforcing 6 distinct roles. Passwords salted with SHA-256 and constant-time verification.
+                        </p>
+                        <span class="badge-status badge-success">ENFORCED</span>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+                        <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 0.5rem;">
+                            <i class="fa-solid fa-lock text-primary"></i> Ballot Secrecy Vault
+                        </h4>
+                        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            Architectural decoupling: Voter identification records participate in election but are strictly isolated from candidate choice.
+                        </p>
+                        <span class="badge-status badge-success">ACTIVE</span>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+                        <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 0.5rem;">
+                            <i class="fa-solid fa-database text-primary"></i> Backup &amp; Recovery
+                        </h4>
+                        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            Dual-layer persistence (MySQL relational schema &amp; JSON ledger snapshots). Disaster-ready replication architecture.
+                        </p>
+                        <span class="badge-status badge-success">READY</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================
+         MODALS & INTERACTIVE WIZARDS
+         =================================================================== -->
+
+    <!-- Voter Registration Wizard Modal (5 Steps) -->
+    <div class="modal-overlay" id="registration-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-plus text-primary"></i> Citizen Voter Registration</h3>
+                <button class="modal-close-btn" onclick="closeModal('registration-modal')">&times;</button>
+            </div>
+            
+            <form id="voter-reg-form" onsubmit="handleRegistrationSubmit(event)">
+                <div class="form-group">
+                    <label>Full Legal Name (as on ID/Passport)</label>
+                    <input type="text" class="form-control" id="reg-name" placeholder="e.g. Jane Wanjiku Kamau" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>National ID / Passport Number</label>
+                        <input type="text" class="form-control" id="reg-id" placeholder="e.g. 12345678" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" class="form-control" id="reg-dob" value="2002-07-06" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Phone Number (M-Pesa)</label>
+                        <input type="tel" class="form-control" id="reg-phone" placeholder="e.g. +254712000001" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Voter Classification</label>
+                        <select class="form-control" id="reg-classification" onchange="handleClassificationChange()">
+                            <option value="DOMESTIC">Kenyan Citizen (Domestic)</option>
+                            <option value="DIASPORA">Kenyan Citizen (Diaspora)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" id="diaspora-group" style="display: none;">
+                    <label>Country of Residence &amp; Mission/Embassy</label>
+                    <input type="text" class="form-control" id="reg-diaspora-mission" placeholder="e.g. United Kingdom (London High Commission)">
+                </div>
+                <div class="form-group">
+                    <label>Residential County / Area</label>
+                    <input type="text" class="form-control" id="reg-address" placeholder="e.g. Nairobi, Westlands" required>
+                </div>
+                <hr style="margin: 1.2rem 0; border: none; border-top: 1px solid var(--card-border);">
+                <h4 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 0.8rem;">Portal Credentials</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" class="form-control" id="reg-username" placeholder="e.g. voter_citizen" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" class="form-control" id="reg-password" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.8rem; border-radius: 6px; font-size: 0.9rem; margin-bottom: 1.2rem;">
+                    <i class="fa-solid fa-fingerprint text-success"></i> <strong>Biometric Verification:</strong> Automated feature hash will be extracted upon registration. No raw biometric imagery is retained.
+                </div>
+                <button type="submit" class="btn btn-success btn-lg" style="width: 100%;">
+                    <i class="fa-solid fa-id-card"></i> Verify &amp; Complete Registration
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Sign In Modal -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-box" style="max-width: 480px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-key text-primary"></i> Portal Authentication</h3>
+                <button class="modal-close-btn" onclick="closeModal('auth-modal')">&times;</button>
+            </div>
+            <form id="login-form" onsubmit="handleLoginSubmit(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" class="form-control" id="login-username" placeholder="e.g. voter1 or admin" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" class="form-control" id="login-password" placeholder="••••••••" required>
+                </div>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.8rem; border-radius: 6px; font-size: 0.88rem; margin-bottom: 1.2rem;">
+                    <strong>Demo Accounts for Evaluation:</strong><br>
+                    &bull; Citizen Voter: <code>voter1</code> / <code>voter123</code><br>
+                    &bull; System Admin: <code>admin</code> / <code>Admin@2026!</code><br>
+                    &bull; Observer: <code>observer1</code> / <code>observer123</code>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                    <i class="fa-solid fa-sign-in-alt"></i> Sign In
+                </button>
+                <div style="text-align: center; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                    <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 0.5rem;">Don't have a voter account yet?</p>
+                    <button type="button" class="btn btn-success" style="width: 100%;" onclick="closeModal('auth-modal'); openRegistrationModal();">
+                        <i class="fa-solid fa-user-plus"></i> Register as a New Citizen Voter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Fraud Report Submission Modal -->
+    <div class="modal-overlay" id="fraud-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="color: var(--kenya-red);"><i class="fa-solid fa-bullhorn"></i> Submit Electoral Concern Report</h3>
+                <button class="modal-close-btn" onclick="closeModal('fraud-modal')">&times;</button>
+            </div>
+            <form id="fraud-form" onsubmit="handleFraudSubmit(event)">
+                <div class="form-group">
+                    <label>Category of Malpractice</label>
+                    <select class="form-control" id="fraud-category" required>
+                        <option value="BRIBERY">Bribery / Vote Buying</option>
+                        <option value="IMPERSONATION">Voter Impersonation</option>
+                        <option value="DUPLICATE_VOTING">Duplicate Voting Attempt</option>
+                        <option value="INTIMIDATION">Voter Intimidation / Coercion</option>
+                        <option value="ILLEGAL_INFLUENCE">Illegal Influence within Polling Area</option>
+                        <option value="SUSPICIOUS_REGISTRATION">Suspicious Voter Registration</option>
+                        <option value="OTHER">Other Electoral Irregularity</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Polling Station / Location</label>
+                    <input type="text" class="form-control" id="fraud-location" placeholder="e.g. Siaya Central Primary School Polling Station" required>
+                </div>
+                <div class="form-group">
+                    <label>Contact Number (Optional / Anonymous)</label>
+                    <input type="text" class="form-control" id="fraud-contact" placeholder="Leave blank for anonymous reporting">
+                </div>
+                <div class="form-group">
+                    <label>Detailed Description of Incident</label>
+                    <textarea class="form-control" id="fraud-description" rows="4" placeholder="Provide as much detail as possible (time, actors, vehicle plates, specific actions)..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-danger btn-lg" style="width: 100%;">
+                    <i class="fa-solid fa-paper-plane"></i> Submit Incident Report
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vote Receipt Confirmation Modal -->
+    <div class="modal-overlay" id="receipt-modal">
+        <div class="modal-box" style="text-align: center;">
+            <div style="width: 80px; height: 80px; background: #dcfce7; color: var(--kenya-green); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 1.2rem;">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--primary-navy);">
+                Ballot Successfully Cast!
+            </h2>
+            <p style="font-size: 1.05rem; color: var(--text-secondary); margin: 0.5rem 0 1.5rem;">
+                Your vote has been anonymized and secured in the ballot vault. Here is your cryptographic receipt:
+            </p>
+            
+            <div style="background: #f8fafc; border: 2px dashed #0284c7; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: left;">
+                <p><strong>Official Receipt Code:</strong> <span id="modal-receipt-code" style="font-family: monospace; font-size: 1.3rem; font-weight: 800; color: var(--primary-navy);"></span></p>
+                <p style="margin-top: 0.4rem;"><strong>Masked Voter ID:</strong> <span id="modal-receipt-masked"></span></p>
+                <p style="margin-top: 0.4rem;"><strong>Verification Hash:</strong> <span id="modal-receipt-hash" style="font-family: monospace; font-size: 0.85rem; word-break: break-all; color: var(--text-muted);"></span></p>
+                <p style="margin-top: 0.4rem;"><strong>Timestamp:</strong> <span id="modal-receipt-time"></span></p>
+            </div>
+
+            <button class="btn btn-primary btn-lg" onclick="closeModal('receipt-modal'); switchTab('tab-results');">
+                <i class="fa-solid fa-chart-column"></i> View Live Results
+            </button>
+        </div>
+    </div>
+
+    <!-- Simple Explainer Modal (Jargon-Free Guide) -->
+    <div class="modal-overlay" id="simple-guide-modal">
+        <div class="modal-box" style="max-width: 720px;">
+            <div class="modal-header">
+                <div>
+                    <h3 style="color: var(--primary-navy);"><i class="fa-solid fa-lightbulb text-amber"></i> How This System Works (In 30 Seconds)</h3>
+                    <p style="font-size: 0.92rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">A simple, plain-English breakdown of why this voting platform is safe and fair.</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal('simple-guide-modal')">&times;</button>
+            </div>
+
+            <div class="simple-modal-body">
+                <div class="simple-guide-step-row">
+                    <div class="guide-circle-icon icon-green"><i class="fa-solid fa-id-card-clip"></i></div>
+                    <div>
+                        <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--primary-navy);">1. Check-In &amp; Citizen Verification</h4>
+                        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                            Just like showing your National ID at a polling station desk: we verify you are an <strong>18+ Kenyan citizen</strong> and haven't already voted. Non-citizens and under-18 registrations are rejected.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="simple-guide-step-row">
+                    <div class="guide-circle-icon icon-blue"><i class="fa-solid fa-box-archive"></i></div>
+                    <div>
+                        <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--primary-navy);">2. Secret Digital Ballot (The Two-Box Rule)</h4>
+                        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                            When you vote, the system uses two separate digital boxes:
+                            <br>&bull; <strong>Box 1 (Voter Register):</strong> Records that <em>you have voted</em>.
+                            <br>&bull; <strong>Box 2 (Ballot Vault):</strong> Records the <em>candidate choice</em>, with <strong>ZERO name or ID attached</strong>.
+                            <br>There is no link between the two. Even the system administrator cannot see who you voted for!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="simple-guide-step-row">
+                    <div class="guide-circle-icon icon-purple"><i class="fa-solid fa-user-lock"></i></div>
+                    <div>
+                        <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--primary-navy);">3. One Person, One Vote</h4>
+                        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                            Once you cast your ballot, your profile status locks to <strong>VOTED</strong>. If anyone tries to vote again using your ID, the system blocks them immediately.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="simple-guide-step-row">
+                    <div class="guide-circle-icon icon-amber"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div>
+                        <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--primary-navy);">4. Digital Tamper Seal &amp; AI Guard</h4>
+                        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                            Every ballot has a cryptographic seal (SHA-256) chained to the next vote. No past vote can ever be modified without breaking the chain. Meanwhile, <strong>K-EVIE AI</strong> constantly watches for suspicious activity like password guessing or duplicate ID attacks.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--card-border);">
+                <button class="btn btn-outline" onclick="closeModal('simple-guide-modal')">Close</button>
+                <button class="btn btn-primary" onclick="closeModal('simple-guide-modal'); switchTab('tab-voter');">
+                    <i class="fa-solid fa-user-check"></i> Go to Voter Booth
+                </button>
+                <button class="btn btn-success" onclick="closeModal('simple-guide-modal'); startQuickInteractiveDemo();">
+                    <i class="fa-solid fa-play"></i> Start 2-Minute Demo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Political Party Registration Modal (ORPP Compliant) -->
+    <div class="modal-overlay" id="party-modal">
+        <div class="modal-box" style="max-width: 620px;">
+            <div class="modal-header">
+                <div>
+                    <h3 style="color: var(--primary-navy);"><i class="fa-solid fa-flag text-primary"></i> Register Political Party (ORPP)</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.2rem;">Office of the Registrar of Political Parties &bull; Statutory Accreditation</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal('party-modal')">&times;</button>
+            </div>
+            <form id="party-reg-form" onsubmit="handlePartyRegistrationSubmit(event)">
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Party Acronym / Code</label>
+                        <input type="text" class="form-control" id="new-party-code" placeholder="e.g. CCK, GAK" required style="text-transform: uppercase; font-weight: 800;">
+                    </div>
+                    <div class="form-group">
+                        <label>Official Party Full Name</label>
+                        <input type="text" class="form-control" id="new-party-name" placeholder="e.g. Chama Cha Kazi" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Primary Brand Color</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="color" id="new-party-color-picker" value="#00843D" style="width: 50px; height: 42px; border: none; cursor: pointer; border-radius: 6px;" onchange="document.getElementById('new-party-color').value = this.value">
+                            <input type="text" class="form-control" id="new-party-color" value="#00843D" placeholder="#00843D" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Official Symbol / Icon</label>
+                        <select class="form-control" id="new-party-icon" required>
+                            <option value="fa-seedling">🌱 Seedling / Agriculture (Roots)</option>
+                            <option value="fa-tree">🌳 Tree (Conservation)</option>
+                            <option value="fa-scale-balanced">⚖️ Scales of Justice (Rule of Law)</option>
+                            <option value="fa-sun">☀️ Rising Sun (Dawn)</option>
+                            <option value="fa-dove">🕊️ Dove (Peace / Jubilee)</option>
+                            <option value="fa-horse">🐎 Running Horse (Vigor)</option>
+                            <option value="fa-tractor">🚜 Tractor (Mechanization)</option>
+                            <option value="fa-heart">❤️ Heart (Service)</option>
+                            <option value="fa-bullhorn">📢 Bullhorn (Action)</option>
+                            <option value="fa-wheelbarrow">🛒 Wheelbarrow (Hustler)</option>
+                            <option value="fa-lemon">🍋 Orange / Fruit (Movement)</option>
+                            <option value="fa-umbrella">☂️ Umbrella (Shield / Wiper)</option>
+                            <option value="fa-feather-pointed">🪶 Cockerel / Feather (KANU)</option>
+                            <option value="fa-landmark">🏛️ Landmark (Alliance)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Secretary General / Party Leader</label>
+                        <input type="text" class="form-control" id="new-party-secgen" placeholder="e.g. Hon. Moses Kuria" required>
+                    </div>
+                    <div class="form-group">
+                        <label>National Headquarters Location</label>
+                        <input type="text" class="form-control" id="new-party-hq" placeholder="e.g. Westlands, Nairobi" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Registration Status</label>
+                    <select class="form-control" id="new-party-status">
+                        <option value="FULLY_REGISTERED">Fully Registered (Compliant with Section 7 of Political Parties Act)</option>
+                        <option value="PROVISIONAL">Provisional Registration (Pending National Delegate Conference)</option>
+                    </select>
+                </div>
+
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.8rem; border-radius: 6px; font-size: 0.88rem; margin-bottom: 1.2rem;">
+                    <i class="fa-solid fa-stamp text-success"></i> <strong>ORPP Statutory Verification:</strong> Once registered, the party is authorized to endorse aspirants across all 6 elective ballots.
+                </div>
+
+                <div style="display: flex; gap: 0.8rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('party-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fa-solid fa-check"></i> Complete Party Registration
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Nominate Candidate Modal -->
+    <div class="modal-overlay" id="candidate-modal">
+        <div class="modal-box" style="max-width: 650px;">
+            <div class="modal-header">
+                <div>
+                    <h3 style="color: var(--primary-navy);"><i class="fa-solid fa-user-plus text-primary"></i> Nominate Candidate for Electoral Seat</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.2rem;">Nominate aspirant across any of the 6 constitutional elective positions</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal('candidate-modal')">&times;</button>
+            </div>
+            <form id="candidate-nom-form" onsubmit="handleCandidateNominationSubmit(event)">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Election Level / Seat</label>
+                        <select class="form-control" id="nom-position" required onchange="handleNomPositionChange()">
+                            <option value="1">1. President of the Republic of Kenya</option>
+                            <option value="2">2. County Governor (County Executive)</option>
+                            <option value="3">3. County Senator (Upper House)</option>
+                            <option value="4">4. County Woman Representative</option>
+                            <option value="5">5. Member of Parliament (National Assembly)</option>
+                            <option value="6">6. Member of County Assembly (Ward Rep)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sponsoring Political Party</label>
+                        <select class="form-control" id="nom-party" required>
+                            <!-- Populated dynamically via JS from all registered parties -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Candidate Full Legal Name</label>
+                    <input type="text" class="form-control" id="nom-name" placeholder="e.g. Hon. Jane Wanjiku Kamau" required>
+                </div>
+
+                <div class="form-group" id="nom-running-mate-group">
+                    <label>Running Mate / Deputy (Optional / For President &amp; Governor)</label>
+                    <input type="text" class="form-control" id="nom-running-mate" placeholder="e.g. Hon. Faith Wanjiku">
+                </div>
+
+                <div class="form-group">
+                    <label>Electoral Area / Constituency / Ward</label>
+                    <input type="text" class="form-control" id="nom-area" placeholder="e.g. National, Nairobi County, Westlands, or Kileleshwa Ward" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Candidate Portrait / Avatar</label>
+                    <div class="avatar-preset-options">
+                        <label class="avatar-preset-label">
+                            <input type="radio" name="nom-avatar-preset" value="assets/candidates/male_candidate.svg" checked onchange="document.getElementById('nom-photo-url').value = this.value">
+                            <div class="avatar-preset-content">
+                                <img src="assets/candidates/male_candidate.svg" alt="Male Candidate">
+                                <span class="avatar-preset-text">Male Aspirant</span>
+                            </div>
+                        </label>
+                        <label class="avatar-preset-label">
+                            <input type="radio" name="nom-avatar-preset" value="assets/candidates/female_candidate.svg" onchange="document.getElementById('nom-photo-url').value = this.value">
+                            <div class="avatar-preset-content">
+                                <img src="assets/candidates/female_candidate.svg" alt="Female Candidate">
+                                <span class="avatar-preset-text">Female Aspirant</span>
+                            </div>
+                        </label>
+                        <label class="avatar-preset-label">
+                            <input type="radio" name="nom-avatar-preset" value="assets/candidates/william_ruto.svg" onchange="document.getElementById('nom-photo-url').value = this.value">
+                            <div class="avatar-preset-content">
+                                <img src="assets/candidates/william_ruto.svg" alt="National Leader A">
+                                <span class="avatar-preset-text">Leader A</span>
+                            </div>
+                        </label>
+                        <label class="avatar-preset-label">
+                            <input type="radio" name="nom-avatar-preset" value="assets/candidates/raila_odinga.svg" onchange="document.getElementById('nom-photo-url').value = this.value">
+                            <div class="avatar-preset-content">
+                                <img src="assets/candidates/raila_odinga.svg" alt="National Leader B">
+                                <span class="avatar-preset-text">Leader B</span>
+                            </div>
+                        </label>
+                    </div>
+                    <input type="hidden" id="nom-photo-url" value="assets/candidates/male_candidate.svg">
+                </div>
+
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.8rem; border-radius: 6px; font-size: 0.88rem; margin-bottom: 1.2rem;">
+                    <i class="fa-solid fa-stamp text-success"></i> <strong>IEBC Statutory Compliance:</strong> Nomination fee (KES 100) and ORPP party clearance are automatically verified for this demonstration.
+                </div>
+
+                <div style="display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 1.2rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('candidate-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-stamp"></i> Approve &amp; Nominate Candidate
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Election Modal -->
+    <div class="modal-overlay" id="election-modal">
+        <div class="modal-box" style="max-width: 580px;">
+            <div class="modal-header">
+                <div>
+                    <h3 style="color: var(--primary-navy);"><i class="fa-solid fa-calendar-plus text-primary"></i> Create Configurable Election</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.2rem;">Configure a new general election, county by-election, or organizational ballot</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal('election-modal')">&times;</button>
+            </div>
+            <form id="election-create-form" onsubmit="handleCreateElectionSubmit(event)">
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Election Code</label>
+                        <input type="text" class="form-control" id="new-elec-code" placeholder="e.g. BYE-NAIROBI-2027" required style="text-transform: uppercase;">
+                    </div>
+                    <div class="form-group">
+                        <label>Election Title</label>
+                        <input type="text" class="form-control" id="new-elec-title" placeholder="e.g. Nairobi Gubernatorial By-Election" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Election Type</label>
+                    <select class="form-control" id="new-elec-type" required>
+                        <option value="GENERAL">General Election (All 6 Constitutional Levels)</option>
+                        <option value="BY_ELECTION">County / Constituency By-Election</option>
+                        <option value="STUDENT">Institutional / Student Council Election</option>
+                        <option value="ORGANIZATION">Cooperative / Trade Union Election</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Description &amp; Scope</label>
+                    <textarea class="form-control" id="new-elec-desc" rows="2" placeholder="Details regarding electoral borders and voter roll..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 1.2rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('election-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-plus"></i> Publish Election
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- JavaScript Application Logic -->
+    <script src="js/app.js"></script>
+</body>
+</html>

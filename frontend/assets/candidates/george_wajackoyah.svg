@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bgWajackoyah" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c8102e"/>
+      <stop offset="100%" stop-color="#008443"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="58" fill="url(#bgWajackoyah)" stroke="#0d2b45" stroke-width="3"/>
+  <!-- Head & Beanie Hat -->
+  <circle cx="60" cy="46" r="22" fill="#503020"/>
+  <!-- Black Beanie / Durag -->
+  <path d="M 38 42 C 38 22 82 22 82 42 Z" fill="#111"/>
+  <!-- Glasses -->
+  <rect x="46" y="44" width="12" height="8" rx="2" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="62" y="44" width="12" height="8" rx="2" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <line x1="58" y1="48" x2="62" y2="48" stroke="#e2e8f0" stroke-width="2"/>
+  <!-- Full Beard -->
+  <path d="M 48 54 C 48 72 72 72 72 54 Z" fill="#cfd8dc"/>
+  <!-- Jacket / Casual Outfit -->
+  <path d="M 28 108 C 30 78 50 72 60 72 C 70 72 90 78 92 108 Z" fill="#2d3748"/>
+  <polygon points="56,74 64,74 60,95" fill="#c8102e"/>
+</svg>

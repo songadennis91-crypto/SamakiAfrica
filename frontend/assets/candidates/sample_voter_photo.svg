@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" width="100" height="120">
+  <defs>
+    <linearGradient id="bgPassport" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="120" rx="6" fill="url(#bgPassport)"/>
+  <!-- Head & Shoulders -->
+  <circle cx="50" cy="46" r="22" fill="#4a2e1b"/>
+  <!-- Hair -->
+  <path d="M 28 44 C 28 20 72 20 72 44 Z" fill="#111"/>
+  <!-- Eyes -->
+  <circle cx="42" cy="45" r="2.5" fill="#111"/>
+  <circle cx="58" cy="45" r="2.5" fill="#111"/>
+  <!-- Nose & Smile -->
+  <line x1="50" y1="46" x2="50" y2="52" stroke="#2e1d11" stroke-width="1.5"/>
+  <path d="M 44 57 Q 50 62 56 57" stroke="#fff" stroke-width="1.5" fill="none"/>
+  <!-- Professional Collared Shirt -->
+  <path d="M 16 120 C 18 84 38 78 50 78 C 62 78 82 84 84 120 Z" fill="#1e3a8a"/>
+  <polygon points="46,78 54,78 50,88" fill="#fff"/>
+</svg>

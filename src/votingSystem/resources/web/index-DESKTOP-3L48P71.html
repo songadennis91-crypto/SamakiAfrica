@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decentralized Departmental Voting System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="app-container">
+        <!-- Sidebar / Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-square-poll-vertical logo-icon"></i>
+                <span class="logo-text">VoteSphere</span>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-btn active" data-tab="voter-tab">
+                    <i class="fa-solid fa-user-check"></i> Voter Portal
+                </button>
+                <button class="nav-btn" data-tab="candidate-tab" id="candidate-nav-btn">
+                    <i class="fa-solid fa-user-tie"></i> Candidate Portal
+                </button>
+                <button class="nav-btn" data-tab="results-tab" id="results-nav-btn">
+                    <i class="fa-solid fa-chart-simple"></i> Live Results
+                </button>
+                <button class="nav-btn" data-tab="admin-tab" id="admin-nav-btn" style="display: none !important;">
+                    <i class="fa-solid fa-user-shield"></i> Admin Panel
+                </button>
+            </nav>
+            <div class="user-status-wrapper">
+                <div class="voter-status-badge anonymous" id="voter-badge">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span id="voter-badge-text">Not Logged In</span>
+                    <button class="logout-btn" id="logout-btn" style="display: none;"><i class="fa-solid fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Alert Notification System -->
+            <div class="alert-container" id="alert-container"></div>
+
+            <!-- TAB 1: VOTER PORTAL -->
+            <section class="tab-content active" id="voter-tab">
+                <div class="voter-flow-container">
+                    
+                    <!-- Auth Section: Login & Register Cards side by side or toggled -->
+                    <div class="auth-grid" id="auth-section">
+                        <!-- Voter Registration Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-user-plus text-primary"></i> Create Voter Account</h2>
+                                <p class="card-subtitle">Register to participate in the departmental elections.</p>
+                            </div>
+                            <form id="register-voter-form" class="auth-form">
+                                <div class="form-group">
+                                    <label for="reg-username">Username</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-user input-icon"></i>
+                                        <input type="text" id="reg-username" placeholder="e.g. dennis26" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-password">Password</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-lock input-icon"></i>
+                                        <input type="password" id="reg-password" placeholder="••••••••" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-display-name">Display Name</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-id-card input-icon"></i>
+                                        <input type="text" id="reg-display-name" placeholder="e.g. Dennis N." required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-phone">M-Pesa Phone Number</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-mobile-screen input-icon"></i>
+                                        <input type="tel" id="reg-phone" placeholder="e.g. 0712345678 or 0112345678" required autocomplete="tel">
+                                    </div>
+                                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">
+                                        Your phone linked to the system for M-Pesa Send Money payment.
+                                    </span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-department">Department</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-building-user input-icon"></i>
+                                        <select id="reg-department" required>
+                                            <option value="" disabled selected>Select Department</option>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down select-arrow-icon"></i>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i class="fa-solid fa-user-check"></i> Register Account
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Voter Login Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-key text-secondary"></i> Voter Authentication</h2>
+                                <p class="card-subtitle">Sign in with your credentials to cast your vote.</p>
+                            </div>
+                            <form id="login-voter-form" class="auth-form">
+                                <div class="form-group">
+                                    <label for="login-username">Username</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-user input-icon"></i>
+                                        <input type="text" id="login-username" placeholder="Enter username" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="login-password">Password</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-lock input-icon"></i>
+                                        <input type="password" id="login-password" placeholder="Enter password" required>
+                                    </div>
+                                </div>
+                                <div class="login-attempts-info" id="attempts-info">
+                                    <i class="fa-solid fa-circle-info"></i> Standard security: 2 login attempts maximum.
+                                </div>
+                                <button type="submit" class="btn btn-secondary btn-block">
+                                    <i class="fa-solid fa-sign-in-alt"></i> Login
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Voting Booth (Initially hidden until logged in) -->
+                    <div class="voting-booth" id="voting-booth" style="display: none;">
+                        <div class="booth-welcome-header glass-card">
+                            <div class="welcome-details">
+                                <span class="badge badge-success"><i class="fa-solid fa-shield-halved"></i> Secure Session</span>
+                                <h2 id="welcome-message">Welcome, Dennis!</h2>
+                                <p id="welcome-sub">Department: <strong id="voter-dept-label">Information Technology</strong></p>
+                            </div>
+                            <div class="voting-instruction-alert">
+                                <i class="fa-solid fa-circle-exclamation info-pulse-icon"></i>
+                                <span>Please select your candidate carefully. You can only cast <strong>one</strong> vote.</span>
+                            </div>
+                        </div>
+
+                        <div class="booth-body">
+                            <h3 class="section-title"><i class="fa-solid fa-check-to-slot"></i> Available Candidates</h3>
+                            
+                            <div class="voting-cards-grid" id="voting-candidates-list">
+                                <!-- Dynamic candidate cards will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- TAB 2: CANDIDATE PORTAL -->
+            <section class="tab-content" id="candidate-tab">
+                <div class="voter-flow-container">
+                    <div class="auth-grid">
+                        <!-- Candidate Registration Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-user-tie text-primary"></i> Candidate Registration</h2>
+                                <p class="card-subtitle" id="candidate-fee-subtitle">
+                                    Register as a candidate. 
+                                    <span class="badge badge-success" style="background: rgba(16, 185, 129, 0.15); color: var(--success); margin-left: 4px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">
+                                        <i class="fa-solid fa-money-bill-transfer"></i> Fee: KES 100.00 (Send Money)
+                                    </span>
+                                </p>
+                            </div>
+                            <form id="public-candidate-form" class="auth-form">
+                                <div class="form-group">
+                                    <label for="public-cand-id">Candidate ID</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-id-badge input-icon"></i>
+                                        <input type="text" id="public-cand-id" placeholder="e.g. C004" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="public-cand-name">Candidate Full Name</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-user-tie input-icon"></i>
+                                        <input type="text" id="public-cand-name" placeholder="e.g. Dr. Emily Carter" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="public-cand-phone">M-Pesa Phone Number</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-mobile-screen input-icon"></i>
+                                        <input type="tel" id="public-cand-phone" placeholder="e.g. 0712345678 or 0112345678" required autocomplete="tel">
+                                    </div>
+                                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">
+                                        Your phone linked to the system for M-Pesa Send Money payment.
+                                    </span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="public-cand-party">Political Party / Affiliation</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-flag input-icon"></i>
+                                        <input type="text" id="public-cand-party" placeholder="e.g. Liberty Coalition" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="public-cand-dept">Target Department</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-building input-icon"></i>
+                                        <select id="public-cand-dept" required>
+                                            <option value="" disabled selected>Select Department</option>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down select-arrow-icon"></i>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;">
+                                    <i class="fa-solid fa-paper-plane"></i> Pay Nomination Fee & Register
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Candidate Guidelines & Status Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-clipboard-check text-secondary"></i> Candidate Guidelines</h2>
+                                <p class="card-subtitle">Official procedure for nomination.</p>
+                            </div>
+                            <div style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+                                <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px;">
+                                    <span style="background: rgba(16,185,129,0.2); color: var(--success); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">1</span>
+                                    <span>Provide your candidate ID, name, department, and <strong>M-Pesa phone number</strong>.</span>
+                                </div>
+                                <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px;">
+                                    <span style="background: rgba(16,185,129,0.2); color: var(--success); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">2</span>
+                                    <span>System prompts you directly for the nomination fee via <strong>M-Pesa Send Money</strong> to Dennis.</span>
+                                </div>
+                                <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px;">
+                                    <span style="background: rgba(16,185,129,0.2); color: var(--success); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">3</span>
+                                    <span>Enter your <strong>4-digit M-Pesa PIN</strong> to authorize the transfer.</span>
+                                </div>
+                                <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                    <span style="background: rgba(16,185,129,0.2); color: var(--success); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">4</span>
+                                    <span>Once money is confirmed received by Dennis, you are officially registered and appear on voter ballots!</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                                <h4 style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 10px;">
+                                    <i class="fa-solid fa-users"></i> Registered Candidates
+                                </h4>
+                                <div id="public-candidates-summary" style="display: flex; flex-direction: column; gap: 8px; max-height: 190px; overflow-y: auto;">
+                                    <!-- Dynamic candidate mini list -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: ADMIN PANEL -->
+            <section class="tab-content" id="admin-tab">
+                <div class="admin-header-bar glass-card" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; margin-bottom: 24px; border-radius: var(--border-radius); flex-wrap: wrap; gap: 14px; border: 1px solid var(--border-color);">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <div class="candidate-avatar" style="width: 44px; height: 44px; font-size: 20px; background: rgba(157, 78, 221, 0.2); color: var(--primary); display: flex; align-items: center; justify-content: center; border-radius: 12px;">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #fff;">VoteSphere Administrator Hub</h3>
+                            <p style="margin: 3px 0 0 0; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+                                <span style="display: inline-block; width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 6px var(--success);"></span>
+                                Password Protected Session Active
+                            </p>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <button type="button" class="btn btn-danger-outline" id="lock-admin-btn" style="padding: 9px 16px; font-size: 13px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-lock"></i> Lock Admin Panel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="admin-grid">
+                    <div class="admin-col">
+                        <!-- Register Candidates Form Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-address-book text-primary"></i> Register Candidate</h2>
+                                <p class="card-subtitle">Register a new election candidate into the system.</p>
+                            </div>
+                            <form id="register-candidate-form" class="auth-form">
+                                <div class="form-group">
+                                    <label for="cand-id">Candidate ID</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-id-badge input-icon"></i>
+                                        <input type="text" id="cand-id" placeholder="e.g. C004" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cand-name">Candidate Name</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-user-tie input-icon"></i>
+                                        <input type="text" id="cand-name" placeholder="e.g. Dr. Emily Carter" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cand-phone">M-Pesa Phone Number</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-mobile-screen input-icon"></i>
+                                        <input type="tel" id="cand-phone" placeholder="e.g. 0712345678" autocomplete="tel">
+                                    </div>
+                                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Candidate's linked phone number.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cand-party">Political Party / Group</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-flag input-icon"></i>
+                                        <input type="text" id="cand-party" placeholder="e.g. Liberty Coalition" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cand-department">Target Department</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-building input-icon"></i>
+                                        <select id="cand-department" required>
+                                            <option value="" disabled selected>Select Department</option>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down select-arrow-icon"></i>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i class="fa-solid fa-user-plus"></i> Register Candidate
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Register Department Form Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-building text-primary"></i> Register Department</h2>
+                                <p class="card-subtitle">Add a new academic department to the system.</p>
+                            </div>
+                            <form id="register-department-form" class="auth-form">
+                                <div class="form-group">
+                                    <label for="dept-name">Department Name</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-building-user input-icon"></i>
+                                        <input type="text" id="dept-name" placeholder="e.g. Electrical Engineering" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i class="fa-solid fa-plus"></i> Register Department
+                                </button>
+                            </form>
+                            
+                            <div class="existing-depts-section">
+                                <h4>Existing Departments</h4>
+                                <div id="existing-depts-list" class="existing-depts-list">
+                                    <!-- Dynamic badges will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Monetization & Payouts Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-wallet text-secondary"></i> Monetization & Payouts</h2>
+                                <p class="card-subtitle">Set registration prices and configure payouts.</p>
+                            </div>
+                            
+                            <form id="admin-monetization-form" class="auth-form">
+                                <div class="form-group">
+                                    <label for="admin-fee-input"><i class="fa-solid fa-coins text-secondary"></i> Voter Registration Fee (KES)</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-money-bill-wave input-icon"></i>
+                                        <input type="number" id="admin-fee-input" min="0" step="1" placeholder="50" required>
+                                    </div>
+                                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">When set > 0, voters are prompted via phone STK push before registration.</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin-cand-fee-input"><i class="fa-solid fa-coins text-secondary"></i> Candidate Nomination Fee (KES)</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-money-bill-wave input-icon"></i>
+                                        <input type="number" id="admin-cand-fee-input" min="0" step="1" placeholder="100" required>
+                                    </div>
+                                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">When set > 0, candidates are prompted via phone STK push before nomination.</span>
+                                </div>
+
+                                <div style="margin: 16px 0 10px 0; padding-top: 14px; border-top: 1px dashed var(--border-color);">
+                                    <h4 style="font-size: 13px; font-weight: 700; color: var(--secondary); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
+                                        <i class="fa-solid fa-satellite-dish"></i> M-Pesa STK Gateway Provider
+                                    </h4>
+                                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Choose whether to receive funds directly to your phone & National Bank via IntaSend or via Daraja Till/Paybill.</p>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin-payment-gateway">Active Gateway Provider</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-server input-icon"></i>
+                                        <select id="admin-payment-gateway">
+                                            <option value="INTASEND" selected>IntaSend (Direct to Phone 0796687221 & National Bank)</option>
+                                            <option value="DARAJA">Safaricom Daraja (Business Till / Paybill)</option>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down select-arrow-icon"></i>
+                                    </div>
+                                </div>
+
+                                <!-- IntaSend Settings Group -->
+                                <div id="admin-intasend-group">
+                                    <div class="form-group">
+                                        <label for="admin-intasend-mode">IntaSend Environment</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-tower-broadcast input-icon"></i>
+                                            <select id="admin-intasend-mode">
+                                                <option value="LIVE" selected>Live Production (Real Money to Phone & National Bank)</option>
+                                                <option value="TEST">Sandbox / Test Mode</option>
+                                                <option value="DEMO">Demo Mode (Interactive Simulation)</option>
+                                            </select>
+                                            <i class="fa-solid fa-chevron-down select-arrow-icon"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="admin-intasend-public-key">IntaSend Publishable Key</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-key input-icon"></i>
+                                            <input type="text" id="admin-intasend-public-key" placeholder="e.g. ISPubKey_live_..." autocomplete="off">
+                                        </div>
+                                        <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">From your IntaSend Dashboard (Settings -> API Keys).</span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="admin-intasend-secret-key">IntaSend Secret Key / API Token</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-shield-halved input-icon"></i>
+                                            <input type="password" id="admin-intasend-secret-key" placeholder="e.g. ISSecretKey_live_... or API Token" autocomplete="off">
+                                        </div>
+                                        <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Used for STK push triggering and automatic transaction polling.</span>
+                                    </div>
+                                </div>
+
+                                <!-- Daraja Settings Group -->
+                                <div id="admin-daraja-group" style="display: none;">
+                                    <div class="form-group">
+                                        <label for="admin-mpesa-mode">Daraja Integration Mode</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-tower-broadcast input-icon"></i>
+                                            <select id="admin-mpesa-mode">
+                                                <option value="LIVE">Live Production (Real Money to Till/Paybill)</option>
+                                                <option value="SANDBOX">Safaricom Daraja Sandbox (Testing)</option>
+                                                <option value="DEMO">Demo Mode (Interactive Simulation)</option>
+                                            </select>
+                                            <i class="fa-solid fa-chevron-down select-arrow-icon"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="admin-mpesa-shortcode">Business Shortcode / Till / Paybill Number</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-store input-icon"></i>
+                                            <input type="text" id="admin-mpesa-shortcode" placeholder="e.g. 174379 or your Till/Paybill" autocomplete="off">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="admin-mpesa-txntype">M-Pesa Transaction Type</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-receipt input-icon"></i>
+                                            <select id="admin-mpesa-txntype">
+                                                <option value="CustomerPayBillOnline">CustomerPayBillOnline (Paybill)</option>
+                                                <option value="CustomerBuyGoodsOnline">CustomerBuyGoodsOnline (Buy Goods Till)</option>
+                                            </select>
+                                            <i class="fa-solid fa-chevron-down select-arrow-icon"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="admin-mpesa-passkey">Lipa Na M-Pesa Online Passkey</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-key input-icon"></i>
+                                            <input type="password" id="admin-mpesa-passkey" placeholder="Enter Safaricom Passkey" autocomplete="off">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="admin-mpesa-key">Daraja Consumer Key</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-fingerprint input-icon"></i>
+                                            <input type="password" id="admin-mpesa-key" placeholder="Paste Consumer Key from developer.safaricom.co.ke" autocomplete="off">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="admin-mpesa-secret">Daraja Consumer Secret</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-shield-halved input-icon"></i>
+                                            <input type="password" id="admin-mpesa-secret" placeholder="Paste Consumer Secret from developer.safaricom.co.ke" autocomplete="off">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="margin: 16px 0 10px 0; padding-top: 14px; border-top: 1px dashed var(--border-color);">
+                                    <h4 style="font-size: 13px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
+                                        <i class="fa-solid fa-wallet"></i> Dennis's Receiving Account & Security
+                                    </h4>
+                                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Where real money from voters is routed and credited.</p>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin-payout-method">Your Primary Payout Destination</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-building-columns input-icon"></i>
+                                        <select id="admin-payout-method">
+                                            <option value="M-Pesa" selected>M-Pesa (Till / Paybill / Phone)</option>
+                                            <option value="Bank Account">Bank Account (Direct Bank Transfer)</option>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down select-arrow-icon"></i>
+                                    </div>
+                                </div>
+
+                                <div id="admin-mpesa-payout-group" class="form-group">
+                                    <label for="admin-payout-details">Dennis's M-Pesa Till / Paybill / Phone</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-phone input-icon"></i>
+                                        <input type="text" id="admin-payout-details" placeholder="e.g. 0712345678 or Till 174379" required autocomplete="off">
+                                    </div>
+                                </div>
+
+                                <div id="admin-bank-payout-group" style="display: none;">
+                                    <div class="form-group">
+                                        <label for="admin-bank-name">Dennis's Bank Name</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-building-columns input-icon"></i>
+                                            <input type="text" id="admin-bank-name" placeholder="e.g. National Bank / Equity / KCB" autocomplete="off">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="admin-bank-acc-name">Account Holder Name</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-user-check input-icon"></i>
+                                            <input type="text" id="admin-bank-acc-name" placeholder="e.g. Dennis" autocomplete="off">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="admin-bank-account">Bank Account Number</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-credit-card input-icon"></i>
+                                            <input type="text" id="admin-bank-account" placeholder="e.g. 4522 4103 3495 0005" autocomplete="off">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin-new-password">Change Admin Password</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-lock input-icon"></i>
+                                        <input type="password" id="admin-new-password" placeholder="Leave blank to keep current (Dennoh12)" autocomplete="off">
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;">
+                                    <button type="submit" class="btn btn-secondary">
+                                        <i class="fa-solid fa-floppy-disk"></i> Save Settings
+                                    </button>
+                                    <button type="button" class="btn btn-outline" id="test-mpesa-btn">
+                                        <i class="fa-solid fa-plug-circle-check"></i> <span id="test-gateway-btn-text">Test Gateway API</span>
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <div class="earnings-log-section" style="margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                                <div class="earnings-display" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                    <span style="font-size: 14px; color: var(--text-muted); font-weight: 500;">Accumulated Revenue:</span>
+                                    <strong style="font-size: 20px; color: var(--secondary); font-weight: 800;" id="admin-earnings-val">KES 0.00</strong>
+                                </div>
+                                
+                                <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 8px;">Recent Registrations</h4>
+                                <div class="table-container small-table" style="max-height: 180px; overflow-y: auto; margin-top: 8px;">
+                                    <table class="candidates-table mini-table" style="width: 100%; border-collapse: collapse;">
+                                        <thead>
+                                            <tr>
+                                                <th style="padding: 8px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); text-align: left;">Voter</th>
+                                                <th style="padding: 8px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); text-align: left;">Amount</th>
+                                                <th style="padding: 8px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); text-align: left;">Method</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-transactions-tbody">
+                                            <!-- Dynamic rows -->
+                                        </tbody>
+                                    </table>
+                                    <div class="no-data-msg" id="admin-no-transactions" style="display: flex; font-size: 12px; padding: 12px 0; align-items: center; justify-content: center; gap: 8px; color: var(--text-muted);">
+                                        <i class="fa-solid fa-money-bill-transfer" style="font-size: 16px;"></i> No transactions logged.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Controls Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-gears text-primary"></i> System Controls</h2>
+                                <p class="card-subtitle">Manage election state and system data.</p>
+                            </div>
+                            <div class="system-status-wrapper" style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+                                <span class="form-group label" style="margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Election Status</span>
+                                <div class="voter-status-badge anonymous" id="system-status-badge">
+                                    <span class="live-dot" id="system-status-dot"></span>
+                                    <span id="system-status-text">Loading...</span>
+                                </div>
+                            </div>
+                            <div class="auth-form">
+                                <button type="button" class="btn btn-primary btn-block" id="toggle-election-btn">
+                                    <i class="fa-solid fa-power-off"></i> Toggle Election Status
+                                </button>
+                                <button type="button" class="btn btn-danger-outline btn-block" id="admin-clear-votes-btn">
+                                    <i class="fa-solid fa-arrow-rotate-left"></i> Reset Votes (New Election)
+                                </button>
+                                <button type="button" class="btn btn-danger-solid btn-block" id="reset-system-btn" style="margin-top: 10px;">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> Factory Reset System
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Registered Candidates Table Card -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title"><i class="fa-solid fa-users text-secondary"></i> Registered Candidates</h2>
+                            <p class="card-subtitle">List of registered candidates currently in this election cycle.</p>
+                        </div>
+                        <div class="table-container">
+                            <table class="candidates-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Party</th>
+                                        <th>Department</th>
+                                        <th>Phone</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-candidates-tbody">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                            <div class="no-data-msg" id="admin-no-candidates" style="display: none;">
+                                <i class="fa-solid fa-users-slash"></i> No candidates registered yet.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: LIVE RESULTS -->
+            <section class="tab-content" id="results-tab">
+                <div class="card glass-card results-main-card">
+                    <div class="card-header results-header-flex">
+                        <div>
+                            <h2 class="card-title"><i class="fa-solid fa-square-poll-horizontal text-success"></i> Election Dashboard</h2>
+                            <p class="card-subtitle">Real-time vote distribution across all departments.</p>
+                        </div>
+                        <div class="results-actions-wrapper">
+                            <button class="btn btn-outline" id="refresh-results-btn">
+                                <i class="fa-solid fa-arrows-rotate"></i> Refresh Results
+                            </button>
+                            <button class="btn btn-danger-outline" id="reset-results-btn" style="display: none !important;">
+                                <i class="fa-solid fa-arrow-rotate-left"></i> Reset Election
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="results-stats-overview">
+                        <div class="stat-card">
+                            <span class="stat-label">Total Votes Cast</span>
+                            <span class="stat-value" id="stat-total-votes">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Leading Candidate</span>
+                            <span class="stat-value text-secondary" id="stat-leader">N/A</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Active Candidates</span>
+                            <span class="stat-value text-primary" id="stat-candidates-count">0</span>
+                        </div>
+                    </div>
+
+                    <div class="results-bars-container" id="results-bars-container">
+                        <!-- Dynamic vote bar progress rows will be added here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 VoteSphere Platform. Safe, Transparent, and Departmental. Powered by Java & HTML5.</p>
+        </footer>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="admin-login-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card glass-card">
+            <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                <h3 class="modal-title" style="margin: 0; font-size: 18px; font-weight: 700;"><i class="fa-solid fa-user-shield text-primary"></i> Admin Authentication</h3>
+                <button type="button" class="modal-close-btn" id="close-admin-modal-btn" style="background: transparent; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            <form id="admin-login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="admin-password">Enter Admin Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="admin-password" placeholder="••••••••" required autocomplete="off">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-sign-in-alt"></i> Verify & Open Panel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Voter Registration Payment Modal (Lipa Na M-Pesa STK Push) -->
+    <div id="payment-checkout-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card glass-card payment-card" style="max-width: 440px;">
+            <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                <h3 class="modal-title" style="margin: 0; font-size: 18px; font-weight: 700; color: var(--success); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Lipa Na M-Pesa (Naivas STK)
+                </h3>
+                <button type="button" class="modal-close-btn" id="close-payment-modal-btn" style="background: transparent; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            
+            <!-- STK Push Step: Phone Waiting & Network Polling (Naivas Style) -->
+            <div id="payment-processing-step">
+                <!-- Payment Overview Details -->
+                <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;">Pay To Account:</span>
+                        <strong id="prompt-recipient-display" style="font-size: 14px; color: #fff; font-weight: 700;">DENNIS (0796687221)</strong>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;">Phone Being Prompted:</span>
+                        <strong id="prompt-target-phone" style="font-size: 13px; color: var(--secondary); font-family: monospace;">+254 7XX XXX XXX</strong>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed var(--border-color); padding-top: 8px;">
+                        <span style="font-size: 13px; color: var(--text-muted); font-weight: 600;">Amount Allocated:</span>
+                        <strong id="prompt-target-amount" style="font-size: 18px; color: var(--success); font-weight: 800;">KES 50.00</strong>
+                    </div>
+                </div>
+
+                <!-- Naivas Phone Radar Graphic -->
+                <div class="sim-prompt-box" style="border-radius: 16px; padding: 20px 16px; margin: 12px 0; text-align: center;">
+                    <div class="phone-radar-container">
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring"></div>
+                        <i class="fa-solid fa-mobile-screen-button pulse-phone-icon"></i>
+                    </div>
+
+                    <h4 style="margin: 8px 0 6px 0; font-size: 16px; font-weight: 700; color: #ffffff;">
+                        STK Push Sent to Phone
+                    </h4>
+                    <p id="stk-prompt-text" style="font-size: 13px; color: var(--text-muted); margin: 0 0 14px 0; line-height: 1.5;">
+                        Please check your phone screen now. Enter your 4-digit M-Pesa PIN on your phone to complete payment.
+                    </p>
+
+                    <!-- Real-Time Safaricom Network Listener Status -->
+                    <div style="background: rgba(0, 245, 212, 0.08); border: 1px solid rgba(0, 245, 212, 0.25); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--secondary);">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span class="pulse-dot"></span>
+                            <span style="font-weight: 500;">Awaiting Safaricom confirmation...</span>
+                        </div>
+                        <strong id="prompt-countdown" style="font-family: monospace; color: #ffffff; font-size: 13px;">60s</strong>
+                    </div>
+
+                    <!-- Developer / Test Mode Simulator (Discreet) -->
+                    <details style="margin-top: 14px; text-align: left; font-size: 11px; color: var(--text-muted); border-top: 1px dashed var(--border-color); padding-top: 8px;">
+                        <summary style="cursor: pointer; color: var(--text-muted); padding: 4px 0;">
+                            <i class="fa-solid fa-flask"></i> Test Override / Demo PIN Simulation
+                        </summary>
+                        <div style="margin-top: 8px; background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 8px;">
+                            <div style="margin-bottom: 6px;">If testing without live Daraja keys, simulate entering PIN:</div>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <input type="password" id="user-permit-pin" placeholder="1234" maxlength="4" style="width: 90px; text-align: center; font-size: 16px; padding: 6px; border: 1px solid var(--border-color); border-radius: 6px; background: rgba(0,0,0,0.4); color: #fff;">
+                                <button type="button" id="permit-payment-btn" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">
+                                    <i class="fa-solid fa-check"></i> Simulate PIN
+                                </button>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
+                <button type="button" id="cancel-prompt-btn" class="btn btn-danger-outline btn-block" style="margin-top: 10px; padding: 9px; font-size: 13px;">
+                    <i class="fa-solid fa-xmark"></i> Cancel Payment
+                </button>
+            </div>
+            
+            <!-- Payment Step 3: Success Confirmation (SMS Style) -->
+            <div id="payment-success-step" style="display: none; text-align: center; padding: 20px 0;">
+                <div class="success-checkmark-wrapper" style="display: flex; justify-content: center; margin-bottom: 14px;">
+                    <div class="checkmark-circle" style="border-color: var(--success);">
+                        <div class="checkmark-stem" style="background-color: var(--success);"></div>
+                        <div class="checkmark-kick" style="background-color: var(--success);"></div>
+                    </div>
+                </div>
+                <h4 style="margin-top: 14px; font-size: 18px; font-weight: 700; color: var(--success);">M-Pesa Payment Confirmed!</h4>
+                
+                <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 14px; margin: 14px 0; text-align: left; font-family: monospace; font-size: 12px; color: #e2e8f0; line-height: 1.5;" id="mpesa-sms-receipt">
+                    <!-- Dynamic M-Pesa SMS Confirmation will display here -->
+                </div>
+
+                <p class="card-subtitle" id="payment-success-subtitle" style="margin-top: 6px; font-size: 12px; color: var(--text-muted);">
+                    💰 Money received! Finalizing registration...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

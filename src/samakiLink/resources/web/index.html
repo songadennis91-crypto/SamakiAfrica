@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SamakiLink Africa - Fisheries Value Chain Platform</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Link to external stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div id="app" class="app-container">
+        
+        <!-- Header -->
+        <header class="main-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-fish-fins"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>SamakiLink</h1>
+                    <span>Africa</span>
+                </div>
+            </div>
+            
+            <!-- Dynamic Demo Controls (The Magic Switchers) -->
+            <div class="demo-controls">
+                <!-- Offline Toggle -->
+                <div class="offline-toggle-container">
+                    <label class="switch">
+                        <input type="checkbox" id="network-toggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                    <span id="network-status-label" class="status-badge online">
+                        <i class="fa-solid fa-circle-nodes"></i> Online
+                    </span>
+                </div>
+
+                <!-- Active Role Persona Switcher -->
+                <div class="role-selector-wrapper">
+                    <label for="persona-switcher"><i class="fa-solid fa-user-gear"></i> Demo Persona:</label>
+                    <select id="persona-switcher">
+                        <optgroup label="Layer A: Supply Side">
+                            <option value="fisher1">1. Fisher (Juma Omari)</option>
+                            <option value="fisher2">1. Fisher (Alice Achieng)</option>
+                            <option value="bmu1">2. Beach Management Unit (Dunga BMU)</option>
+                            <option value="coop1">3. Cooperative (L.V. Cooperative)</option>
+                        </optgroup>
+                        <optgroup label="Layer B: Demand Side (Buyers)">
+                            <option value="buyer1">4. Fish Buyer / Local Trader</option>
+                            <option value="buyer2">5. Restaurant / Hotel Buyer</option>
+                            <option value="buyer3">6. Industrial Fish Processor</option>
+                            <option value="buyer4">7. Supermarket / Wholesale Buyer</option>
+                        </optgroup>
+                        <optgroup label="Layer C: Service Providers">
+                            <option value="transporter1">8. Transporter (SamakiMove)</option>
+                            <option value="coldstorage1">9. Cold Storage Operator</option>
+                        </optgroup>
+                        <optgroup label="Layer D: Governance & Data">
+                            <option value="admin1">10. Foundation Administrator</option>
+                            <option value="gov1">11. Government Observer (KFMA)</option>
+                            <option value="donor1">12. Development Partner / Donor</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Profile Info Widget -->
+            <div class="profile-widget" id="header-profile-widget">
+                <div class="profile-avatar">
+                    <i class="fa-solid fa-user-circle"></i>
+                </div>
+                <div class="profile-details">
+                    <div class="profile-name" id="user-display-name">Juma Omari</div>
+                    <div class="profile-role-tag" id="user-role-badge">Fisher</div>
+                </div>
+                <!-- Header Subscription Badge -->
+                <div class="wallet-badge" id="header-sub-badge" style="background: rgba(245, 158, 11, 0.15); border-color: var(--color-gold); cursor: pointer; display: none;">
+                    <i class="fa-solid fa-credit-card" style="color: var(--color-gold);"></i>
+                    <span id="header-sub-text" style="color: var(--color-gold); font-size: 0.8rem; font-weight: 600;">Monthly: KSh 200</span>
+                </div>
+                <div class="wallet-badge" id="user-wallet-badge">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span id="wallet-balance">KSh 2,500.00</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body Workspace -->
+        <div class="workspace">
+            
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <ul class="nav-menu" id="sidebar-menu">
+                    <!-- Dynamic Items loaded by JavaScript based on active role -->
+                </ul>
+                <div class="sidebar-footer">
+                    <button class="logout-btn" id="logout-button"><i class="fa-solid fa-right-from-bracket"></i> Log Out</button>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content" id="main-content-panel">
+                
+                <!-- View: Loading Screen -->
+                <div id="view-loading" class="view-panel active">
+                    <div class="loader-content">
+                        <i class="fa-solid fa-fish-fins fa-spin spinner-icon"></i>
+                        <h2>Synchronizing Lake Victoria Fishery Hub...</h2>
+                        <p>Loading real-time market streams & secure escrow registries</p>
+                    </div>
+                </div>
+
+                <!-- View: Login Panel -->
+                <div id="view-login" class="view-panel">
+                    <div class="login-card">
+                        <h2>Welcome to SamakiLink Africa</h2>
+                        <p class="subtitle">Platform User Taxonomy & End-to-End Operational Workflow</p>
+                        
+                        <!-- Login Tabs -->
+                        <div class="login-tabs">
+                            <button type="button" class="login-tab active" id="tab-demo-personas"><i class="fa-solid fa-user-shield"></i> Quick Demo Personas</button>
+                            <button type="button" class="login-tab" id="tab-register-account"><i class="fa-solid fa-user-plus"></i> Register New Stakeholder</button>
+                        </div>
+
+                        <!-- Demo Personas section -->
+                        <div id="personas-section">
+                            <div class="alert alert-info">
+                                <i class="fa-solid fa-circle-info"></i>
+                                Please select a demo persona from the header dropdown above. The platform will automatically log you into that role with pre-loaded mock state.
+                            </div>
+                            
+                            <div class="login-personas-grid" id="personas-grid-container">
+                                <h3>Available Stakeholder Roles (12 Roles in 4 Layers)</h3>
+                                <div class="personas-layers-desc">
+                                    <div class="layer-desc-card layer-a">
+                                        <h4>Layer A: Supply Side</h4>
+                                        <p>Fishers, BMUs, and Coops listings catches, auditing, and pooling.</p>
+                                    </div>
+                                    <div class="layer-desc-card layer-b">
+                                        <h4>Layer B: Demand Side</h4>
+                                        <p>Traders, Restaurants, Processors, and Supermarkets purchasing fresh catches.</p>
+                                    </div>
+                                    <div class="layer-desc-card layer-c">
+                                        <h4>Layer C: Services</h4>
+                                        <p>Transporters and Cold Hubs facilitating cold chain logistics.</p>
+                                    </div>
+                                    <div class="layer-desc-card layer-d">
+                                        <h4>Layer D: Governance</h4>
+                                        <p>Foundation Admins, Gov Observers, and NGO Development Partners.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Registration Form Section (hidden by default) -->
+                        <div id="register-section" class="register-section-container hidden">
+                            <h3>Register Account & Pay License Capital</h3>
+                            <p class="section-subtitle">Select your role and operational site. Registration fee will be paid out of your starting capital.</p>
+                            
+                            <form id="signup-form" class="standard-form signup-form-layout">
+                                <div class="form-row">
+                                    <div class="form-group flex-1">
+                                        <label for="reg-username">Username:</label>
+                                        <input type="text" id="reg-username" class="form-control" required placeholder="e.g. fishbuyer_john">
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <label for="reg-displayname">Display / Business Name:</label>
+                                        <input type="text" id="reg-displayname" class="form-control" required placeholder="e.g. Kisumu Fresh Catch Ltd">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group flex-1">
+                                        <label for="reg-password">Password:</label>
+                                        <input type="password" id="reg-password" class="form-control" required placeholder="••••••••">
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <label for="reg-location">Landing / Operation Site:</label>
+                                        <select id="reg-location" class="form-control">
+                                            <option value="Dunga Beach">Dunga Beach (Kisumu)</option>
+                                            <option value="Homa Bay">Homa Bay Landing Beach</option>
+                                            <option value="Mbita">Mbita Point Beach</option>
+                                            <option value="Mfangano Island">Mfangano Island Jetty</option>
+                                            <option value="Sori Beach">Sori Beach (Migori)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group flex-1">
+                                        <label for="reg-role">Role:</label>
+                                        <select id="reg-role" class="form-control">
+                                            <optgroup label="Sellers">
+                                                <option value="Fisher" selected>Fisher</option>
+                                                <option value="Cooperative">Cooperative</option>
+                                            </optgroup>
+                                            <optgroup label="Buyers">
+                                                <option value="Fish Buyer / Local Trader">Fish Buyer / Local Trader</option>
+                                                <option value="Restaurant / Hotel">Restaurant / Hotel</option>
+                                                <option value="Fish Processor">Fish Processor</option>
+                                                <option value="Supermarket / Wholesale Buyer">Supermarket / Wholesale Buyer</option>
+                                            </optgroup>
+                                            <optgroup label="Service Providers">
+                                                <option value="Transporter">Transporter</option>
+                                                <option value="Cold Storage Operator">Cold Storage Operator</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <label for="reg-capital">Initial Capital / Deposit (KSh):</label>
+                                        <input type="number" id="reg-capital" class="form-control" required placeholder="e.g. 50000" min="0">
+                                    </div>
+                                </div>
+                                
+                                <!-- Dynamic Fee Display Card -->
+                                <div class="fee-preview-card">
+                                    <div class="fee-preview-title"><i class="fa-solid fa-receipt"></i> Required Platform Charges</div>
+                                    <div class="fee-preview-row">
+                                        <span>Registration Capital Fee (Paid Once):</span>
+                                        <strong id="display-reg-fee" class="text-teal">KSh 1,000.00</strong>
+                                    </div>
+                                    <div class="fee-preview-row">
+                                        <span>Monthly Subscription Installment:</span>
+                                        <strong id="display-monthly-fee" class="text-gold">KSh 200.00 / month</strong>
+                                    </div>
+                                    <div class="fee-preview-row divider">
+                                        <span>Remaining Wallet Capital:</span>
+                                        <strong id="display-net-capital" class="text-emerald">KSh 4,000.00</strong>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary w-full margin-top-md" id="btn-register-submit">
+                                    <i class="fa-solid fa-credit-card"></i> Pay Registration Fee & Register
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Fisher Dashboard -->
+                <div id="view-fisher-dashboard" class="view-panel">
+                    <div class="dashboard-header">
+                        <h2>Fisher Dashboard</h2>
+                        <span class="sub-text">Lake Victoria supply listings & mobile wallet escrow tracking</span>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <!-- Quick Stats -->
+                        <div class="stat-card accent-teal">
+                            <div class="stat-icon"><i class="fa-solid fa-anchor"></i></div>
+                            <div class="stat-info">
+                                <h3>Active Listings</h3>
+                                <span class="stat-value" id="fisher-stat-active">2</span>
+                            </div>
+                        </div>
+                        <div class="stat-card accent-emerald">
+                            <div class="stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="stat-info">
+                                <h3>Wallet Escrow</h3>
+                                <span class="stat-value" id="fisher-stat-escrow">KSh 0.00</span>
+                            </div>
+                        </div>
+                        <div class="stat-card accent-gold">
+                            <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                            <div class="stat-info">
+                                <h3>Trade Rating</h3>
+                                <span class="stat-value" id="fisher-stat-rating">4.8 ★</span>
+                            </div>
+                        </div>
+                        <!-- Subscription Card -->
+                        <div class="stat-card accent-blue" id="fisher-sub-card">
+                            <div class="stat-icon"><i class="fa-solid fa-credit-card"></i></div>
+                            <div class="stat-info">
+                                <h3>Monthly Installment</h3>
+                                <span class="stat-value" id="fisher-sub-val" style="font-size: 1.25rem;">KSh 200.00</span>
+                                <button class="btn btn-secondary btn-sm" id="fisher-pay-sub-btn" style="margin-top: 5px; padding: 2px 6px; font-size: 0.75rem;"><i class="fa-solid fa-wallet"></i> Pay Installment</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Offline Status Alert (Interactive Mode) -->
+                    <div id="offline-alert" class="alert alert-warning hidden">
+                        <div class="alert-icon"><i class="fa-solid fa-wifi-slash"></i></div>
+                        <div class="alert-body">
+                            <h4>Offline Local Mode Active</h4>
+                            <p>Catches created now will be safely cached locally (IndexedDB/RxDB) and auto-synced once connection is restored via the toggle above.</p>
+                            <div class="offline-actions">
+                                <button class="btn btn-secondary btn-sm" id="sync-now-btn"><i class="fa-solid fa-rotate"></i> Sync Offline Cache (<span id="offline-cache-count">0</span>)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fisher Primary Actions -->
+                    <div class="layout-row">
+                        <!-- Left: Catch Registry -->
+                        <div class="card flex-2">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-list"></i> My Catches & Pre-Landing Alerts</h3>
+                                <button class="btn btn-primary btn-sm" id="new-listing-btn"><i class="fa-solid fa-plus"></i> Create Listing</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table" id="fisher-catches-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Species</th>
+                                            <th>Est. Weight</th>
+                                            <th>Condition</th>
+                                            <th>Status</th>
+                                            <th>Escrow / Bids</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamically Loaded -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Fisher Catch listing Wizard -->
+                <div id="view-fisher-wizard" class="view-panel">
+                    <div class="card max-w-xl mx-auto">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-circle-plus"></i> 6-Step Guided Catch Listing Flow</h2>
+                            <button class="btn btn-close" id="cancel-wizard-btn"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        
+                        <!-- Wizard Progress Indicator -->
+                        <div class="wizard-steps-indicator">
+                            <div class="step-indicator active" data-step="1">1<span class="step-label">Species</span></div>
+                            <div class="step-indicator" data-step="2">2<span class="step-label">Weight</span></div>
+                            <div class="step-indicator" data-step="3">3<span class="step-label">Condition</span></div>
+                            <div class="step-indicator" data-step="4">4<span class="step-label">Landing</span></div>
+                            <div class="step-indicator" data-step="5">5<span class="step-label">Urgency</span></div>
+                            <div class="step-indicator" data-step="6">6<span class="step-label">Price</span></div>
+                        </div>
+
+                        <!-- Wizard Steps Contents -->
+                        <div class="wizard-content">
+                            <!-- Step 1: Species Selection -->
+                            <div class="wizard-step-pane active" data-step="1">
+                                <h3>Select Caught Species</h3>
+                                <p class="step-desc">Select the primary fish species in this catch lot.</p>
+                                <div class="species-cards-grid">
+                                    <div class="species-card active" data-species="Tilapia">
+                                        <div class="species-icon"><i class="fa-solid fa-fish"></i></div>
+                                        <h4>Tilapia</h4>
+                                        <span>Ngege</span>
+                                    </div>
+                                    <div class="species-card" data-species="Nile Perch">
+                                        <div class="species-icon"><i class="fa-solid fa-fish-fins"></i></div>
+                                        <h4>Nile Perch</h4>
+                                        <span>Mbuta</span>
+                                    </div>
+                                    <div class="species-card" data-species="Omena (Dagaa)">
+                                        <div class="species-icon"><i class="fa-solid fa-shrimp"></i></div>
+                                        <h4>Omena</h4>
+                                        <span>Silver Cyprinid</span>
+                                    </div>
+                                    <div class="species-card" data-species="Mudfish">
+                                        <div class="species-icon"><i class="fa-solid fa-worm"></i></div>
+                                        <h4>Mudfish</h4>
+                                        <span>Kamongo</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Weight Entry -->
+                            <div class="wizard-step-pane" data-step="2">
+                                <h3>Enter Estimated Catch Weight</h3>
+                                <p class="step-desc">Enter the approximate total weight in kilograms. BMU will verify exact weights upon landing.</p>
+                                <div class="input-wizard-group">
+                                    <label for="wizard-weight">Weight (Kilograms):</label>
+                                    <div class="number-input-prefix">
+                                        <input type="number" id="wizard-weight" min="1" max="10000" placeholder="e.g. 150">
+                                        <span class="unit-label">kg</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Condition -->
+                            <div class="wizard-step-pane" data-step="3">
+                                <h3>Select Preservation Condition</h3>
+                                <p class="step-desc">How is the catch currently preserved on board?</p>
+                                <div class="condition-cards-grid">
+                                    <div class="condition-card active" data-condition="Fresh">
+                                        <i class="fa-solid fa-tint"></i>
+                                        <h4>Fresh / Ambient</h4>
+                                        <span>No cold chain (spoilage risk: high)</span>
+                                    </div>
+                                    <div class="condition-card" data-condition="Chilled">
+                                        <i class="fa-solid fa-snowflake"></i>
+                                        <h4>Chilled / Iced</h4>
+                                        <span>Preserved in insulated ice box</span>
+                                    </div>
+                                    <div class="condition-card" data-condition="Dried">
+                                        <i class="fa-solid fa-sun"></i>
+                                        <h4>Sun Dried</h4>
+                                        <span>Applicable for Omena/processed lots</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 4: Landing Location -->
+                            <div class="wizard-step-pane" data-step="4">
+                                <h3>Select Expected Landing Site</h3>
+                                <p class="step-desc">Which beach management landing site are you arriving at?</p>
+                                <div class="input-wizard-group">
+                                    <label for="wizard-location">Landing Site:</label>
+                                    <select id="wizard-location" class="form-control">
+                                        <option value="Dunga Beach">Dunga Beach (Kisumu)</option>
+                                        <option value="Homa Bay">Homa Bay Landing Beach</option>
+                                        <option value="Mbita">Mbita Point Beach</option>
+                                        <option value="Mfangano Island">Mfangano Island Jetty</option>
+                                        <option value="Sori Beach">Sori Beach (Migori)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Step 5: Urgency -->
+                            <div class="wizard-step-pane" data-step="5">
+                                <h3>Indicate Sale Urgency</h3>
+                                <p class="step-desc">Do you need an immediate sale, or can the catch enter standard auctions?</p>
+                                <div class="urgency-cards-grid">
+                                    <div class="urgency-card active" data-urgency="High">
+                                        <i class="fa-solid fa-bolt"></i>
+                                        <h4>Immediate / High Urgency</h4>
+                                        <span>Catch needs instant pickup on landing</span>
+                                    </div>
+                                    <div class="urgency-card" data-urgency="Normal">
+                                        <i class="fa-solid fa-clock"></i>
+                                        <h4>Standard (Within 24 Hours)</h4>
+                                        <span>Can participate in live 38-min auction</span>
+                                    </div>
+                                    <div class="urgency-card" data-urgency="Low">
+                                        <i class="fa-solid fa-calendar"></i>
+                                        <h4>Flexible / Pre-booked</h4>
+                                        <span>Aggregated or reserved for contracts</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 6: Price & Finish -->
+                            <div class="wizard-step-pane" data-step="6">
+                                <h3>Configure Price Expectation</h3>
+                                <p class="step-desc">Based on the SamakiLink Fair Price Index (SFPI) 7-day weighted average price, we suggest a price range below.</p>
+                                
+                                <div class="sfpi-suggestion-card">
+                                    <div class="sfpi-title"><i class="fa-solid fa-chart-line"></i> SFPI Suggested Reference Price</div>
+                                    <div class="sfpi-price-range" id="wizard-sfpi-suggestion">KSh 350.00 / kg</div>
+                                    <p>Setting your expectations near the SFPI range accelerates buyer matches by 300%.</p>
+                                </div>
+
+                                <div class="input-wizard-group">
+                                    <label for="wizard-price">Price Expectation per kg (KSh):</label>
+                                    <div class="number-input-prefix">
+                                        <input type="number" id="wizard-price" min="50" max="2000" placeholder="e.g. 360">
+                                        <span class="unit-label">KSh / kg</span>
+                                    </div>
+                                    <div class="total-estimated-earnings" id="wizard-est-earnings">
+                                        Est. Total Value: KSh 0.00
+                                    </div>
+                                </div>
+
+                                <div class="prelanding-toggle-wrapper">
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="wizard-is-prelanding" checked>
+                                        <span class="checkmark"></span>
+                                        Broadcast as Pre-Landing Notification ("Catch Coming In")
+                                    </label>
+                                    <p class="checkbox-subtext">Alerts buyers while you are still on the water to secure pre-orders.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wizard Footer Actions -->
+                        <div class="wizard-footer">
+                            <button class="btn btn-secondary" id="wizard-prev-btn" disabled><i class="fa-solid fa-arrow-left"></i> Back</button>
+                            <button class="btn btn-primary" id="wizard-next-btn">Next <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Fisher Decision Helper -->
+                <div id="view-fisher-helper" class="view-panel">
+                    <div class="dashboard-header">
+                        <h2>Fair Price Index & Retail Decision Helper</h2>
+                        <span class="sub-text">Compare off-platform trader cash deals against platform net profits</span>
+                    </div>
+
+                    <div class="layout-grid-2">
+                        <!-- Left: Tool Form -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-calculator"></i> Fair Offer Evaluation Tool</h3>
+                            </div>
+                            <form id="decision-helper-form" class="standard-form">
+                                <div class="form-group">
+                                    <label for="helper-species">Select Fish Species:</label>
+                                    <select id="helper-species" class="form-control">
+                                        <option value="Tilapia">Tilapia (Ngege)</option>
+                                        <option value="Nile Perch">Nile Perch (Mbuta)</option>
+                                        <option value="Omena (Dagaa)">Omena (Dagaa)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="helper-weight">Catch Weight (kg):</label>
+                                    <input type="number" id="helper-weight" class="form-control" value="100" min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="helper-offered-rate">Off-Platform Trader Offered Rate (KSh per kg):</label>
+                                    <input type="number" id="helper-offered-rate" class="form-control" value="280" min="1">
+                                    <span class="form-help">The cash rate an independent broker is offering you directly on the beach.</span>
+                                </div>
+                                <button type="button" class="btn btn-primary w-full" id="calculate-decision-btn">Evaluate Best Choice</button>
+                            </form>
+                        </div>
+
+                        <!-- Right: Decision Results Output -->
+                        <div class="card flex-column justify-center" id="decision-result-card">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-circle-question info-icon-large"></i>
+                                <h3>Awaiting Input</h3>
+                                <p>Enter the trader's offer and details to calculate comparative net margins.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: BMU Panel -->
+                <div id="view-bmu-panel" class="view-panel">
+                    <div class="dashboard-header">
+                        <h2>Beach Management Unit (BMU) Registry</h2>
+                        <span class="sub-text">Physical audit, weight verification & Digital Catch Passport validation</span>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-scale-balanced"></i> Landed Catch Audits</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table" id="bmu-pending-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Fisher</th>
+                                        <th>Species</th>
+                                        <th>Reported Weight</th>
+                                        <th>Landing Time</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal: BMU Audit Form -->
+                <div class="modal" id="bmu-audit-modal">
+                    <div class="modal-content max-w-md">
+                        <div class="modal-header">
+                            <h3>Verify Catch Lot</h3>
+                            <button class="btn btn-close" id="close-bmu-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="listing-summary-snippet" id="bmu-listing-snippet">
+                                <!-- Loaded dynamically -->
+                            </div>
+                            <form id="bmu-verify-form" class="standard-form">
+                                <input type="hidden" id="bmu-audit-listing-id">
+                                <div class="form-group">
+                                    <label for="bmu-verified-weight">Verified Weight (kg):</label>
+                                    <input type="number" id="bmu-verified-weight" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="bmu-quality-score">Quality Grade (1-10 Scale):</label>
+                                    <select id="bmu-quality-score" class="form-control">
+                                        <option value="10">10/10 - Superior Fresh (Properly Iced, Bright Eyes & Red Gills)</option>
+                                        <option value="9">9/10 - Excellent (Iced, Elastic flesh)</option>
+                                        <option value="8" selected>8/10 - Good Commercial Quality</option>
+                                        <option value="7">7/10 - Average Quality</option>
+                                        <option value="6">6/10 - Fair (Needs Immediate Processing)</option>
+                                        <option value="4">4/10 - Low Quality (Rejected for Fresh Market)</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-full">Sign Catch Passport & Release to Market</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Cooperative View -->
+                <div id="view-coop-panel" class="view-panel">
+                    <div class="dashboard-header">
+                        <h2>Fisher Cooperative Dashboard</h2>
+                        <span class="sub-text">Pooling catches, bulk aggregation contracts, and credit scoring</span>
+                    </div>
+
+                    <div class="layout-grid-2">
+                        <!-- Pooling Panel -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-boxes-packing"></i> Community Aggregation Pools</h3>
+                                <button class="btn btn-primary btn-sm" id="create-pool-btn"><i class="fa-solid fa-object-group"></i> Create Bulk Pool</button>
+                            </div>
+                            <div class="pool-aggregates-list" id="coop-pools-list">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Available Catches to aggregate -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-boxes-stacked"></i> Un-aggregated Landed Catches</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table" id="coop-available-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Select</th>
+                                            <th>ID</th>
+                                            <th>Fisher</th>
+                                            <th>Species</th>
+                                            <th>Weight</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamic -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Market View (Buyer Portal) -->
+                <div id="view-buyer-market" class="view-panel">
+                    <div class="dashboard-header">
+                        <h2>Fisheries Marketplace</h2>
+                        <span class="sub-text">Direct listings & live 38-minute secure auctions</span>
+                    </div>
+
+                    <!-- Marketplace Grid -->
+                    <div class="market-section-header">
+                        <h3><i class="fa-solid fa-gavel"></i> Live Masked Auctions (38-Minute Bidding Window)</h3>
+                        <p class="section-desc">Buyer identities are masked (e.g. Buyer 001) to prevent beach collusion and seller intimidation.</p>
+                    </div>
+
+                    <div class="auctions-grid" id="market-auctions-grid">
+                        <!-- Loaded dynamically -->
+                    </div>
+
+                    <div class="market-section-header margin-top-lg">
+                        <h3><i class="fa-solid fa-store"></i> Direct Listings</h3>
+                        <p class="section-desc">Purchase verified lots instantly at fixed price expectations.</p>
+                    </div>
+
+                    <div class="table-responsive card">
+                        <table class="table" id="market-direct-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Species</th>
+                                    <th>Weight</th>
+                                    <th>Condition</th>
+                                    <th>Landing Site</th>
+                                    <th>Quality Rating</th>
+                                    <th>Seller Price Request</th>
+                                    <th>Total Cost</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- View: Traceability Panel -->
+                <div id="view-traceability" class="view-panel">
+                    <div class="dashboard-header">
+                        <h2>Digital Catch Passport & Traceability</h2>
+                        <span class="sub-text">Verify provenance, harvest times, and cold-chain logs</span>
+                    </div>
+
+                    <div class="layout-grid-2">
+                        <!-- Search Passport -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-qrcode"></i> Scan or Search Catch Passport</h3>
+                            </div>
+                            <form id="passport-search-form" class="standard-form">
+                                <div class="form-group">
+                                    <label for="passport-search-id">Enter Catch Passport ID:</label>
+                                    <input type="text" id="passport-search-id" class="form-control" placeholder="e.g. SL-PV-260712-00482">
+                                </div>
+                                <button type="submit" class="btn btn-primary w-full">Track Provenance</button>
+                            </form>
+                            
+                            <div class="recent-passports-section">
+                                <h4>Recent Confirmed Passports</h4>
+                                <ul id="recent-passports-list" class="recent-items-list">
+                                    <!-- Dynamic -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Passport View Output -->
+                        <div class="card" id="passport-result-card">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-compass-drafting info-icon-large"></i>
+                                <h3>Traceability Records</h3>
+                                <p>Select a catch passport to display its full digital passport parameters (Harvest details, BMU seal, and cold storage handovers).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Logistics Bookings -->
+                <div id="view-logistics" class="view-panel">
+                    <div class="dashboard-header">
+                        <h2>SamakiLink Move & Cold Hubs</h2>
+                        <span class="sub-text">Secure cold-chain logistics and refrigerated storage bookings</span>
+                    </div>
+
+                    <!-- Logistics Status Grid -->
+                    <div class="layout-grid-2">
+                        <!-- Transport Bookings -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-truck-ramp-box"></i> Book Cold-Chain Transit (SamakiMove)</h3>
+                            </div>
+                            <div class="logistics-options-list">
+                                <div class="logistics-item">
+                                    <div class="logistics-meta">
+                                        <div class="logistics-name">Alpha Refrigerated Carrier</div>
+                                        <div class="logistics-details"><i class="fa-solid fa-truck-cooling"></i> 1.2 Ton capacity | Temperature: 2°C</div>
+                                        <div class="logistics-price">KSh 3,500.00 base + KSh 80/km</div>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm book-service-btn" data-type="transporter" data-item="KCK 243L" data-provider="SamakiMove Logistics" data-rate="3500.00">Book Move</button>
+                                </div>
+                                <div class="logistics-item">
+                                    <div class="logistics-meta">
+                                        <div class="logistics-name">Kisumu Local Delivery Truck</div>
+                                        <div class="logistics-details"><i class="fa-solid fa-truck"></i> 800 kg capacity | Ambient insulated box</div>
+                                        <div class="logistics-price">KSh 1,500.00 flat rate</div>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm book-service-btn" data-type="transporter" data-item="KBB 822A" data-provider="SamakiMove Logistics" data-rate="1500.00">Book Move</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cold Storage Bookings -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-warehouse"></i> Reserve Cold Storage Hub</h3>
+                            </div>
+                            <div class="logistics-options-list">
+                                <div class="logistics-item">
+                                    <div class="logistics-meta">
+                                        <div class="logistics-name">Kisumu Port Cold Hub</div>
+                                        <div class="logistics-details"><i class="fa-solid fa-temperature-arrow-down"></i> Temperature: -5°C | Available: 4,200 kg space</div>
+                                        <div class="logistics-price">KSh 2.00 / kg / day</div>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm book-service-btn" data-type="coldStorage" data-item="HUB-PORT-01" data-provider="SamakiCold Hubs Kisumu" data-rate="500.00">Book Hub</button>
+                                </div>
+                                <div class="logistics-item">
+                                    <div class="logistics-meta">
+                                        <div class="logistics-name">Homa Bay Ice Station</div>
+                                        <div class="logistics-details"><i class="fa-solid fa-cube"></i> Flake ice facility | Rate includes 50kg ice block</div>
+                                        <div class="logistics-price">KSh 800.00 per slot</div>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm book-service-btn" data-type="coldStorage" data-item="HUB-HB-04" data-provider="SamakiCold Hubs Kisumu" data-rate="800.00">Book Hub</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Booked Logistics List -->
+                    <div class="card margin-top-lg">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-calendar-check"></i> Confirmed Bookings</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table" id="bookings-table">
+                                <thead>
+                                    <tr>
+                                        <th>Booking ID</th>
+                                        <th>Type</th>
+                                        <th>Item/Asset ID</th>
+                                        <th>Provider</th>
+                                        <th>Price Paid</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- View: Admin panel (Dispute, escrow, onboarding) -->
+                <div id="view-admin-panel" class="view-panel">
+                    <div class="dashboard-header">
+                        <h2>Foundation Administration</h2>
+                        <span class="sub-text">Escrow dispute resolution, platform monetization settings, and fee tracking</span>
+                    </div>
+
+                    <!-- Admin Statistics Strip -->
+                    <div class="metrics-strip margin-bottom-lg" style="margin-bottom: 20px;">
+                        <div class="metric-box">
+                            <div class="metric-label">Total Admin Earnings</div>
+                            <div class="metric-val text-emerald" id="admin-stat-earnings">KSh 0.00</div>
+                            <div class="metric-sub">Capital & Installment fees</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Sellers Fee Config</div>
+                            <div class="metric-val" id="admin-stat-seller-fee" style="font-size: 1.1rem;">Reg: KSh 1,000 / Mo: 200</div>
+                            <div class="metric-sub">Fisher / Cooperative</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Buyers Fee Config</div>
+                            <div class="metric-val" id="admin-stat-buyer-fee" style="font-size: 1.1rem;">Reg: KSh 5,000 / Mo: 1,000</div>
+                            <div class="metric-sub">Wholesalers & Processors</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Service Providers Config</div>
+                            <div class="metric-val" id="admin-stat-provider-fee" style="font-size: 1.1rem;">Reg: KSh 3,000 / Mo: 500</div>
+                            <div class="metric-sub">Transporters & Cold Storages</div>
+                        </div>
+                    </div>
+
+                    <!-- Layout: Configuration and logs side by side -->
+                    <div class="layout-grid-2">
+                        <!-- Column 1: Fee Configuration Form -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-gears"></i> Platform Fee Configuration</h3>
+                            </div>
+                            <form id="admin-fees-form" class="standard-form">
+                                <h4 class="settings-group-title text-teal" style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; margin-bottom: 10px; margin-top: 10px;">Seller Charges (Fisher, Cooperative)</h4>
+                                <div class="form-row">
+                                    <div class="form-group flex-1">
+                                        <label for="cfg-seller-reg">Reg Capital Fee (KSh):</label>
+                                        <input type="number" id="cfg-seller-reg" class="form-control" value="1000" min="0">
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <label for="cfg-seller-monthly">Monthly Installment (KSh):</label>
+                                        <input type="number" id="cfg-seller-monthly" class="form-control" value="200" min="0">
+                                    </div>
+                                </div>
+
+                                <h4 class="settings-group-title text-gold" style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; margin-bottom: 10px; margin-top: 15px;">Buyer Charges (Traders, Processors, Hotels)</h4>
+                                <div class="form-row">
+                                    <div class="form-group flex-1">
+                                        <label for="cfg-buyer-reg">Reg Capital Fee (KSh):</label>
+                                        <input type="number" id="cfg-buyer-reg" class="form-control" value="5000" min="0">
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <label for="cfg-buyer-monthly">Monthly Installment (KSh):</label>
+                                        <input type="number" id="cfg-buyer-monthly" class="form-control" value="1000" min="0">
+                                    </div>
+                                </div>
+
+                                <h4 class="settings-group-title text-blue" style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; margin-bottom: 10px; margin-top: 15px;">Service Provider Charges (Transport, Storage)</h4>
+                                <div class="form-row">
+                                    <div class="form-group flex-1">
+                                        <label for="cfg-provider-reg">Reg Capital Fee (KSh):</label>
+                                        <input type="number" id="cfg-provider-reg" class="form-control" value="3000" min="0">
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <label for="cfg-provider-monthly">Monthly Installment (KSh):</label>
+                                        <input type="number" id="cfg-provider-monthly" class="form-control" value="500" min="0">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-full margin-top-md" style="margin-top:15px;">
+                                    <i class="fa-solid fa-floppy-disk"></i> Update Preferred Platform Fees
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Column 2: System Earnings Ledger Audit -->
+                        <div class="card flex-column">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-receipt"></i> System Revenue Audit Trail</h3>
+                            </div>
+                            <div class="table-responsive" style="max-height: 440px; overflow-y: auto;">
+                                <table class="table" id="admin-payments-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Payment ID</th>
+                                            <th>Username</th>
+                                            <th>Role</th>
+                                            <th>Type</th>
+                                            <th>Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamically Loaded -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Escrow Disputes section below -->
+                    <div class="card margin-top-lg" style="margin-top: 25px;">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-money-bill-transfer"></i> Escrow Funds Log</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table" id="admin-escrow-table">
+                                <thead>
+                                    <tr>
+                                        <th>Escrow ID</th>
+                                        <th>Listing</th>
+                                        <th>Buyer</th>
+                                        <th>Fisher</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Analytics, Government, Donors View -->
+                <div id="view-analytics" class="view-panel">
+                    <div class="dashboard-header">
+                        <h2>Market Intelligence & Impact Dashboard</h2>
+                        <span class="sub-text">County fisheries observer records, price compliance and impact metrics</span>
+                    </div>
+
+                    <!-- Dynamic Metrics Cards -->
+                    <div class="metrics-strip">
+                        <div class="metric-box">
+                            <div class="metric-label">Market Fairness Index</div>
+                            <div class="metric-val" id="metric-fairness">86.4%</div>
+                            <div class="metric-sub text-emerald">Compliance Level: High</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Total Volume Logged</div>
+                            <div class="metric-val" id="metric-volume">1,390 kg</div>
+                            <div class="metric-sub">Across 5 landing sites</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Post-Harvest Loss Prevented</div>
+                            <div class="metric-val text-emerald" id="metric-losses">320 kg</div>
+                            <div class="metric-sub text-emerald">Saved via Cold-chain</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Total Escrow Volume</div>
+                            <div class="metric-val" id="metric-escrow">KSh 142,500</div>
+                            <div class="metric-sub">100% Mobile wallet safe</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Area -->
+                    <div class="layout-grid-2 margin-top-lg">
+                        <!-- Chart: Price Trends -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-line"></i> SFPI Price Trends (Last 7 Days)</h3>
+                            </div>
+                            <div class="chart-container">
+                                <!-- Custom SVG Chart for maximum flexibility & lightweight display -->
+                                <svg viewBox="0 0 500 250" class="svg-chart">
+                                    <!-- Grid lines -->
+                                    <line x1="50" y1="50" x2="480" y2="50" stroke="#2a3d52" stroke-dasharray="4" />
+                                    <line x1="50" y1="100" x2="480" y2="100" stroke="#2a3d52" stroke-dasharray="4" />
+                                    <line x1="50" y1="150" x2="480" y2="150" stroke="#2a3d52" stroke-dasharray="4" />
+                                    <line x1="50" y1="200" x2="480" y2="200" stroke="#2a3d52" />
+                                    
+                                    <!-- Axes Labels -->
+                                    <text x="15" y="55" fill="#a0aec0" font-size="12">500</text>
+                                    <text x="15" y="105" fill="#a0aec0" font-size="12">350</text>
+                                    <text x="15" y="155" fill="#a0aec0" font-size="12">200</text>
+                                    <text x="15" y="205" fill="#a0aec0" font-size="12">50</text>
+                                    
+                                    <!-- Days label -->
+                                    <text x="60" y="225" fill="#a0aec0" font-size="10">Wed</text>
+                                    <text x="130" y="225" fill="#a0aec0" font-size="10">Thu</text>
+                                    <text x="200" y="225" fill="#a0aec0" font-size="10">Fri</text>
+                                    <text x="270" y="225" fill="#a0aec0" font-size="10">Sat</text>
+                                    <text x="340" y="225" fill="#a0aec0" font-size="10">Sun</text>
+                                    <text x="410" y="225" fill="#a0aec0" font-size="10">Mon</text>
+                                    <text x="470" y="225" fill="#a0aec0" font-size="10">Tue</text>
+
+                                    <!-- Chart Lines -->
+                                    <!-- Tilapia Line -->
+                                    <path d="M 60,110 L 130,105 L 200,90 L 270,115 L 340,95 L 410,100 L 470,100" fill="none" stroke="#319795" stroke-width="4" stroke-linecap="round"/>
+                                    <!-- Nile Perch Line -->
+                                    <path d="M 60,70 L 130,62 L 200,65 L 270,55 L 340,58 L 410,50 L 470,48" fill="none" stroke="#e53e3e" stroke-width="4" stroke-linecap="round"/>
+                                    
+                                    <!-- Dots on last data points -->
+                                    <circle cx="470" cy="100" r="5" fill="#319795"/>
+                                    <circle cx="470" cy="48" r="5" fill="#e53e3e"/>
+                                </svg>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-bullet bg-teal"></span> Tilapia (SFPI Average)</span>
+                                    <span class="legend-item"><span class="legend-bullet bg-red"></span> Nile Perch (SFPI Average)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart: Quality Score -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-ranking-star"></i> Catch Quality Profile by Landing Site</h3>
+                            </div>
+                            <div class="chart-container">
+                                <svg viewBox="0 0 500 250" class="svg-chart">
+                                    <!-- Bars for average quality score out of 10 -->
+                                    <!-- Dunga Beach (Score: 9) -->
+                                    <rect x="70" y="40" width="35" height="160" rx="4" fill="#319795" />
+                                    <text x="80" y="30" fill="#fff" font-size="12" font-weight="bold">9.0</text>
+                                    <text x="60" y="220" fill="#a0aec0" font-size="10">Dunga</text>
+
+                                    <!-- Homa Bay (Score: 8) -->
+                                    <rect x="160" y="60" width="35" height="140" rx="4" fill="#2b6cb0" />
+                                    <text x="170" y="50" fill="#fff" font-size="12" font-weight="bold">8.0</text>
+                                    <text x="150" y="220" fill="#a0aec0" font-size="10">Homa Bay</text>
+
+                                    <!-- Mbita (Score: 8.5) -->
+                                    <rect x="250" y="50" width="35" height="150" rx="4" fill="#4a5568" />
+                                    <text x="260" y="40" fill="#fff" font-size="12" font-weight="bold">8.5</text>
+                                    <text x="250" y="220" fill="#a0aec0" font-size="10">Mbita</text>
+
+                                    <!-- Mfangano (Score: 7) -->
+                                    <rect x="340" y="80" width="35" height="120" rx="4" fill="#d69e2e" />
+                                    <text x="350" y="70" fill="#fff" font-size="12" font-weight="bold">7.0</text>
+                                    <text x="330" y="220" fill="#a0aec0" font-size="10">Mfangano</text>
+
+                                    <!-- Sori Beach (Score: 8) -->
+                                    <rect x="430" y="60" width="35" height="140" rx="4" fill="#dd6b20" />
+                                    <text x="440" y="50" fill="#fff" font-size="12" font-weight="bold">8.0</text>
+                                    <text x="420" y="220" fill="#a0aec0" font-size="10">Sori Beach</text>
+                                    
+                                    <!-- Ground line -->
+                                    <line x1="40" y1="200" x2="480" y2="200" stroke="#2a3d52" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    
+    <!-- Link to external JS code -->
+    <script src="app.js"></script>
+</body>
+</html>

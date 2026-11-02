@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" width="100" height="120">
+  <defs>
+    <linearGradient id="bgFemalePassport" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fce7f3"/>
+      <stop offset="100%" stop-color="#fbcfe8"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="120" rx="6" fill="url(#bgFemalePassport)"/>
+  <!-- Head & Shoulders -->
+  <circle cx="50" cy="48" r="21" fill="#58311a"/>
+  <!-- Elegant Hair -->
+  <path d="M 24 55 C 24 16 76 16 76 55 C 76 70 70 75 70 75 C 65 52 35 52 30 75 C 30 75 24 70 24 55 Z" fill="#18181b"/>
+  <!-- Eyes -->
+  <circle cx="43" cy="48" r="2.3" fill="#111"/>
+  <circle cx="57" cy="48" r="2.3" fill="#111"/>
+  <!-- Nose & Smile -->
+  <line x1="50" y1="49" x2="50" y2="54" stroke="#3b1f0f" stroke-width="1.5"/>
+  <path d="M 44 59 Q 50 64 56 59" stroke="#fff" stroke-width="1.8" fill="none"/>
+  <!-- Elegant Blazer & Blouse -->
+  <path d="M 16 120 C 18 85 38 80 50 80 C 62 80 82 85 84 120 Z" fill="#831843"/>
+  <polygon points="44,80 56,80 50,92" fill="#fdf2f8"/>
+  <circle cx="50" cy="98" r="3" fill="#ffd700"/>
+</svg>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decentralized Departmental Voting System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="app-container">
+        <!-- Sidebar / Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-square-poll-vertical logo-icon"></i>
+                <span class="logo-text">VoteSphere</span>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-btn active" data-tab="voter-tab">
+                    <i class="fa-solid fa-user-check"></i> Voter Portal
+                </button>
+                <button class="nav-btn" data-tab="admin-tab">
+                    <i class="fa-solid fa-user-shield"></i> Admin Panel
+                </button>
+                <button class="nav-btn" data-tab="results-tab" id="results-nav-btn">
+                    <i class="fa-solid fa-chart-simple"></i> Live Results
+                </button>
+            </nav>
+            <div class="user-status-wrapper">
+                <div class="voter-status-badge anonymous" id="voter-badge">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span id="voter-badge-text">Not Logged In</span>
+                    <button class="logout-btn" id="logout-btn" style="display: none;"><i class="fa-solid fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Alert Notification System -->
+            <div class="alert-container" id="alert-container"></div>
+
+            <!-- TAB 1: VOTER PORTAL -->
+            <section class="tab-content active" id="voter-tab">
+                <div class="voter-flow-container">
+                    
+                    <!-- Auth Section: Login & Register Cards side by side or toggled -->
+                    <div class="auth-grid" id="auth-section">
+                        <!-- Voter Registration Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-user-plus text-primary"></i> Create Voter Account</h2>
+                                <p class="card-subtitle">Register to participate in the departmental elections.</p>
+                            </div>
+                            <form id="register-voter-form" class="auth-form">
+                                <div class="form-group">
+                                    <label for="reg-username">Username</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-user input-icon"></i>
+                                        <input type="text" id="reg-username" placeholder="e.g. dennis26" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-password">Password</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-lock input-icon"></i>
+                                        <input type="password" id="reg-password" placeholder="••••••••" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-display-name">Display Name</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-id-card input-icon"></i>
+                                        <input type="text" id="reg-display-name" placeholder="e.g. Dennis N." required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-department">Department</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-building-user input-icon"></i>
+                                        <select id="reg-department" required>
+                                            <option value="" disabled selected>Select Department</option>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down select-arrow-icon"></i>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i class="fa-solid fa-user-check"></i> Register Account
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Voter Login Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-key text-secondary"></i> Voter Authentication</h2>
+                                <p class="card-subtitle">Sign in with your credentials to cast your vote.</p>
+                            </div>
+                            <form id="login-voter-form" class="auth-form">
+                                <div class="form-group">
+                                    <label for="login-username">Username</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-user input-icon"></i>
+                                        <input type="text" id="login-username" placeholder="Enter username" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="login-password">Password</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-lock input-icon"></i>
+                                        <input type="password" id="login-password" placeholder="Enter password" required>
+                                    </div>
+                                </div>
+                                <div class="login-attempts-info" id="attempts-info">
+                                    <i class="fa-solid fa-circle-info"></i> Standard security: 2 login attempts maximum.
+                                </div>
+                                <button type="submit" class="btn btn-secondary btn-block">
+                                    <i class="fa-solid fa-sign-in-alt"></i> Login
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Voting Booth (Initially hidden until logged in) -->
+                    <div class="voting-booth" id="voting-booth" style="display: none;">
+                        <div class="booth-welcome-header glass-card">
+                            <div class="welcome-details">
+                                <span class="badge badge-success"><i class="fa-solid fa-shield-halved"></i> Secure Session</span>
+                                <h2 id="welcome-message">Welcome, Dennis!</h2>
+                                <p id="welcome-sub">Department: <strong id="voter-dept-label">Information Technology</strong></p>
+                            </div>
+                            <div class="voting-instruction-alert">
+                                <i class="fa-solid fa-circle-exclamation info-pulse-icon"></i>
+                                <span>Please select your candidate carefully. You can only cast <strong>one</strong> vote.</span>
+                            </div>
+                        </div>
+
+                        <div class="booth-body">
+                            <h3 class="section-title"><i class="fa-solid fa-check-to-slot"></i> Available Candidates</h3>
+                            
+                            <div class="voting-cards-grid" id="voting-candidates-list">
+                                <!-- Dynamic candidate cards will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- TAB 2: ADMIN PANEL -->
+            <section class="tab-content" id="admin-tab">
+                <div class="admin-grid">
+                    <div class="admin-col">
+                        <!-- Register Candidates Form Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-address-book text-primary"></i> Register Candidate</h2>
+                                <p class="card-subtitle">Register a new election candidate into the system.</p>
+                            </div>
+                            <form id="register-candidate-form" class="auth-form">
+                                <div class="form-group">
+                                    <label for="cand-id">Candidate ID</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-id-badge input-icon"></i>
+                                        <input type="text" id="cand-id" placeholder="e.g. C004" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cand-name">Candidate Name</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-user-tie input-icon"></i>
+                                        <input type="text" id="cand-name" placeholder="e.g. Dr. Emily Carter" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cand-party">Political Party / Group</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-flag input-icon"></i>
+                                        <input type="text" id="cand-party" placeholder="e.g. Liberty Coalition" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cand-department">Target Department</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-building input-icon"></i>
+                                        <select id="cand-department" required>
+                                            <option value="" disabled selected>Select Department</option>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down select-arrow-icon"></i>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i class="fa-solid fa-user-plus"></i> Register Candidate
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Register Department Form Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-building text-primary"></i> Register Department</h2>
+                                <p class="card-subtitle">Add a new academic department to the system.</p>
+                            </div>
+                            <form id="register-department-form" class="auth-form">
+                                <div class="form-group">
+                                    <label for="dept-name">Department Name</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-building-user input-icon"></i>
+                                        <input type="text" id="dept-name" placeholder="e.g. Electrical Engineering" required autocomplete="off">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i class="fa-solid fa-plus"></i> Register Department
+                                </button>
+                            </form>
+                            
+                            <div class="existing-depts-section">
+                                <h4>Existing Departments</h4>
+                                <div id="existing-depts-list" class="existing-depts-list">
+                                    <!-- Dynamic badges will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Controls Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-gears text-primary"></i> System Controls</h2>
+                                <p class="card-subtitle">Manage election state and system data.</p>
+                            </div>
+                            <div class="system-status-wrapper" style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+                                <span class="form-group label" style="margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Election Status</span>
+                                <div class="voter-status-badge anonymous" id="system-status-badge">
+                                    <span class="live-dot" id="system-status-dot"></span>
+                                    <span id="system-status-text">Loading...</span>
+                                </div>
+                            </div>
+                            <div class="auth-form">
+                                <button type="button" class="btn btn-primary btn-block" id="toggle-election-btn">
+                                    <i class="fa-solid fa-power-off"></i> Toggle Election Status
+                                </button>
+                                <button type="button" class="btn btn-danger-outline btn-block" id="admin-clear-votes-btn">
+                                    <i class="fa-solid fa-arrow-rotate-left"></i> Reset Votes (New Election)
+                                </button>
+                                <button type="button" class="btn btn-danger-solid btn-block" id="reset-system-btn" style="margin-top: 10px;">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> Factory Reset System
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Registered Candidates Table Card -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title"><i class="fa-solid fa-users text-secondary"></i> Registered Candidates</h2>
+                            <p class="card-subtitle">List of registered candidates currently in this election cycle.</p>
+                        </div>
+                        <div class="table-container">
+                            <table class="candidates-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Party</th>
+                                        <th>Department</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-candidates-tbody">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                            <div class="no-data-msg" id="admin-no-candidates" style="display: none;">
+                                <i class="fa-solid fa-users-slash"></i> No candidates registered yet.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: LIVE RESULTS -->
+            <section class="tab-content" id="results-tab">
+                <div class="card glass-card results-main-card">
+                    <div class="card-header results-header-flex">
+                        <div>
+                            <h2 class="card-title"><i class="fa-solid fa-square-poll-horizontal text-success"></i> Election Dashboard</h2>
+                            <p class="card-subtitle">Real-time vote distribution across all departments.</p>
+                        </div>
+                        <div class="results-actions-wrapper">
+                            <button class="btn btn-outline" id="refresh-results-btn">
+                                <i class="fa-solid fa-arrows-rotate"></i> Refresh Results
+                            </button>
+                            <button class="btn btn-danger-outline" id="reset-results-btn">
+                                <i class="fa-solid fa-arrow-rotate-left"></i> Reset Election
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="results-stats-overview">
+                        <div class="stat-card">
+                            <span class="stat-label">Total Votes Cast</span>
+                            <span class="stat-value" id="stat-total-votes">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Leading Candidate</span>
+                            <span class="stat-value text-secondary" id="stat-leader">N/A</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Active Candidates</span>
+                            <span class="stat-value text-primary" id="stat-candidates-count">0</span>
+                        </div>
+                    </div>
+
+                    <div class="results-bars-container" id="results-bars-container">
+                        <!-- Dynamic vote bar progress rows will be added here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 VoteSphere Platform. Safe, Transparent, and Departmental. Powered by Java & HTML5.</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

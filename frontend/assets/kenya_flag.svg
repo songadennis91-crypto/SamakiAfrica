@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" width="180" height="120">
+  <!-- Black stripe -->
+  <rect width="180" height="34" fill="#000000"/>
+  <!-- White fimbriation 1 -->
+  <rect y="34" width="180" height="6" fill="#ffffff"/>
+  <!-- Red stripe -->
+  <rect y="40" width="180" height="40" fill="#bb0000"/>
+  <!-- White fimbriation 2 -->
+  <rect y="80" width="180" height="6" fill="#ffffff"/>
+  <!-- Green stripe -->
+  <rect y="86" width="180" height="34" fill="#006600"/>
+  
+  <!-- Crossed spears behind shield -->
+  <line x1="60" y1="108" x2="120" y2="12" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <line x1="120" y1="108" x2="60" y2="12" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  
+  <!-- Maasai Shield -->
+  <path d="M 90 20 C 106 20 110 40 110 60 C 110 80 90 100 90 100 C 90 100 70 80 70 60 C 70 40 74 20 90 20 Z" fill="#bb0000" stroke="#000" stroke-width="1.5"/>
+  <path d="M 70 60 C 70 40 74 20 90 20 C 80 35 80 85 90 100 C 70 80 70 60 70 60 Z" fill="#000"/>
+  <path d="M 110 60 C 110 40 106 20 90 20 C 100 35 100 85 90 100 C 110 80 110 60 110 60 Z" fill="#000"/>
+  <circle cx="90" cy="60" r="5" fill="#ffffff"/>
+</svg>
