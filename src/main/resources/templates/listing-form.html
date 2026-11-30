@@ -91,8 +91,27 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Grading (Fish per kg)</label>
-            <input type="number" th:field="*{fishPerKg}" class="form-input" placeholder="e.g. 2 (leave blank if mixed)">
+            <label class="form-label">Min Order Quantity (MOQ kg) <span class="req">*</span></label>
+            <input type="number" step="0.5" th:field="*{minOrderQuantityKg}" class="form-input" placeholder="e.g. 5.0" required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Farming / Harvest Method</label>
+            <select th:field="*{farmingMethod}" class="form-select">
+              <option value="Wild Marine Harvest">Wild Marine Harvest</option>
+              <option value="Freshwater Lake Harvest">Freshwater Lake Harvest</option>
+              <option value="Cage Aquaculture">Cage Aquaculture (Lake / Ocean Cage)</option>
+              <option value="Earthen Pond">Earthen Fish Pond</option>
+              <option value="Recirculating System (RAS)">Recirculating Aquaculture System (RAS)</option>
+              <option value="Hatchery">Hatchery / Fingerling Nursery</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Cage # / Pond Identifier (Optional)</label>
+            <input type="text" th:field="*{cageDetails}" class="form-input" placeholder="e.g. Cage #3 - Deep Channel or Pond A">
           </div>
         </div>
 
@@ -186,6 +205,12 @@
           <label class="form-label">Catch Photography Image URL (Optional)</label>
           <input type="url" th:field="*{imageUrl}" class="form-input" placeholder="https://... (Leave blank to use verified species photograph)">
           <div class="form-helper">If omitted, an authentic high-resolution species image will be assigned automatically.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Video Footage Link (Optional)</label>
+          <input type="url" th:field="*{videoUrl}" class="form-input" placeholder="https://... (YouTube, Vimeo, Cloudinary, or direct mp4 of catch/cage haul)">
+          <div class="form-helper">Provide live video proof of your pond, cage nets or deck haul to attract premium wholesale buyers.</div>
         </div>
 
         <div class="form-group">

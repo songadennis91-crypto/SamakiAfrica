@@ -48,6 +48,24 @@ public class Listing {
     @Column(length = 500)
     private String imageUrl;
 
+    @Column(length = 500)
+    private String videoUrl;
+
+    @Column(length = 100)
+    private String cageDetails; // e.g. "Cage #3 - Deep Channel Aquaculture"
+
+    @Column(length = 100)
+    private String farmingMethod = "Wild Harvest"; // "Wild Harvest", "Cage Aquaculture", "Earthen Pond", "RAS"
+
+    @Column(nullable = false)
+    private Double minOrderQuantityKg = 1.0;
+
+    @Column(length = 80)
+    private String productCategory = "Fresh Fish"; // "Fresh Fish", "Frozen Fish", "Processed Seafood", "Aquaculture Fingerlings"
+
+    @Column(nullable = false)
+    private boolean featured = false;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ListingStatus status = ListingStatus.GOING_FISHING;
@@ -95,6 +113,24 @@ public class Listing {
 
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
+    public String getVideoUrl() { return videoUrl; }
+    public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
+
+    public String getCageDetails() { return cageDetails; }
+    public void setCageDetails(String cageDetails) { this.cageDetails = cageDetails; }
+
+    public String getFarmingMethod() { return farmingMethod != null ? farmingMethod : "Wild Harvest"; }
+    public void setFarmingMethod(String farmingMethod) { this.farmingMethod = farmingMethod; }
+
+    public Double getMinOrderQuantityKg() { return minOrderQuantityKg != null ? minOrderQuantityKg : 1.0; }
+    public void setMinOrderQuantityKg(Double minOrderQuantityKg) { this.minOrderQuantityKg = minOrderQuantityKg; }
+
+    public String getProductCategory() { return productCategory != null ? productCategory : "Fresh Fish"; }
+    public void setProductCategory(String productCategory) { this.productCategory = productCategory; }
+
+    public boolean isFeatured() { return featured; }
+    public void setFeatured(boolean featured) { this.featured = featured; }
 
     public ListingStatus getStatus() { return status; }
     public void setStatus(ListingStatus status) { this.status = status; }

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wallet & Transactions – SamakiAfrica Financial Ledger</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6s-7.56-2.54-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/></svg>
+        </div>
+        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span class="brand-badge">My Financials</span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
+        <li><a th:href="@{/dashboard}" class="nav-link">Dashboard</a></li>
+        <li><a th:href="@{/my-wallet}" class="nav-link active">My Wallet & Ledger</a></li>
+        <li><a th:href="@{/subscriptions}" class="nav-link">Subscriptions</a></li>
+        <li><a th:href="@{/messages}" class="nav-link">Messages</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/dashboard}" class="btn btn-glass btn-sm">&larr; Back to Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding: 2.5rem 1.5rem 5rem;">
+    
+    <!-- Top Header -->
+    <div class="dashboard-header" style="margin-bottom: 2rem;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem;">
+          <span class="badge badge-ready" th:text="${currentUser.role}">ACCOUNT</span>
+          <span class="badge badge-dev" th:if="${currentUser.sellerTier != null}" th:text="${currentUser.sellerTier.displayName}">Tier</span>
+          <span class="badge badge-ready" th:if="${currentUser.isSubscriptionActive()}" th:text="'Active Plan: ' + ${currentUser.activeSubscriptionPlan != null ? currentUser.activeSubscriptionPlan : 'Active'}">Active</span>
+        </div>
+        <h1>My Wallet & <span class="text-gradient-orange">Financial Ledger</span></h1>
+        <p>Private, immutable record of your sales, purchases, commission deductions, and official transaction receipts</p>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a th:href="@{/subscriptions}" class="btn btn-blue">
+          ⭐ Manage Subscription
+        </a>
+      </div>
+    </div>
+
+    <!-- Personal Financial Stats Grid -->
+    <div class="dashboard-stats-grid" style="margin-bottom: 2.5rem;">
+      
+      <!-- Box 1: Gross Sales (if seller) or Total Inflows -->
+      <div class="stat-box" th:if="${currentUser.isSeller()}">
+        <div class="stat-num highlight" th:text="'KES ' + ${#numbers.formatDecimal(summary.grossSales, 0, 'COMMA', 2, 'POINT')}">KES 0.00</div>
+        <div class="stat-label">Your Gross Seafood Sales</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Total value of fish sold through platform</div>
+      </div>
+
+      <!-- Box 2: Platform Commissions Paid (if seller) -->
+      <div class="stat-box" th:if="${currentUser.isSeller()}">
+        <div class="stat-num" style="color: #ef4444;" th:text="'- KES ' + ${#numbers.formatDecimal(summary.totalCommissionsPaid, 0, 'COMMA', 2, 'POINT')}">- KES 0.00</div>
+        <div class="stat-label">Commissions Deducted</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+          Tier rate: <b th:text="${currentUser.sellerTier != null ? currentUser.sellerTier.defaultCommissionRate + '%' : '1.5%'}">1.5%</b>
+        </div>
+      </div>
+
+      <!-- Box 3: Total Inflows / Earnings -->
+      <div class="stat-box">
+        <div class="stat-num" style="color: #22c55e;" th:text="'KES ' + ${#numbers.formatDecimal(summary.totalInflows, 0, 'COMMA', 2, 'POINT')}">KES 0.00</div>
+        <div class="stat-label">Total Inflows & Earnings</div>
+        <div style="font-size: 0.8rem; color: #22c55e; margin-top: 0.25rem;">Credited completed payouts</div>
+      </div>
+
+      <!-- Box 4: Total Outflows / Spending -->
+      <div class="stat-box">
+        <div class="stat-num" style="color: var(--accent-orange);" th:text="'KES ' + ${#numbers.formatDecimal(summary.totalOutflows, 0, 'COMMA', 2, 'POINT')}">KES 0.00</div>
+        <div class="stat-label">Total Outflows / Spending</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Purchases, subscriptions, delivery fees</div>
+      </div>
+    </div>
+
+    <!-- Personal Transaction Ledger Table -->
+    <div class="glass-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h3>Account Transaction History</h3>
+          <p>Auditable ledger showing every payment, deduction and payout belonging to your account</p>
+        </div>
+        <span class="badge badge-ready" th:text="${transactions.size()} + ' Entries'">0 Entries</span>
+      </div>
+
+      <div th:if="${#lists.isEmpty(transactions)}" style="padding: 3rem 1rem; text-align: center; color: var(--text-muted);">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📜</div>
+        <p>No financial transactions recorded on your account yet.</p>
+      </div>
+
+      <div th:if="${!#lists.isEmpty(transactions)}" class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Transaction Details</th>
+              <th>Reference Code</th>
+              <th>Receipt #</th>
+              <th>Type</th>
+              <th style="text-align: right;">Amount</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="t : ${transactions}">
+              <td style="font-size: 0.85rem; color: var(--text-muted);" th:text="${#temporals.format(t.createdAt, 'dd MMM yyyy, HH:mm')}">24 Nov 2026, 14:00</td>
+              <td>
+                <b style="color: var(--text-white);" th:text="${t.description}">Fish Sale: Tilapia</b>
+              </td>
+              <td><code th:text="${t.referenceCode}" style="font-size: 0.78rem; color: var(--accent-cyan);">TXN-ORD-101</code></td>
+              <td><span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);" th:text="${t.receiptNumber}">SAL-2026-1049</span></td>
+              <td>
+                <span class="badge" th:classappend="${t.isCredit ? 'badge-ready' : 'badge-sold'}" th:text="${t.transactionType}">SALE_EARNING</span>
+              </td>
+              <td style="text-align: right; font-weight: 800;" th:styleappend="${t.isCredit ? 'color: #22c55e;' : 'color: #ef4444;'}" th:text="${(t.isCredit ? '+ ' : '- ') + t.currency + ' ' + #numbers.formatDecimal(t.amount, 0, 'COMMA', 2, 'POINT')}">+ KES 15,200.00</td>
+              <td style="text-align: right;">
+                <a th:href="@{/my-wallet/receipt/{rec}(rec=${t.receiptNumber})}" class="btn btn-glass btn-sm">
+                  📄 Receipt
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

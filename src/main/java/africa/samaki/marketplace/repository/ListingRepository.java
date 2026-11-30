@@ -22,6 +22,8 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
 
     long countByFisher(User fisher);
 
+    long countByFisherAndStatusNot(User fisher, ListingStatus status);
+
     @Query("SELECT l FROM Listing l WHERE l.status <> :sold AND (" +
            "LOWER(l.fishType) LIKE LOWER(CONCAT('%', :q, '%')) OR " +
            "LOWER(l.fishingGround) LIKE LOWER(CONCAT('%', :q, '%')) OR " +

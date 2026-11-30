@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Place Order – SamakiAfrica Fish Marketplace</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6s-7.56-2.54-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/></svg>
+        </div>
+        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
+        <li><a th:href="@{/dashboard}" class="nav-link">Dashboard</a></li>
+        <li><a th:href="@{/my-orders}" class="nav-link active">My Orders</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/listings}" class="btn btn-glass btn-sm">&larr; Back to Listings</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow" style="padding: 3rem 1.5rem 5rem;">
+    <div class="glass-card glass-glow-subtle">
+      <div style="display: flex; gap: 1.5rem; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1.5rem; flex-wrap: wrap;">
+        <img th:src="${listing.getEffectiveImageUrl()}" th:alt="${listing.fishType}" style="width: 100px; height: 100px; border-radius: var(--radius-md); object-fit: cover; border: 1px solid var(--glass-border);">
+        <div>
+          <span class="badge badge-ready" th:text="${listing.quality}">Fresh Catch</span>
+          <h2 style="margin: 0.35rem 0;" th:text="${listing.fishType}">Lake Victoria Tilapia</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Harvested by <b style="color: var(--text-white);" th:text="${listing.fisher.fullName}">Captain Dennis</b>
+            &bull; <span th:text="${listing.landingSite != null ? listing.landingSite : listing.fishingGround}">Mbita Pier</span>,
+            <span th:text="${listing.country}">Kenya</span>
+          </p>
+          <div style="font-size: 1.25rem; font-weight: 800; color: var(--accent-orange); margin-top: 0.25rem;">
+            <span th:text="${listing.pricePerKg + ' ' + listing.currency}">380 KES</span> / kg
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Alert -->
+      <div class="auth-alert error" th:if="${error}" style="margin-bottom: 1.5rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <span th:text="${error}">Please check the order details.</span>
+      </div>
+
+      <form th:action="@{/listings/{id}/order(id=${listing.id})}" method="post">
+        
+        <div class="form-group">
+          <label class="form-label">Order Quantity (kg) <span class="req">*</span></label>
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <input class="form-input" type="number" id="qtyInput" step="0.5" th:min="${listing.minOrderQuantityKg != null ? listing.minOrderQuantityKg : 1.0}" th:max="${listing.quantityKg}" name="quantityKg" th:value="${listing.minOrderQuantityKg != null ? listing.minOrderQuantityKg : 1.0}" oninput="updateTotal()" required style="font-size: 1.2rem; font-weight: 700;">
+            <span style="font-weight: 700; color: var(--text-muted);">kg</span>
+          </div>
+          <div class="form-helper" style="display: flex; justify-content: space-between; margin-top: 0.4rem;">
+            <span>Min Order: <b th:text="${listing.minOrderQuantityKg != null ? listing.minOrderQuantityKg : 1.0} + ' kg'">1 kg</b></span>
+            <span>Available Harvest: <b th:text="${listing.quantityKg} + ' kg'">500 kg</b></span>
+          </div>
+        </div>
+
+        <!-- Calculated Subtotal -->
+        <div class="stat-box" style="margin-bottom: 1.5rem; background: rgba(8, 15, 32, 0.65);">
+          <div class="stat-label">Estimated Order Total</div>
+          <div class="stat-num highlight" id="totalDisplay">KES 0.00</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+            Excludes optional cold-chain rider delivery fee. No platform surcharge for buyers.
+          </div>
+        </div>
+
+        <div class="form-group" style="background: rgba(14, 165, 233, 0.08); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid rgba(14, 165, 233, 0.25);">
+          <label class="form-label" style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; margin-bottom: 0.5rem;">
+            <input type="checkbox" id="deliveryCheckbox" name="deliveryRequired" value="true" onchange="toggleDeliveryAddress()" style="width: 20px; height: 20px;">
+            <b style="color: var(--text-white);">Request Delivery Personnel / Cold-Chain Carrier (+ KSh 350 standard)</b>
+          </label>
+          <div class="form-helper">Dispatches a verified insulated delivery rider to collect fish from the landing site and deliver to your address.</div>
+
+          <div id="deliveryAddressGroup" style="display: none; margin-top: 1rem;">
+            <label class="form-label">Delivery Destination & Landmark <span class="req">*</span></label>
+            <input class="form-input" type="text" name="deliveryAddress" placeholder="e.g. Dunga Hill Restaurant, Kisumu Pier Road">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-orange btn-block btn-lg" style="margin-top: 2rem;">
+          Place Seafood Order
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <a th:href="@{/listings/{id}(id=${listing.id})}" style="color: var(--text-muted); font-size: 0.9rem;">Cancel and return to listing</a>
+      </div>
+    </div>
+  </main>
+
+  <script th:inline="javascript">
+    var pricePerKg = /*[[${listing.pricePerKg}]]*/ 380;
+    var currency = /*[[${listing.currency}]]*/ 'KES';
+
+    function updateTotal() {
+      var qty = parseFloat(document.getElementById('qtyInput').value) || 0;
+      var total = qty * pricePerKg;
+      document.getElementById('totalDisplay').innerText = currency + ' ' + total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+
+    function toggleDeliveryAddress() {
+      var chk = document.getElementById('deliveryCheckbox');
+      var grp = document.getElementById('deliveryAddressGroup');
+      grp.style.display = chk.checked ? 'block' : 'none';
+    }
+
+    updateTotal();
+  </script>
+</body>
+</html>

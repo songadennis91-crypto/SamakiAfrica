@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Private Messages & Media Exchange – SamakiAfrica</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <style>
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1.5rem;
+      height: 720px;
+    }
+    @media (max-width: 860px) {
+      .chat-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+    }
+    .chat-bubble {
+      max-width: 75%;
+      padding: 0.85rem 1.15rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 0.75rem;
+      word-wrap: break-word;
+      font-size: 0.95rem;
+    }
+    .chat-bubble.mine {
+      margin-left: auto;
+      background: var(--grad-blue);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-bubble.theirs {
+      margin-right: auto;
+      background: rgba(19, 36, 74, 0.85);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6s-7.56-2.54-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/></svg>
+        </div>
+        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span class="brand-badge">Private Chat</span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
+        <li><a th:href="@{/dashboard}" class="nav-link">Dashboard</a></li>
+        <li><a th:href="@{/my-wallet}" class="nav-link">My Wallet</a></li>
+        <li><a th:href="@{/messages}" class="nav-link active">Messages</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/dashboard}" class="btn btn-glass btn-sm">&larr; Back to Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding: 2.5rem 1.5rem 5rem;">
+    
+    <div class="dashboard-header" style="margin-bottom: 1.5rem;">
+      <div>
+        <h1>Private Messaging & <span class="text-gradient-blue">Media Exchange</span></h1>
+        <p>Direct peer-to-peer discussions, price negotiation, and photo/video proof &mdash; protected with strict end-to-end privacy</p>
+      </div>
+      <div>
+        <span class="badge badge-ready">🔒 End-to-End Private Channel</span>
+      </div>
+    </div>
+
+    <!-- Main Chat Workspace -->
+    <div class="glass-card chat-layout" style="padding: 0; overflow: hidden; border: 1px solid var(--glass-border);">
+      
+      <!-- Left: Conversations Directory -->
+      <div style="background: rgba(7, 13, 30, 0.7); border-right: 1px solid var(--glass-border); display: flex; flex-direction: column;">
+        <div style="padding: 1.25rem; border-bottom: 1px solid var(--glass-border);">
+          <h3 style="margin: 0; font-size: 1.1rem;">Conversations</h3>
+          <p style="margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--text-muted);">Buyers, Sellers & Transporters</p>
+        </div>
+
+        <div style="flex: 1; overflow-y: auto;">
+          <div th:if="${#lists.isEmpty(partners)}" style="padding: 2rem 1rem; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+            No conversations yet.<br>Click "Message Seller" on any catch listing to start a negotiation.
+          </div>
+
+          <div th:each="p : ${partners}">
+            <a th:href="@{/messages/{id}(id=${p.id})}" style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.04); text-decoration: none; transition: background 0.2s;" th:styleappend="${partner != null && partner.id == p.id ? 'background: rgba(14, 165, 233, 0.15);' : ''}">
+              <div class="user-avatar" style="width: 42px; height: 42px; font-size: 1rem; flex-shrink: 0;" th:text="${#strings.substring(p.fullName, 0, 1)}">U</div>
+              <div style="flex: 1; min-width: 0;">
+                <div style="color: var(--text-white); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" th:text="${p.fullName}">Dennis Omondi</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.4rem;">
+                  <span th:text="${p.role}">FISHER</span> &bull; <span th:text="${p.country}">Kenya</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Active Thread -->
+      <div style="display: flex; flex-direction: column; height: 100%; background: rgba(10, 19, 41, 0.5);">
+        
+        <!-- Header -->
+        <div th:if="${partner != null}" style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div class="user-avatar" style="width: 44px; height: 44px; font-size: 1.1rem;" th:text="${#strings.substring(partner.fullName, 0, 1)}">U</div>
+            <div>
+              <h3 style="margin: 0; font-size: 1.15rem;" th:text="${partner.fullName}">Partner Name</h3>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">
+                <span th:text="${partner.role}">SELLER</span> &bull; <span th:text="${partner.phone}">+254 700 000 000</span>
+              </div>
+            </div>
+          </div>
+
+          <div th:if="${contextListing != null}" style="display: flex; align-items: center; gap: 0.6rem; background: rgba(14, 25, 52, 0.7); padding: 0.4rem 0.8rem; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+            <img th:src="${contextListing.getEffectiveImageUrl()}" style="width: 32px; height: 32px; border-radius: 4px; object-fit: cover;">
+            <div style="font-size: 0.8rem;">
+              <b style="color: var(--text-white);" th:text="${contextListing.fishType}">Tilapia</b>:
+              <span style="color: var(--accent-orange);" th:text="${contextListing.pricePerKg + ' ' + contextListing.currency}">380 KES</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div th:if="${partner != null}" style="flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column;" id="chatScrollArea">
+          <div th:if="${#lists.isEmpty(messages)}" style="text-align: center; color: var(--text-muted); margin: auto; font-size: 0.9rem;">
+            This conversation is encrypted and private between you and <b th:text="${partner.fullName}">Partner</b>.<br>
+            Send a message to negotiate pricing, request fish harvest photos, or agree on quantities.
+          </div>
+
+          <div th:each="m : ${messages}" th:classappend="${m.sender.id == currentUser.id ? 'mine' : 'theirs'}" class="chat-bubble">
+            
+            <!-- Price Offer Tile -->
+            <div th:if="${m.mediaType == 'PRICE_OFFER'}" style="background: rgba(0,0,0,0.25); border-radius: var(--radius-sm); padding: 0.6rem 0.8rem; margin-bottom: 0.5rem; border-left: 3px solid var(--accent-orange);">
+              <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--accent-orange);">Negotiated Price Offer</div>
+              <div style="font-size: 1.15rem; font-weight: 800; color: #fff;" th:text="${m.offerPricePerKg} + ' KES / kg'">KES 350 / kg</div>
+            </div>
+
+            <!-- Image Media -->
+            <div th:if="${m.mediaType == 'IMAGE' && m.mediaUrl != null}" style="margin-bottom: 0.5rem;">
+              <img th:src="${m.mediaUrl}" alt="Catch Photo" style="max-width: 100%; max-height: 240px; border-radius: var(--radius-sm); object-fit: cover;">
+            </div>
+
+            <!-- Video Media Link -->
+            <div th:if="${m.mediaType == 'VIDEO' && m.mediaUrl != null}" style="margin-bottom: 0.5rem;">
+              <a th:href="${m.mediaUrl}" target="_blank" class="btn btn-glass btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                ▶️ Watch Video Footage of Fish Catch / Cage
+              </a>
+            </div>
+
+            <!-- Message Text -->
+            <div th:text="${m.content}">Message text here</div>
+
+            <div style="font-size: 0.7rem; opacity: 0.7; margin-top: 0.35rem; text-align: right;" th:text="${#temporals.format(m.createdAt, 'HH:mm')}">14:32</div>
+          </div>
+        </div>
+
+        <!-- Message Input Box -->
+        <div th:if="${partner != null}" style="padding: 1.25rem; border-top: 1px solid var(--glass-border); background: rgba(7, 13, 30, 0.85);">
+          <form th:action="@{/messages/{partnerId}/send(partnerId=${partner.id})}" method="post">
+            <input type="hidden" name="listingId" th:if="${contextListing != null}" th:value="${contextListing.id}">
+            
+            <div style="display: flex; gap: 0.6rem; align-items: center;">
+              <input type="text" name="content" class="form-input" placeholder="Type a message or negotiation note..." style="flex: 1;" required>
+
+              <button type="button" onclick="toggleOfferModal()" class="btn btn-glass" title="Propose Counter Offer">
+                💰 Offer
+              </button>
+
+              <button type="button" onclick="toggleMediaModal()" class="btn btn-glass" title="Attach Photo / Video">
+                📷 Media
+              </button>
+
+              <button type="submit" class="btn btn-blue">
+                Send
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </div>
+
+            <!-- Inline Hidden Media Attachment Fields -->
+            <div id="mediaBox" style="display: none; margin-top: 0.75rem; background: rgba(14,25,52,0.8); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+              <label class="form-label" style="font-size: 0.8rem;">Attach Photo or Video Link (Catch proof, pond video, inspection)</label>
+              <div style="display: grid; grid-template-columns: 1fr 140px; gap: 0.6rem;">
+                <input type="url" name="mediaUrl" class="form-input" placeholder="Paste image or video URL (e.g. https://...)" style="font-size: 0.85rem;">
+                <select name="mediaType" class="form-select" style="font-size: 0.85rem;">
+                  <option value="IMAGE">Photo / Image</option>
+                  <option value="VIDEO">Video Link</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Inline Hidden Price Offer Fields -->
+            <div id="offerBox" style="display: none; margin-top: 0.75rem; background: rgba(249, 115, 22, 0.08); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid rgba(249, 115, 22, 0.3);">
+              <label class="form-label" style="font-size: 0.8rem; color: var(--accent-orange);">Propose Negotiated Price per Kg (KES)</label>
+              <input type="number" step="1" name="offerPricePerKg" class="form-input" placeholder="e.g. 350" style="font-size: 0.9rem;">
+            </div>
+          </form>
+        </div>
+
+        <!-- No Partner Selected Placeholder -->
+        <div th:if="${partner == null}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); text-align: center; padding: 2rem;">
+          <div style="font-size: 3.5rem; margin-bottom: 1rem;">💬</div>
+          <h3>Select a Conversation</h3>
+          <p style="max-width: 400px; font-size: 0.9rem;">Choose a contact on the left, or click "Discuss with Seller" on any seafood listing to start negotiating.</p>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function toggleOfferModal() {
+      var b = document.getElementById('offerBox');
+      b.style.display = b.style.display === 'none' ? 'block' : 'none';
+    }
+    function toggleMediaModal() {
+      var b = document.getElementById('mediaBox');
+      b.style.display = b.style.display === 'none' ? 'block' : 'none';
+    }
+    var scrollArea = document.getElementById('chatScrollArea');
+    if (scrollArea) {
+      scrollArea.scrollTop = scrollArea.scrollHeight;
+    }
+  </script>
+</body>
+</html>

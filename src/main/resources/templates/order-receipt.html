@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Receipt – SamakiAfrica Seafood Marketplace</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <style>
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .navbar, .btn { display: none !important; }
+      .glass-card { background: none !important; border: 1px solid #ccc !important; box-shadow: none !important; color: #000 !important; }
+      .text-gradient-orange, .text-gradient-blue { color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6s-7.56-2.54-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/></svg>
+        </div>
+        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+      </a>
+      <div class="nav-actions">
+        <button onclick="window.print()" class="btn btn-blue btn-sm">🖨️ Print Receipt</button>
+        <a th:href="@{/dashboard}" class="btn btn-glass btn-sm">&larr; Back to Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow" style="padding: 3rem 1.5rem 5rem;">
+    <div class="glass-card" style="border: 1px solid var(--glass-border); padding: 2.5rem;">
+      
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--glass-border); padding-bottom: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2 style="margin: 0; font-size: 1.6rem;">OFFICIAL TRANSACTION RECEIPT</h2>
+          <div style="color: var(--accent-orange); font-weight: 700; margin-top: 0.25rem;">SamakiAfrica Pan-African Seafood Marketplace</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">www.samaki.africa &bull; Verified Electronic Document</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 1.2rem; font-weight: 800; color: var(--accent-cyan);" th:text="'RECEIPT #ORD-' + ${order.id}">RECEIPT #ORD-101</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);" th:text="'Date: ' + ${#temporals.format(order.createdAt, 'dd MMMM yyyy, HH:mm')}">24 Nov 2026</div>
+          <div style="margin-top: 0.35rem;"><span class="badge badge-ready" th:text="'STATUS: ' + ${order.status}">STATUS: COMPLETED</span></div>
+        </div>
+      </div>
+
+      <!-- Parties Grid -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.35rem;">SELLER / SUPPLIER</div>
+          <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-white);" th:text="${order.listing.fisher.fullName}">Captain Dennis Omondi</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);" th:text="'Phone: ' + ${order.listing.fisher.phone}">+254 700 000 001</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);" th:text="'Pier/Farm: ' + ${order.listing.landingSite != null ? order.listing.landingSite : order.listing.fishingGround} + ', ' + ${order.listing.country}">Mbita Pier, Kenya</div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.35rem;">BUYER / CLIENT</div>
+          <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-white);" th:text="${order.buyer.fullName}">Sarah Mwangi</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);" th:text="'Phone: ' + ${order.buyer.phone}">+254 722 000 000</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);" th:text="'Delivery: ' + ${order.deliveryAddress != null ? order.deliveryAddress : 'Direct Pier Pickup'}">Kisumu</div>
+        </div>
+      </div>
+
+      <!-- Item Table -->
+      <div class="table-responsive" style="margin-bottom: 2rem;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Description / Seafood Item</th>
+              <th>Quantity</th>
+              <th>Unit Price</th>
+              <th style="text-align: right;">Total Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <b style="color: var(--text-white);" th:text="${order.listing.fishType}">Fresh Lake Victoria Tilapia</b>
+                <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${order.listing.quality + ' &bull; ' + order.listing.farmingMethod}">Fresh &bull; Wild Harvest</div>
+              </td>
+              <td><b th:text="${order.quantityKg} + ' kg'">40 kg</b></td>
+              <td><span th:text="${order.listing.pricePerKg + ' ' + order.listing.currency + '/kg'}">380 KES/kg</span></td>
+              <td style="text-align: right; font-weight: 700; color: var(--accent-orange);" th:text="${order.totalPrice + ' ' + order.listing.currency}">15,200 KES</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Totals & Commission Breakdown -->
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 2rem;">
+        <div style="width: 320px; background: rgba(7, 13, 30, 0.75); border-radius: var(--radius-sm); padding: 1.25rem; border: 1px solid var(--glass-border);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+            <span style="color: var(--text-muted);">Gross Order Value:</span>
+            <b style="color: var(--text-white);" th:text="${order.totalPrice + ' ' + order.listing.currency}">15,200 KES</b>
+          </div>
+
+          <div th:if="${!isBuyer}" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+            <span style="color: var(--text-muted);">SamakiAfrica Commission (<span th:text="${order.commissionRate} + '%'">1.5%</span>):</span>
+            <b style="color: #ef4444;" th:text="'- ' + ${order.commissionAmount + ' ' + order.listing.currency}">- 228 KES</b>
+          </div>
+
+          <div th:if="${!isBuyer}" style="display: flex; justify-content: space-between; padding-top: 0.5rem; border-top: 1px solid var(--glass-border); font-size: 1.05rem;">
+            <span style="font-weight: 700; color: var(--text-white);">Supplier Net Payout:</span>
+            <b style="color: #22c55e;" th:text="${order.supplierNetAmount + ' ' + order.listing.currency}">14,972 KES</b>
+          </div>
+
+          <div th:if="${isBuyer}" style="display: flex; justify-content: space-between; padding-top: 0.5rem; border-top: 1px solid var(--glass-border); font-size: 1.05rem;">
+            <span style="font-weight: 700; color: var(--text-white);">Total Paid by Buyer:</span>
+            <b style="color: var(--accent-orange);" th:text="${order.totalPrice + ' ' + order.listing.currency}">15,200 KES</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verification Footer -->
+      <div style="text-align: center; border-top: 1px solid var(--glass-border); padding-top: 1.5rem; color: var(--text-muted); font-size: 0.8rem;">
+        This document is an electronically generated and digitally validated transaction receipt from SamakiAfrica.<br>
+        Transaction reference stored in immutable Pan-African ledger.
+      </div>
+    </div>
+  </main>
+</body>
+</html>

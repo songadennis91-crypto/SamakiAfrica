@@ -32,6 +32,30 @@ public class Order {
     @Column(nullable = false)
     private OrderStatus status = OrderStatus.PENDING;
 
+    @Column(precision = 12, scale = 2)
+    private BigDecimal commissionAmount = BigDecimal.ZERO;
+
+    @Column(precision = 5, scale = 2)
+    private BigDecimal commissionRate = BigDecimal.ZERO;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal supplierNetAmount = BigDecimal.ZERO;
+
+    @Column(nullable = false)
+    private boolean promoApplied = false;
+
+    private LocalDateTime dispatchedAt;
+
+    private LocalDateTime deliveredAt;
+
+    private LocalDateTime completedAt;
+
+    @Column(length = 500)
+    private String cancellationReason;
+
+    @Column(length = 10)
+    private String confirmationPin;
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public Long getId() { return id; }
@@ -49,5 +73,33 @@ public class Order {
     public void setDeliveryAddress(String deliveryAddress) { this.deliveryAddress = deliveryAddress; }
     public OrderStatus getStatus() { return status; }
     public void setStatus(OrderStatus status) { this.status = status; }
+
+    public BigDecimal getCommissionAmount() { return commissionAmount != null ? commissionAmount : BigDecimal.ZERO; }
+    public void setCommissionAmount(BigDecimal commissionAmount) { this.commissionAmount = commissionAmount; }
+
+    public BigDecimal getCommissionRate() { return commissionRate != null ? commissionRate : BigDecimal.ZERO; }
+    public void setCommissionRate(BigDecimal commissionRate) { this.commissionRate = commissionRate; }
+
+    public BigDecimal getSupplierNetAmount() { return supplierNetAmount != null ? supplierNetAmount : BigDecimal.ZERO; }
+    public void setSupplierNetAmount(BigDecimal supplierNetAmount) { this.supplierNetAmount = supplierNetAmount; }
+
+    public boolean isPromoApplied() { return promoApplied; }
+    public void setPromoApplied(boolean promoApplied) { this.promoApplied = promoApplied; }
+
+    public LocalDateTime getDispatchedAt() { return dispatchedAt; }
+    public void setDispatchedAt(LocalDateTime dispatchedAt) { this.dispatchedAt = dispatchedAt; }
+
+    public LocalDateTime getDeliveredAt() { return deliveredAt; }
+    public void setDeliveredAt(LocalDateTime deliveredAt) { this.deliveredAt = deliveredAt; }
+
+    public LocalDateTime getCompletedAt() { return completedAt; }
+    public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
+
+    public String getCancellationReason() { return cancellationReason; }
+    public void setCancellationReason(String cancellationReason) { this.cancellationReason = cancellationReason; }
+
+    public String getConfirmationPin() { return confirmationPin; }
+    public void setConfirmationPin(String confirmationPin) { this.confirmationPin = confirmationPin; }
+
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

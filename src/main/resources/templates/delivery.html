@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery Fleet & Logistics – SamakiAfrica</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6s-7.56-2.54-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/></svg>
+        </div>
+        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span class="brand-badge">Logistics</span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
+        <li><a th:href="@{/dashboard}" class="nav-link">Dashboard</a></li>
+        <li><a th:href="@{/delivery}" class="nav-link active">Dispatch Hub</a></li>
+        <li><a th:href="@{/my-wallet}" class="nav-link">My Wallet</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/dashboard}" class="btn btn-glass btn-sm">&larr; Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding: 2.5rem 1.5rem 5rem;">
+    
+    <div class="dashboard-header" style="margin-bottom: 2rem;">
+      <div>
+        <span class="badge badge-ready">Verified Cold-Chain Carrier</span>
+        <h1>Seafood Delivery & <span class="text-gradient-blue">Carrier Hub</span></h1>
+        <p>Accept dockside fish pickup dispatches, transport iced seafood containers and confirm delivery with buyer PIN</p>
+      </div>
+      <div>
+        <a th:href="@{/my-wallet}" class="btn btn-glass">
+          💰 View Delivery Payouts
+        </a>
+      </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="auth-alert success" th:if="${successMessage}" style="margin-bottom: 1.5rem;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      <span th:text="${successMessage}">Operation successful!</span>
+    </div>
+    <div class="auth-alert error" th:if="${errorMessage}" style="margin-bottom: 1.5rem;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <span th:text="${errorMessage}">Error occurred.</span>
+    </div>
+
+    <!-- Quick Stats Grid -->
+    <div class="dashboard-stats-grid" style="margin-bottom: 2.5rem;">
+      <div class="stat-box">
+        <div class="stat-num highlight" th:text="${availableJobs.size()}">4</div>
+        <div class="stat-label">Available Pickup Dispatches</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Waiting for carrier assignment</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" style="color: var(--accent-cyan);" th:text="${activeCount}">2</div>
+        <div class="stat-label">Active Assigned Deliveries</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">In transit or at collection point</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" style="color: #22c55e;" th:text="${completedCount}">18</div>
+        <div class="stat-label">Completed Deliveries</div>
+        <div style="font-size: 0.8rem; color: #22c55e; margin-top: 0.25rem;">100% verified with buyer PIN</div>
+      </div>
+    </div>
+
+    <!-- Available Delivery Requests -->
+    <div class="glass-card" style="margin-bottom: 2.5rem;">
+      <h3 style="margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+        🚚 Available Pier & Farm Delivery Requests
+      </h3>
+
+      <div th:if="${#lists.isEmpty(availableJobs)}" style="padding: 2.5rem 1rem; text-align: center; color: var(--text-muted);">
+        No pending dispatch requests at the moment. Check back soon as new orders are placed.
+      </div>
+
+      <div th:if="${!#lists.isEmpty(availableJobs)}" class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order / Catch</th>
+              <th>Pickup Pier / Site</th>
+              <th>Delivery Destination</th>
+              <th>Cargo Weight</th>
+              <th>Delivery Fee</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="job : ${availableJobs}">
+              <td>
+                <b style="color: var(--text-white);" th:text="${job.order.listing.fishType}">Tilapia</b>
+                <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="'Order #ORD-' + ${job.order.id}">#ORD-101</div>
+              </td>
+              <td>
+                <div th:text="${job.pickupLocation}">Mbita Point Pier</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="'Seller: ' + ${job.order.listing.fisher.fullName}">Captain Dennis</div>
+              </td>
+              <td>
+                <b th:text="${job.deliveryAddress}">Kisumu Beach Road</b>
+                <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="'Client: ' + ${job.recipientName}">Sarah Mwangi</div>
+              </td>
+              <td><b th:text="${job.weightKg} + ' kg'">30 kg</b></td>
+              <td><span style="color: #22c55e; font-weight: 700;" th:text="${job.deliveryFee + ' ' + job.currency}">350 KES</span></td>
+              <td style="text-align: right;">
+                <form th:action="@{/delivery/{id}/accept(id=${job.id})}" method="post" style="display: inline;">
+                  <button type="submit" class="btn btn-blue btn-sm">Accept Dispatch</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- My Assigned Deliveries -->
+    <div class="glass-card">
+      <h3 style="margin-bottom: 1.25rem;">📋 My Assigned Delivery Tasks</h3>
+
+      <div th:if="${#lists.isEmpty(myJobs)}" style="padding: 2.5rem 1rem; text-align: center; color: var(--text-muted);">
+        You have no assigned delivery tasks yet. Accept a request above to get started.
+      </div>
+
+      <div th:if="${!#lists.isEmpty(myJobs)}" style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <div th:each="j : ${myJobs}" class="glass-card" style="border: 1px solid var(--glass-border); padding: 1.25rem; background: rgba(7, 13, 30, 0.65);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <h4 style="margin: 0; font-size: 1.1rem;" th:text="${j.order.listing.fishType} + ' (' + ${j.weightKg} + ' kg)'">Nile Perch (50 kg)</h4>
+                <span class="badge" th:classappend="${j.status.name() == 'COMPLETED' ? 'badge-ready' : (j.status.name() == 'PICKED_UP' ? 'badge-caught' : 'badge-default')}" th:text="${j.status}">ASSIGNED</span>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.35rem;">
+                📍 Pickup: <b style="color: var(--text-white);" th:text="${j.pickupLocation}">Dunga Beach Pier</b> &bull;
+                🏁 Destination: <b style="color: var(--text-white);" th:text="${j.deliveryAddress}">Bistro Kisumu</b>
+              </p>
+              <div style="font-size: 0.8rem; color: var(--text-cyan);" th:text="'Recipient: ' + ${j.recipientName} + ' (' + ${j.recipientPhone} + ')'">Recipient</div>
+            </div>
+
+            <div style="text-align: right;">
+              <div style="font-size: 1.25rem; font-weight: 800; color: #22c55e;" th:text="${j.deliveryFee + ' ' + j.currency}">KES 350.00</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Payout upon PIN entry</div>
+            </div>
+          </div>
+
+          <!-- Actions per status -->
+          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--glass-border); display: flex; justify-content: flex-end; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            
+            <!-- Step 1: Mark Picked Up -->
+            <form th:if="${j.status.name() == 'ASSIGNED'}" th:action="@{/delivery/{id}/pickup(id=${j.id})}" method="post">
+              <button type="submit" class="btn btn-blue btn-sm">Mark Picked Up from Pier</button>
+            </form>
+
+            <!-- Step 2: Confirm Delivery with PIN -->
+            <form th:if="${j.status.name() == 'PICKED_UP' || j.status.name() == 'IN_TRANSIT'}" th:action="@{/delivery/{id}/confirm(id=${j.id})}" method="post" style="display: flex; gap: 0.5rem; align-items: center;">
+              <input type="text" name="confirmationPin" placeholder="Enter Buyer PIN" class="form-input" style="width: 140px; padding: 0.35rem 0.6rem; font-size: 0.85rem;" required>
+              <button type="submit" class="btn btn-orange btn-sm">Confirm Delivered</button>
+            </form>
+
+            <span th:if="${j.status.name() == 'COMPLETED'}" class="badge badge-ready">
+              ✅ Delivered & Paid
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

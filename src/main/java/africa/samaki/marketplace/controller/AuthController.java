@@ -1,13 +1,10 @@
 package africa.samaki.marketplace.controller;
 
-import africa.samaki.marketplace.model.AfricanFisheries;
-import africa.samaki.marketplace.model.Listing;
-import africa.samaki.marketplace.model.ListingStatus;
-import africa.samaki.marketplace.model.Role;
-import africa.samaki.marketplace.model.User;
-import africa.samaki.marketplace.repository.ListingRepository;
-import africa.samaki.marketplace.repository.UserLoginSessionRepository;
-import africa.samaki.marketplace.repository.UserRepository;
+import africa.samaki.marketplace.model.*;
+import africa.samaki.marketplace.repository.*;
+import africa.samaki.marketplace.service.ChatService;
+import africa.samaki.marketplace.service.DeliveryService;
+import africa.samaki.marketplace.service.WalletService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,15 +19,27 @@ public class AuthController {
     private final ListingRepository listingRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserLoginSessionRepository sessionRepository;
+    private final OrderRepository orderRepository;
+    private final DeliveryService deliveryService;
+    private final ChatService chatService;
+    private final WalletService walletService;
 
     public AuthController(UserRepository userRepository,
                           ListingRepository listingRepository,
                           PasswordEncoder passwordEncoder,
-                          UserLoginSessionRepository sessionRepository) {
+                          UserLoginSessionRepository sessionRepository,
+                          OrderRepository orderRepository,
+                          DeliveryService deliveryService,
+                          ChatService chatService,
+                          WalletService walletService) {
         this.userRepository = userRepository;
         this.listingRepository = listingRepository;
         this.passwordEncoder = passwordEncoder;
         this.sessionRepository = sessionRepository;
+        this.orderRepository = orderRepository;
+        this.deliveryService = deliveryService;
+        this.chatService = chatService;
+        this.walletService = walletService;
     }
 
     @GetMapping("/")
@@ -64,26 +73,38 @@ public class AuthController {
         }
         model.addAttribute("user", new User());
         model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
+        model.addAttribute("sellerTiers", SellerTier.values());
         return "signup";
     }
 
     @PostMapping("/signup")
-    public String signup(@ModelAttribute("user") User user, Model model) {
-        if (user.getRole() == null || user.getRole() == Role.ADMIN) {
-            model.addAttribute("error", "Please select whether you are a Fisher (Seller), Buyer or Logistics Rider.");
+    public String signup(@ModelAttribute("user") User user,
+                         @RequestParam(required = false) SellerTier sellerTier,
+                         Model model) {
+        if (user.getRole() == null || user.getRole() == Role.ADMIN || user.getRole() == Role.OWNER || user.getRole() == Role.SYSTEM_DEVELOPER) {
+            model.addAttribute("error", "Please select whether you are a Fish Seller, Buyer, Middleman or Delivery Personnel.");
             model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
+            model.addAttribute("sellerTiers", SellerTier.values());
             return "signup";
         }
         if (userRepository.existsByPhone(user.getPhone())) {
             model.addAttribute("error", "This phone number is already registered.");
             model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
+            model.addAttribute("sellerTiers", SellerTier.values());
             return "signup";
         }
         if (userRepository.existsByEmail(user.getEmail())) {
             model.addAttribute("error", "This email is already registered.");
             model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
+            model.addAttribute("sellerTiers", SellerTier.values());
             return "signup";
         }
+
+        if (user.getRole() == Role.FISHER) {
+            user.setSellerTier(sellerTier != null ? sellerTier : SellerTier.SMALL_SCALE);
+            user.setFreeIntroTradesLeft(3); // 3 introductory free transactions
+        }
+
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
         return "redirect:/login?registered";
@@ -96,18 +117,21 @@ public class AuthController {
         model.addAttribute("name", user.getFullName());
         model.addAttribute("userRole", user.getRole());
         model.addAttribute("majorBasins", AfricanFisheries.getMajorBasins());
+        model.addAttribute("unreadMessagesCount", chatService.getUnreadCount(user));
 
         if (user.isAdmin()) {
             // ADMIN / OWNER / SYSTEM_DEVELOPER MASTER OVERVIEW
             model.addAttribute("isAdminView", true);
             model.addAttribute("isFisherView", false);
             model.addAttribute("isBuyerView", false);
-            model.addAttribute("isSeller", false);
+            model.addAttribute("isMiddlemanView", false);
+            model.addAttribute("isRiderView", false);
 
             long totalUsers = userRepository.count();
             long totalFishers = userRepository.countByRole(Role.FISHER);
             long totalBuyers = userRepository.countByRole(Role.BUYER);
             long totalRiders = userRepository.countByRole(Role.RIDER);
+            long totalMiddlemen = userRepository.countByRole(Role.MIDDLEMAN);
             long totalListings = listingRepository.count();
             long activeListings = listingRepository.countByStatusNot(ListingStatus.SOLD);
 
@@ -123,6 +147,7 @@ public class AuthController {
             model.addAttribute("totalFishers", totalFishers);
             model.addAttribute("totalBuyers", totalBuyers);
             model.addAttribute("totalRiders", totalRiders);
+            model.addAttribute("totalMiddlemen", totalMiddlemen);
             model.addAttribute("totalListings", totalListings);
             model.addAttribute("activeListings", activeListings);
             model.addAttribute("totalPlatformWeightKg", totalPlatformWeightKg);
@@ -131,28 +156,72 @@ public class AuthController {
             model.addAttribute("allUsers", userRepository.findAllByOrderByFullNameAsc());
             model.addAttribute("statuses", ListingStatus.values());
         } else if (user.getRole() == Role.FISHER) {
+            // SELLER DASHBOARD
             model.addAttribute("isAdminView", false);
             model.addAttribute("isFisherView", true);
             model.addAttribute("isBuyerView", false);
-            model.addAttribute("isSeller", true);
+            model.addAttribute("isMiddlemanView", false);
+            model.addAttribute("isRiderView", false);
 
             List<Listing> myListings = listingRepository.findByFisherOrderByCreatedAtDesc(user);
             long activeCatches = myListings.stream().filter(l -> l.getStatus() != ListingStatus.SOLD).count();
             double totalWeightKg = myListings.stream().mapToDouble(l -> l.getQuantityKg() != null ? l.getQuantityKg() : 0.0).sum();
 
+            long receivedOrdersCount = orderRepository.countByListing_Fisher(user);
+            long pendingOrdersCount = orderRepository.findByListing_FisherAndStatusOrderByCreatedAtDesc(user, OrderStatus.PENDING).size();
+
             model.addAttribute("myListings", myListings);
             model.addAttribute("activeCatches", activeCatches);
             model.addAttribute("totalWeightKg", totalWeightKg);
+            model.addAttribute("receivedOrdersCount", receivedOrdersCount);
+            model.addAttribute("pendingOrdersCount", pendingOrdersCount);
             model.addAttribute("statuses", ListingStatus.values());
-        } else {
-            // Buyer / Rider view (User Side)
+            model.addAttribute("walletSummary", walletService.getWalletSummary(user));
+        } else if (user.getRole() == Role.MIDDLEMAN) {
+            // MIDDLEMAN DASHBOARD
             model.addAttribute("isAdminView", false);
             model.addAttribute("isFisherView", false);
-            model.addAttribute("isBuyerView", true);
-            model.addAttribute("isSeller", false);
+            model.addAttribute("isBuyerView", false);
+            model.addAttribute("isMiddlemanView", true);
+            model.addAttribute("isRiderView", false);
 
             List<Listing> availableCatches = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
             model.addAttribute("availableCatches", availableCatches);
+            model.addAttribute("walletSummary", walletService.getWalletSummary(user));
+        } else if (user.getRole() == Role.RIDER) {
+            // DELIVERY PERSONNEL DASHBOARD
+            model.addAttribute("isAdminView", false);
+            model.addAttribute("isFisherView", false);
+            model.addAttribute("isBuyerView", false);
+            model.addAttribute("isMiddlemanView", false);
+            model.addAttribute("isRiderView", true);
+
+            long availableJobsCount = deliveryService.getAvailableJobs().size();
+            long myActiveJobsCount = deliveryService.getRiderJobs(user).stream()
+                    .filter(j -> j.getStatus() == DeliveryStatus.ASSIGNED || j.getStatus() == DeliveryStatus.PICKED_UP)
+                    .count();
+            long completedDeliveriesCount = deliveryService.getRiderJobs(user).stream()
+                    .filter(j -> j.getStatus() == DeliveryStatus.COMPLETED)
+                    .count();
+
+            model.addAttribute("availableJobsCount", availableJobsCount);
+            model.addAttribute("myActiveJobsCount", myActiveJobsCount);
+            model.addAttribute("completedDeliveriesCount", completedDeliveriesCount);
+            model.addAttribute("walletSummary", walletService.getWalletSummary(user));
+        } else {
+            // BUYER DASHBOARD
+            model.addAttribute("isAdminView", false);
+            model.addAttribute("isFisherView", false);
+            model.addAttribute("isBuyerView", true);
+            model.addAttribute("isMiddlemanView", false);
+            model.addAttribute("isRiderView", false);
+
+            List<Listing> availableCatches = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
+            long myOrdersCount = orderRepository.countByBuyer(user);
+
+            model.addAttribute("availableCatches", availableCatches);
+            model.addAttribute("myOrdersCount", myOrdersCount);
+            model.addAttribute("walletSummary", walletService.getWalletSummary(user));
         }
 
         return "dashboard";

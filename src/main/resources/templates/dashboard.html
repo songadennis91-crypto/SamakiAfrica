@@ -26,10 +26,18 @@
 
       <ul class="nav-links">
         <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
-        <li><a th:href="@{/listings?quality=Fresh}" class="nav-link">Fresh Catch</a></li>
         <li><a th:href="@{/dashboard}" class="nav-link active">Dashboard</a></li>
-        <li th:if="${currentUser.isOwner()}">
-          <a th:href="@{/admin/financial-control}" class="nav-link" style="color: var(--accent-orange); font-weight: 700;">Financial Control</a>
+        <li th:if="${currentUser.isSeller()}"><a th:href="@{/fisher/orders}" class="nav-link">Orders Received</a></li>
+        <li th:if="${currentUser.isBuyer()}"><a th:href="@{/my-orders}" class="nav-link">My Orders</a></li>
+        <li th:if="${currentUser.isRider()}"><a th:href="@{/delivery}" class="nav-link">Dispatch Hub</a></li>
+        <li><a th:href="@{/my-wallet}" class="nav-link">My Wallet</a></li>
+        <li>
+          <a th:href="@{/messages}" class="nav-link">
+            Messages <span th:if="${unreadMessagesCount != null && unreadMessagesCount > 0}" class="badge badge-ready" style="font-size: 0.7rem; padding: 0.15rem 0.4rem;" th:text="${unreadMessagesCount}">1</span>
+          </a>
+        </li>
+        <li th:if="${currentUser.isOwner() || currentUser.isAdmin() || currentUser.isSystemDeveloper()}">
+          <a th:href="@{/admin/financial-control}" class="nav-link" style="color: var(--accent-orange); font-weight: 700;">Platform Financials</a>
         </li>
         <li th:if="${currentUser.isOwner() || currentUser.isSystemDeveloper()}">
           <a th:href="@{/admin/security}" class="nav-link" style="color: var(--accent-cyan); font-weight: 700;">Security Centre</a>
@@ -56,17 +64,23 @@
     <!-- Dashboard Top Bar -->
     <div class="dashboard-header">
       <div>
-        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem;">
+        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
           <span th:if="${currentUser.isOwner()}" class="badge badge-owner">Platform Owner Executive</span>
           <span th:if="${currentUser.isSystemDeveloper()}" class="badge badge-dev">System Developer Console</span>
           <span th:if="${currentUser.role.name() == 'ADMIN'}" class="badge badge-ready">Operations Administrator</span>
-          <span th:if="${!currentUser.isAdmin()}" class="badge badge-ready" th:text="'Account: ' + ${currentUser.role}">Verified User</span>
+          <span th:if="${currentUser.isSeller()}" class="badge badge-ready" th:text="${currentUser.sellerTier != null ? currentUser.sellerTier.displayName : 'Fish Seller'}">Fish Seller</span>
+          <span th:if="${currentUser.isBuyer()}" class="badge badge-ready">Verified Buyer</span>
+          <span th:if="${currentUser.isMiddleman()}" class="badge badge-caught">Seafood Middleman & Broker</span>
+          <span th:if="${currentUser.isRider()}" class="badge badge-dev">Cold-Chain Carrier Fleet</span>
+          <span th:if="${currentUser.freeIntroTradesLeft > 0 && currentUser.isSeller()}" class="badge badge-ready" th:text="${currentUser.freeIntroTradesLeft} + ' Free Intro Trades Left'">3 Free Trades</span>
           <span style="font-size: 0.85rem; color: var(--text-muted);" th:text="${currentUser.country != null ? currentUser.country : 'Pan-African'}">Kenya</span>
         </div>
         <h1>Welcome, <span class="text-gradient-blue" th:text="${currentUser.fullName}">Dennis</span></h1>
         <p th:if="${isAdminView}">Pan-African Marketplace Master Control Console &mdash; Full system visibility, security diagnostics, and operational governance.</p>
-        <p th:if="${isFisherView}">Manage your active catches, post newly hauled fish, and track wholesale buyer inquiries.</p>
-        <p th:if="${isBuyerView}">Source fresh artisanal and commercial fish, track dock landings, and place bulk procurement orders.</p>
+        <p th:if="${isFisherView}">Manage your live catches, review incoming buyer purchase orders, inspect commission calculations, and track net earnings.</p>
+        <p th:if="${isMiddlemanView}">Broker and aggregate seafood catches between fishing ports and commercial seafood buyers across Africa.</p>
+        <p th:if="${isRiderView}">Cold-chain logistics carrier console &mdash; manage seafood dispatch pickups and route deliveries.</p>
+        <p th:if="${isBuyerView}">Source fresh artisanal and commercial fish, track dock landings, inspect order receipts, and place bulk procurement orders.</p>
       </div>
 
       <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
@@ -74,17 +88,21 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           Post a Catch
         </a>
-        <a th:if="${currentUser.isOwner()}" th:href="@{/admin/financial-control}" class="btn btn-orange">
+        <a th:if="${isFisherView}" th:href="@{/fisher/orders}" class="btn btn-blue">
+          Orders Received <span th:if="${pendingOrdersCount != null && pendingOrdersCount > 0}" class="badge badge-ready" th:text="${pendingOrdersCount}">1</span>
+        </a>
+        <a th:if="${isBuyerView}" th:href="@{/my-orders}" class="btn btn-blue">
+          My Orders <span th:if="${myOrdersCount != null && myOrdersCount > 0}" class="badge badge-ready" th:text="${myOrdersCount}">2</span>
+        </a>
+        <a th:if="${isRiderView}" th:href="@{/delivery}" class="btn btn-orange">
+          Dispatch Requests <span th:if="${availableJobsCount != null && availableJobsCount > 0}" class="badge badge-ready" th:text="${availableJobsCount}">3</span>
+        </a>
+        <a th:href="@{/my-wallet}" class="btn btn-glass">
+          💰 My Wallet & Ledger
+        </a>
+        <a th:if="${currentUser.isOwner() || currentUser.isAdmin() || currentUser.isSystemDeveloper()}" th:href="@{/admin/financial-control}" class="btn btn-orange">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          Financial Control
-        </a>
-        <a th:if="${currentUser.isOwner() || currentUser.isSystemDeveloper()}" th:href="@{/admin/security}" class="btn btn-blue">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          Security Centre
-        </a>
-        <a th:href="@{/listings}" class="btn btn-glass">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          Browse Marketplace
+          Platform Financials
         </a>
       </div>
     </div>
@@ -290,15 +308,27 @@
         </div>
       </div>
 
+      <!-- Pending Orders Alert for Sellers -->
+      <div th:if="${pendingOrdersCount != null && pendingOrdersCount > 0}" class="auth-alert success" style="margin-bottom: 2rem; background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span style="font-size: 0.95rem;">You have <b th:text="${pendingOrdersCount}">1</b> pending wholesale buyer purchase order awaiting acceptance. <a th:href="@{/fisher/orders}" style="color: #fff; text-decoration: underline; font-weight: 700; margin-left: 0.5rem;">Review Orders & Net Payouts &rarr;</a></span>
+      </div>
+
       <!-- Seller Quick Navigation -->
-      <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+      <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
         <a th:href="@{/listings/new}" class="btn btn-orange">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           Post New Catch
         </a>
-        <a th:href="@{/my-listings}" class="btn btn-blue">
+        <a th:href="@{/fisher/orders}" class="btn btn-blue">
+          Wholesale Orders Received (<span th:text="${receivedOrdersCount != null ? receivedOrdersCount : 0}">0</span>)
+        </a>
+        <a th:href="@{/my-wallet}" class="btn btn-glass">
+          💰 Sales Ledger & Wallet
+        </a>
+        <a th:href="@{/my-listings}" class="btn btn-glass">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-          Full Management View
+          Manage Listings
         </a>
       </div>
 
@@ -371,7 +401,124 @@
     </div>
 
     <!-- ======================================================== -->
-    <!-- 3. BUYER / LOGISTICS DASHBOARD SECTION (Ordinary Consumer Side) -->
+    <!-- 3. MIDDLEMAN & SEAFOOD BROKER DASHBOARD SECTION -->
+    <!-- ======================================================== -->
+    <div th:if="${isMiddlemanView}">
+      
+      <div class="dashboard-stats-grid">
+        <div class="stat-box">
+          <div class="stat-num highlight" th:text="${availableCatches.size()}">6</div>
+          <div class="stat-label">Sourced Live Catches Ready</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color: #22c55e;">Active</div>
+          <div class="stat-label">Broker Matchmaking Status</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num highlight">54 Nations</div>
+          <div class="stat-label">Pan-African Pier Reach</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color: var(--accent-orange);" th:text="'KES ' + ${#numbers.formatDecimal(walletSummary.totalInflows, 0, 'COMMA', 2, 'POINT')}">KES 0.00</div>
+          <div class="stat-label">Broker Commissions Earned</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+        <a th:href="@{/listings}" class="btn btn-orange">🔍 Source Live Catches</a>
+        <a th:href="@{/messages}" class="btn btn-blue">💬 Supplier Negotiations</a>
+        <a th:href="@{/my-wallet}" class="btn btn-glass">💰 Commission Wallet & Ledger</a>
+      </div>
+
+      <!-- Sourced Catches Feed -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem;">
+        <div>
+          <h3>High-Volume Seafood Batches Available for Brokering</h3>
+          <p>Connect wholesale buyers with these artisanal and commercial fish harvests</p>
+        </div>
+        <a th:href="@{/listings}" class="btn btn-blue btn-sm">Explore All Catches</a>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="fish-card" th:each="c : ${availableCatches}">
+          <div class="fish-card-media">
+            <img th:src="${c.getEffectiveImageUrl()}" th:alt="${c.fishType}" class="fish-card-img">
+            <div class="fish-card-overlay"></div>
+            <div class="fish-badge-status">
+              <span class="badge" th:classappend="${c.getStatusBadgeClass()}" th:text="${c.getStatusLabel()}">Ready</span>
+            </div>
+            <div class="fish-badge-quality" th:text="${c.quality}">Fresh</div>
+          </div>
+          <div class="fish-card-body">
+            <h4 class="fish-card-title" th:text="${c.fishType}">Tilapia</h4>
+            <div class="fish-card-location" th:text="${c.landingSite != null ? c.landingSite + ', ' + c.country : c.fishingGround}">Mbita, Kenya</div>
+            <div class="fish-specs-grid">
+              <div class="spec-item">
+                <span class="spec-label">Weight</span>
+                <span class="spec-value" th:text="${c.quantityKg + ' kg'}">450 kg</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Supplier</span>
+                <span class="spec-value" th:text="${c.fisher.fullName}">Fisher</span>
+              </div>
+            </div>
+            <div class="fish-card-footer">
+              <div class="fish-price-wrap">
+                <span class="price-label">Price / Kg</span>
+                <div class="price-val" th:text="${c.pricePerKg + ' ' + c.currency}">380 KES</div>
+              </div>
+              <a th:href="@{/messages/start/{sellerId}(sellerId=${c.fisher.id}, listingId=${c.id})}" class="btn btn-orange btn-sm">Negotiate Deal</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 4. DELIVERY PERSONNEL / COLD-CHAIN CARRIER SECTION -->
+    <!-- ======================================================== -->
+    <div th:if="${isRiderView}">
+
+      <div class="dashboard-stats-grid">
+        <div class="stat-box">
+          <div class="stat-num highlight" th:text="${availableJobsCount}">3</div>
+          <div class="stat-label">Available Pickup Dispatches</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color: var(--accent-cyan);" th:text="${myActiveJobsCount}">1</div>
+          <div class="stat-label">Active Assigned Deliveries</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color: #22c55e;" th:text="${completedDeliveriesCount}">14</div>
+          <div class="stat-label">Verified Deliveries Done</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color: #22c55e;" th:text="'KES ' + ${#numbers.formatDecimal(walletSummary.totalInflows, 0, 'COMMA', 2, 'POINT')}">KES 0.00</div>
+          <div class="stat-label">Delivery Payouts Earned</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+        <a th:href="@{/delivery}" class="btn btn-orange">🚚 Open Dispatch Hub</a>
+        <a th:href="@{/my-wallet}" class="btn btn-glass">💰 Delivery Wallet & Receipts</a>
+      </div>
+
+      <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <div>
+            <h3>Pending Pier Pickup Requests</h3>
+            <p>Seafood orders requiring insulated cold-chain motorcycle or van transport</p>
+          </div>
+          <a th:href="@{/delivery}" class="btn btn-blue btn-sm">View Dispatch Hub &rarr;</a>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Go to your <a th:href="@{/delivery}" style="color: var(--accent-cyan); font-weight: 700;">Dispatch Hub</a> to claim jobs, collect fish catches at the piers, and verify deliveries using buyer confirmation PIN codes.
+        </p>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 5. BUYER DASHBOARD SECTION (Ordinary Consumer Side) -->
     <!-- ======================================================== -->
     <div th:if="${isBuyerView}">
 

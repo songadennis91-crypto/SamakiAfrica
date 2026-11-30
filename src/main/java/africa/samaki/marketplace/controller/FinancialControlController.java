@@ -3,6 +3,7 @@ package africa.samaki.marketplace.controller;
 import africa.samaki.marketplace.model.*;
 import africa.samaki.marketplace.repository.UserRepository;
 import africa.samaki.marketplace.service.FinancialControlService;
+import africa.samaki.marketplace.service.PlatformRevenueService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -16,15 +17,19 @@ import java.util.List;
 
 @Controller
 @RequestMapping("/admin/financial-control")
-@PreAuthorize("hasRole('OWNER')")
+@PreAuthorize("hasAnyRole('OWNER', 'ADMIN', 'SYSTEM_DEVELOPER')")
 public class FinancialControlController {
 
     private final FinancialControlService financialService;
     private final UserRepository userRepository;
+    private final PlatformRevenueService platformRevenueService;
 
-    public FinancialControlController(FinancialControlService financialService, UserRepository userRepository) {
+    public FinancialControlController(FinancialControlService financialService,
+                                      UserRepository userRepository,
+                                      PlatformRevenueService platformRevenueService) {
         this.financialService = financialService;
         this.userRepository = userRepository;
+        this.platformRevenueService = platformRevenueService;
     }
 
     @GetMapping
@@ -64,7 +69,31 @@ public class FinancialControlController {
         model.addAttribute("auditLogs", financialService.getAuditLogs(q));
         model.addAttribute("auditQuery", q);
 
+        // 7. Confidential Platform Revenue & Operating Expenses (Owner, Admin & Developer only)
+        model.addAttribute("platformFinancials", platformRevenueService.getPlatformFinancials());
+        model.addAttribute("operatingExpenses", platformRevenueService.getAllExpenses());
+        model.addAttribute("isReadOnlyDev", currentUser != null && currentUser.isSystemDeveloper());
+
         return "admin/financial-control";
+    }
+
+    @PostMapping("/expenses/add")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
+    public String addOperatingExpense(
+            @RequestParam String expenseTitle,
+            @RequestParam String category,
+            @RequestParam BigDecimal amount,
+            @RequestParam(required = false) String billingMonth,
+            @RequestParam(required = false) String notes,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+        try {
+            platformRevenueService.addOperatingExpense(expenseTitle, category, amount, billingMonth, principal.getName(), notes);
+            redirectAttributes.addFlashAttribute("successMessage", "Operating expense recorded successfully.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error recording expense: " + e.getMessage());
+        }
+        return "redirect:/admin/financial-control?tab=revenue";
     }
 
     // ==========================================

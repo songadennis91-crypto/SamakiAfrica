@@ -173,6 +173,11 @@ public class ListingController {
         existing.setTerms(updatedListing.getTerms());
         existing.setDescription(updatedListing.getDescription());
         existing.setImageUrl(updatedListing.getImageUrl());
+        existing.setVideoUrl(updatedListing.getVideoUrl());
+        existing.setCageDetails(updatedListing.getCageDetails());
+        existing.setFarmingMethod(updatedListing.getFarmingMethod());
+        existing.setMinOrderQuantityKg(updatedListing.getMinOrderQuantityKg());
+        existing.setProductCategory(updatedListing.getProductCategory());
         existing.setStatus(updatedListing.getStatus());
 
         listingRepository.save(existing);

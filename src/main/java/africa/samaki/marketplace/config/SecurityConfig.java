@@ -34,14 +34,15 @@ public class SecurityConfig {
                     "/reset-password",
                     "/listings",
                     "/listings/{id:[0-9]+}",
+                    "/subscriptions",
                     "/api/**",
                     "/css/**",
                     "/js/**",
                     "/images/**",
                     "/favicon.ico"
                 ).permitAll()
-                // Owner exclusive business financial control
-                .requestMatchers("/admin/financial-control/**").hasRole("OWNER")
+                // Confidential platform financial control for Owner, Admin & Developer
+                .requestMatchers("/admin/financial-control/**").hasAnyRole("OWNER", "ADMIN", "SYSTEM_DEVELOPER")
                 // Owner exclusive administrator provisioning & role permissions
                 .requestMatchers("/admin/security/manage-admins/**").hasRole("OWNER")
                 // Owner & System Developer security administration

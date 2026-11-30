@@ -58,11 +58,6 @@
           <a th:href="@{/signup}" class="btn btn-orange btn-sm">Join Marketplace</a>
         </th:block>
         
-        <!-- Visible Install/Download button for both PC & Phone -->
-        <button type="button" class="btn btn-sm" id="btn-open-install" onclick="openInstallModal()" style="display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, #0284c7, #0ea5e9); color:#fff; border:none; border-radius:20px; font-weight:700; padding:7px 16px; cursor:pointer; box-shadow: 0 4px 12px rgba(14,165,233,0.35);">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          <span>Download / Install App</span>
-        </button>
       </div>
     </div>
   </nav>
@@ -342,7 +337,13 @@
       </div>
     </div>
   </section>
-
+<section class="container" style="text-align:center; padding: 2rem 1.5rem;">
+  <h2>Get the FishQuest App</h2>
+  <p>Install it on your phone or computer. It opens like a normal app.</p>
+<button type="button" class="btn btn-blue btn-lg" id="btn-open-install" onclick="openInstallModal()">
+  Download / Install App
+</button>
+</section>
   <!-- CTA Box -->
   <section class="container" style="padding: 2rem 1.5rem 5rem;">
     <div class="glass-card" style="background: linear-gradient(135deg, rgba(14, 28, 62, 0.9) 0%, rgba(20, 42, 90, 0.85) 100%); border: 1px solid rgba(56, 189, 248, 0.3); padding: 3.5rem 2rem; text-align: center;">

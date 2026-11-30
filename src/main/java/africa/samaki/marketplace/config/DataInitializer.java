@@ -20,6 +20,7 @@ public class DataInitializer implements CommandLineRunner {
     private final PlatformFeeSettingRepository platformFeeSettingRepository;
     private final FinancialAuditLogRepository auditLogRepository;
     private final SecurityAuditLogRepository securityAuditLogRepository;
+    private final PlatformOperatingExpenseRepository expenseRepository;
 
     public DataInitializer(UserRepository userRepository,
                            ListingRepository listingRepository,
@@ -28,7 +29,8 @@ public class DataInitializer implements CommandLineRunner {
                            CommissionSettingRepository commissionSettingRepository,
                            PlatformFeeSettingRepository platformFeeSettingRepository,
                            FinancialAuditLogRepository auditLogRepository,
-                           SecurityAuditLogRepository securityAuditLogRepository) {
+                           SecurityAuditLogRepository securityAuditLogRepository,
+                           PlatformOperatingExpenseRepository expenseRepository) {
         this.userRepository = userRepository;
         this.listingRepository = listingRepository;
         this.passwordEncoder = passwordEncoder;
@@ -37,6 +39,7 @@ public class DataInitializer implements CommandLineRunner {
         this.platformFeeSettingRepository = platformFeeSettingRepository;
         this.auditLogRepository = auditLogRepository;
         this.securityAuditLogRepository = securityAuditLogRepository;
+        this.expenseRepository = expenseRepository;
     }
 
     @Override
@@ -44,9 +47,9 @@ public class DataInitializer implements CommandLineRunner {
         // 1. Seed Platform Owner account if not existing
         if (userRepository.findByEmail("owner@samaki.africa").isEmpty()) {
             User owner = new User();
-            owner.setFullName("Dr. Dennis Songah (Platform Owner)");
+            owner.setFullName("Developer. Dennis Songah (Platform Owner)");
             owner.setEmail("owner@samaki.africa");
-            owner.setPhone("+254700000000");
+            owner.setPhone("+254796687221");
             owner.setPassword(passwordEncoder.encode("password123"));
             owner.setRole(Role.OWNER);
             owner.setCountry("Kenya");
@@ -69,7 +72,7 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepository.count() <= 2) { // only owner/developer or empty
             // Seed Fisher Kenya
             User fKenya = new User();
-            fKenya.setFullName("Captain Juma Omondi");
+            fKenya.setFullName("Captain Ben Omondi");
             fKenya.setEmail("fisher.kenya@samaki.africa");
             fKenya.setPhone("+254712345678");
             fKenya.setPassword(passwordEncoder.encode("password123"));
@@ -79,7 +82,7 @@ public class DataInitializer implements CommandLineRunner {
 
             // Seed Fisher Tanzania
             User fTanzania = new User();
-            fTanzania.setFullName("Mzee Hassan Ali");
+            fTanzania.setFullName(" Hassan Ali");
             fTanzania.setEmail("hassan@samaki.africa");
             fTanzania.setPhone("+255784112233");
             fTanzania.setPassword(passwordEncoder.encode("password123"));
@@ -205,64 +208,47 @@ public class DataInitializer implements CommandLineRunner {
 
         // 3. Seed Subscription Packages if not present
         if (subscriptionPackageRepository.count() == 0) {
-            seedSubscriptionPackage("FREE_FISHER", "Free Starter Artisanal",
-                    "For artisanal small-scale fishers to list fresh catches with standard marketplace visibility.",
-                    "Artisanal Fishers & Smallholders",
+            seedSubscriptionPackage("FREE_STARTER", "Free Starter Access",
+                    "For all newly registered buyers and sellers to discover seafood and browse listings.",
+                    "All Users",
                     new BigDecimal("0.00"), new BigDecimal("0.00"), "KES",
-                    "• Up to 3 active live catch listings\n• Standard landing site discovery\n• Direct buyer SMS inquiries\n• Daily basin market price index",
+                    "• Free registration for all users\n• Standard marketplace discovery\n• Direct buyer-seller chat\n• Basic business profile",
                     true, null, null, null, 0);
 
-            seedSubscriptionPackage("PRO_FISHER", "Artisanal Master Fisher",
-                    "Full professional suite for commercial artisanal captains and boat owners.",
-                    "Master Fishers & Boat Owners",
+            seedSubscriptionPackage("SELLER_PRO", "All Fish Sellers Plan",
+                    "Full commercial suite for small, medium, and wholesale fish sellers and aquaculture farmers.",
+                    "All Fish Sellers & Farmers",
                     new BigDecimal("1500.00"), new BigDecimal("15000.00"), "KES",
-                    "• Unlimited active fish catch listings\n• Priority homepage showcase\n• Direct cold-chain truck dispatch\n• Real-time basin market alerts\n• Verified Fisher blue badge\n• Zero transaction fee on first 3 catches each month",
-                    true, new BigDecimal("1200.00"), new BigDecimal("20.00"), LocalDateTime.now().plusMonths(3), 14);
+                    "• Unlimited active fish catch and cage listings\n• Photos, videos, and cage telemetry tags\n• Priority marketplace showcase\n• Direct buyer negotiation chat\n• Verified Supplier badge\n• 3 commission-free introductory trades",
+                    true, null, null, null, 0);
 
-            seedSubscriptionPackage("FLEET_COMMERCIAL", "Commercial Fleet & Cooperative",
-                    "Engineered for offshore trawlers, aquaculture cage farms, and cooperative societies.",
-                    "Industrial Trawlers & Co-ops",
-                    new BigDecimal("8500.00"), new BigDecimal("85000.00"), "KES",
-                    "• Multi-vessel catch management\n• Bulk auction & forward harvest contracts\n• Multi-port landing site broadcast\n• Dedicated cold-chain logistics broker\n• Export phytosanitary assistance\n• Real-time sonar basin analytics API",
-                    true, null, null, null, 30);
+            seedSubscriptionPackage("MIDDLEMAN_PRO", "Middlemen & Brokers Network Plan",
+                    "Engineered for fish brokers, aggregators, and commercial seafood middlemen.",
+                    "Middlemen & Seafood Brokers",
+                    new BigDecimal("1200.00"), new BigDecimal("12000.00"), "KES",
+                    "• Broker order management and deal matching\n• Multi-landing site catch sourcing\n• Direct negotiation channel\n• Priority trade alerts across lakes and coastal ports",
+                    true, null, null, null, 0);
 
-            seedSubscriptionPackage("ENTERPRISE_BUYER", "Wholesale Procurement & Exporter",
-                    "Built for commercial restaurant chains, supermarkets, fishmonger wholesalers, and overseas exporters.",
-                    "Wholesale Buyers & Exporters",
-                    new BigDecimal("18000.00"), new BigDecimal("180000.00"), "KES",
-                    "• Direct pier-to-kitchen cold chain route planning\n• Automated escrow payment protection\n• Guaranteed grade-A catch allocation\n• HACCP & phytosanitary batch provenance\n• Custom credit & net-30 invoice settlement\n• 24/7 Priority platform support",
-                    true, null, null, null, 14);
+            seedSubscriptionPackage("RIDER_PRO", "Delivery Personnel Fleet Plan",
+                    "Built for motorcycle riders, van drivers, and insulated cold-chain transporters.",
+                    "Delivery Personnel & Riders",
+                    new BigDecimal("1000.00"), new BigDecimal("10000.00"), "KES",
+                    "• Dispatch request alerts for seafood orders\n• Pier-to-door navigation and route planning\n• Delivery fee wallet payout tracking\n• Buyer PIN delivery confirmation",
+                    true, null, null, null, 0);
         }
 
         // 4. Seed Commission Settings if not present
         if (commissionSettingRepository.count() == 0) {
-            // Pan-African Base Rates (ALL)
-            seedCommission("FISH_MARKETPLACE", "Fish Catch Marketplace", "ALL", new BigDecimal("3.50"),
-                    new BigDecimal("20.00"), new BigDecimal("15000.00"), "KES", "Standard Pan-African fish catch sales commission");
-            seedCommission("EQUIPMENT_MARKETPLACE", "Fishing Gear & Vessels", "ALL", new BigDecimal("4.00"),
-                    new BigDecimal("100.00"), new BigDecimal("50000.00"), "KES", "Outboard engines, boats, nets & gear");
-            seedCommission("SUPPLIER_COMMISSION", "Aquaculture Feed & Fingerlings", "ALL", new BigDecimal("3.00"),
-                    new BigDecimal("50.00"), new BigDecimal("25000.00"), "KES", "Hatchery fingerlings, extruded pellets, and ice slurry");
+            seedCommission("SMALL_SCALE_SELLER", "Ordinary / Small-scale Fish Seller", "ALL", new BigDecimal("1.50"),
+                    new BigDecimal("10.00"), new BigDecimal("5000.00"), "KES", "Small-scale artisanal fishermen and small fish farmers (1.5%)");
+            seedCommission("MIDDLE_LEVEL_SELLER", "Middle-level Fish Seller", "ALL", new BigDecimal("3.00"),
+                    new BigDecimal("20.00"), new BigDecimal("15000.00"), "KES", "Medium-scale fish suppliers and cooperative groups (3.0%)");
+            seedCommission("WHOLESALE_LARGE_SELLER", "Wholesale / Large Fish Seller", "ALL", new BigDecimal("3.50"),
+                    new BigDecimal("50.00"), new BigDecimal("50000.00"), "KES", "Commercial wholesalers and large seafood distributors (3.5%)");
+            seedCommission("FISH_MARKETPLACE", "Fish Catch Marketplace (Base)", "ALL", new BigDecimal("1.50"),
+                    new BigDecimal("10.00"), new BigDecimal("15000.00"), "KES", "Standard Pan-African base fish sales commission");
             seedCommission("COLD_CHAIN_LOGISTICS", "Cold-Chain Logistics & Riders", "ALL", new BigDecimal("5.00"),
-                    new BigDecimal("50.00"), new BigDecimal("10000.00"), "KES", "Refrigerated van and rider delivery booking commission");
-            seedCommission("OTHER_TRANSACTIONS", "Ancillary Maritime Services", "ALL", new BigDecimal("2.50"),
-                    new BigDecimal("20.00"), new BigDecimal("10000.00"), "KES", "Other ancillary marketplace transactions");
-
-            // Country-Specific Overrides
-            seedCommission("FISH_MARKETPLACE", "Fish Catch Marketplace", "Kenya", new BigDecimal("3.00"),
-                    new BigDecimal("20.00"), new BigDecimal("12000.00"), "KES", "Kenya domestic Lake Victoria & Coast preferential rate");
-            seedCommission("FISH_MARKETPLACE", "Fish Catch Marketplace", "Tanzania", new BigDecimal("3.20"),
-                    new BigDecimal("20.00"), new BigDecimal("12000.00"), "KES", "Tanzania Lake Victoria & Tanganyika rate");
-            seedCommission("FISH_MARKETPLACE", "Fish Catch Marketplace", "Uganda", new BigDecimal("3.20"),
-                    new BigDecimal("20.00"), new BigDecimal("12000.00"), "KES", "Uganda Lake Victoria & Albert rate");
-            seedCommission("FISH_MARKETPLACE", "Fish Catch Marketplace", "Nigeria", new BigDecimal("4.00"),
-                    new BigDecimal("50.00"), new BigDecimal("30000.00"), "KES", "Nigeria Gulf of Guinea & Niger Delta commercial rate");
-            seedCommission("FISH_MARKETPLACE", "Fish Catch Marketplace", "Senegal", new BigDecimal("3.50"),
-                    new BigDecimal("30.00"), new BigDecimal("20000.00"), "KES", "Senegal Atlantic artisanal catch rate");
-            seedCommission("FISH_MARKETPLACE", "Fish Catch Marketplace", "Egypt", new BigDecimal("3.80"),
-                    new BigDecimal("50.00"), new BigDecimal("25000.00"), "KES", "Egypt Mediterranean & Nile aquaculture rate");
-            seedCommission("FISH_MARKETPLACE", "Fish Catch Marketplace", "South Africa", new BigDecimal("4.50"),
-                    new BigDecimal("100.00"), new BigDecimal("40000.00"), "KES", "South Africa Benguela marine fishery commercial rate");
+                    new BigDecimal("20.00"), new BigDecimal("5000.00"), "KES", "Delivery arrangement fee");
         }
 
         // 5. Seed Platform Fees if not present
@@ -309,6 +295,20 @@ public class DataInitializer implements CommandLineRunner {
                     "Admin Security & Password Management module initialized with separate Owner & Developer roles."
             );
             securityAuditLogRepository.save(secInitLog);
+        }
+
+        // 8. Seed Baseline Operating Expense if empty (KSh 45,000 monthly maintenance & server infrastructure)
+        if (expenseRepository.count() == 0) {
+            PlatformOperatingExpense maint = new PlatformOperatingExpense(
+                    "Monthly Cloud Server & Infrastructure Maintenance",
+                    "MAINTENANCE",
+                    new BigDecimal("45000.00"),
+                    "KES",
+                    LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM")),
+                    "owner@samaki.africa",
+                    "System server hosting, Render cloud container maintenance, PostgreSQL cluster, and domain operations."
+            );
+            expenseRepository.save(maint);
         }
     }
 

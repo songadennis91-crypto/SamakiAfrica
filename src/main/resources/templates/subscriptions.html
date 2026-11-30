@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscriptions & Plans – SamakiAfrica</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6s-7.56-2.54-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/></svg>
+        </div>
+        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span class="brand-badge">Plans</span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
+        <li><a th:href="@{/dashboard}" class="nav-link">Dashboard</a></li>
+        <li><a th:href="@{/my-wallet}" class="nav-link">My Wallet</a></li>
+        <li><a th:href="@{/subscriptions}" class="nav-link active">Subscriptions</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/dashboard}" class="btn btn-glass btn-sm">&larr; Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding: 3rem 1.5rem 5rem;">
+    
+    <div style="text-align: center; max-width: 680px; margin: 0 auto 3rem;">
+      <span class="badge badge-caught" style="margin-bottom: 0.75rem;">Flexible Optional Subscriptions</span>
+      <h1 style="font-size: 2.5rem; margin: 0.5rem 0;">Pan-African Fisheries <span class="text-gradient-orange">Subscription Plans</span></h1>
+      <p style="color: var(--text-muted); font-size: 1.05rem;">
+        Essential marketplace browsing and initial trades are 100% free. Upgrade for priority showcases, unlimited listings, cold-chain carrier dispatch, and broker tools.
+      </p>
+
+      <div th:if="${currentUser != null && currentUser.isExemptFromFees()}" class="auth-alert success" style="margin-top: 1.5rem; text-align: left;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span><b>Platform Owner / Admin Account:</b> You are completely exempt from all subscription charges and commissions.</span>
+      </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="auth-alert success" th:if="${successMessage}" style="margin-bottom: 2rem; max-width: 720px; margin-left: auto; margin-right: auto;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      <span th:text="${successMessage}">Subscribed successfully!</span>
+    </div>
+
+    <!-- Pricing Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.75rem;">
+      
+      <div th:each="pkg : ${packages}" class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; position: relative; border: 1px solid var(--glass-border); padding: 2rem;">
+        
+        <div th:if="${pkg.code == 'SELLER_PRO'}" style="position: absolute; top: -12px; right: 20px;">
+          <span class="badge badge-ready" style="box-shadow: 0 4px 12px rgba(34,197,94,0.4);">MOST POPULAR</span>
+        </div>
+
+        <div>
+          <span class="badge badge-default" th:text="${pkg.tierTarget}">Target</span>
+          <h3 style="margin: 0.75rem 0 0.5rem; font-size: 1.35rem;" th:text="${pkg.name}">Plan Name</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem; min-height: 48px;" th:text="${pkg.description}">Description</p>
+
+          <div style="margin: 1.5rem 0; padding: 1rem 0; border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border);">
+            <div style="display: flex; align-items: baseline; gap: 0.4rem;">
+              <span style="font-size: 2.2rem; font-weight: 800; color: var(--text-white);" th:text="${pkg.monthlyPrice.compareTo(T(java.math.BigDecimal).ZERO) == 0 ? 'FREE' : pkg.currency + ' ' + #numbers.formatDecimal(pkg.monthlyPrice, 0, 'COMMA', 0, 'POINT')}">KES 1,500</span>
+              <span th:if="${pkg.monthlyPrice.compareTo(T(java.math.BigDecimal).ZERO) > 0}" style="color: var(--text-muted); font-size: 0.9rem;">/ month</span>
+            </div>
+            <div th:if="${pkg.annualPrice != null && pkg.annualPrice.compareTo(T(java.math.BigDecimal).ZERO) > 0}" style="font-size: 0.78rem; color: var(--accent-cyan); margin-top: 0.25rem;" th:text="'Annual: ' + ${pkg.currency} + ' ' + ${#numbers.formatDecimal(pkg.annualPrice, 0, 'COMMA', 0, 'POINT')} + ' / yr'">Annual discount</div>
+          </div>
+
+          <div style="margin-bottom: 2rem;">
+            <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); margin-bottom: 0.75rem;">PLAN BENEFITS</div>
+            <div style="font-size: 0.88rem; color: var(--text-primary); line-height: 1.7; white-space: pre-line;" th:text="${pkg.benefits}">Benefits list</div>
+          </div>
+        </div>
+
+        <div>
+          <form th:if="${currentUser != null}" th:action="@{/subscriptions/{code}/subscribe(code=${pkg.code})}" method="post">
+            <button type="submit" class="btn btn-block btn-lg" th:classappend="${pkg.code == 'SELLER_PRO' ? 'btn-orange' : 'btn-glass'}" th:disabled="${currentUser.activeSubscriptionPlan == pkg.name}">
+              <span th:if="${currentUser.activeSubscriptionPlan == pkg.name}">Current Active Plan</span>
+              <span th:if="${currentUser.activeSubscriptionPlan != pkg.name && pkg.monthlyPrice.compareTo(T(java.math.BigDecimal).ZERO) == 0}">Select Free Plan</span>
+              <span th:if="${currentUser.activeSubscriptionPlan != pkg.name && pkg.monthlyPrice.compareTo(T(java.math.BigDecimal).ZERO) > 0}">Activate Subscription</span>
+            </button>
+          </form>
+
+          <a th:if="${currentUser == null}" th:href="@{/signup}" class="btn btn-blue btn-block btn-lg">
+            Register Free to Join
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</body>
+</html>

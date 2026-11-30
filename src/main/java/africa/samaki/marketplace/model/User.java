@@ -45,6 +45,24 @@ public class User {
 
     private LocalDateTime passwordChangedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 40)
+    private SellerTier sellerTier = SellerTier.SMALL_SCALE;
+
+    @Column(length = 150)
+    private String businessName;
+
+    @Column(nullable = false)
+    private boolean verifiedSupplier = false;
+
+    @Column(nullable = false)
+    private int freeIntroTradesLeft = 3;
+
+    private LocalDateTime subscribedUntil;
+
+    @Column(length = 60)
+    private String activeSubscriptionPlan;
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public User() {}
@@ -89,6 +107,29 @@ public class User {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
+    public SellerTier getSellerTier() { return sellerTier != null ? sellerTier : SellerTier.SMALL_SCALE; }
+    public void setSellerTier(SellerTier sellerTier) { this.sellerTier = sellerTier; }
+
+    public String getBusinessName() { return businessName; }
+    public void setBusinessName(String businessName) { this.businessName = businessName; }
+
+    public boolean isVerifiedSupplier() { return verifiedSupplier; }
+    public void setVerifiedSupplier(boolean verifiedSupplier) { this.verifiedSupplier = verifiedSupplier; }
+
+    public int getFreeIntroTradesLeft() { return freeIntroTradesLeft; }
+    public void setFreeIntroTradesLeft(int freeIntroTradesLeft) { this.freeIntroTradesLeft = freeIntroTradesLeft; }
+
+    public LocalDateTime getSubscribedUntil() { return subscribedUntil; }
+    public void setSubscribedUntil(LocalDateTime subscribedUntil) { this.subscribedUntil = subscribedUntil; }
+
+    public String getActiveSubscriptionPlan() { return activeSubscriptionPlan; }
+    public void setActiveSubscriptionPlan(String activeSubscriptionPlan) { this.activeSubscriptionPlan = activeSubscriptionPlan; }
+
+    public boolean isSubscriptionActive() {
+        if (isExemptFromFees()) return true;
+        return subscribedUntil != null && subscribedUntil.isAfter(LocalDateTime.now());
+    }
+
     public boolean isOwner() {
         return this.role == Role.OWNER;
     }
@@ -99,5 +140,26 @@ public class User {
 
     public boolean isAdmin() {
         return this.role == Role.ADMIN || this.role == Role.OWNER || this.role == Role.SYSTEM_DEVELOPER;
+    }
+
+    public boolean isSeller() {
+        return this.role == Role.FISHER;
+    }
+
+    public boolean isBuyer() {
+        return this.role == Role.BUYER;
+    }
+
+    public boolean isMiddleman() {
+        return this.role == Role.MIDDLEMAN;
+    }
+
+    public boolean isRider() {
+        return this.role == Role.RIDER;
+    }
+
+    // System owner and admins are completely exempt from registration fees, subscriptions and commissions
+    public boolean isExemptFromFees() {
+        return this.role == Role.OWNER || this.role == Role.ADMIN || this.role == Role.SYSTEM_DEVELOPER;
     }
 }
