@@ -71,7 +71,7 @@
       </div>
 
       <h1 class="hero-title">
-        Fresh Fish From Africa's Lakes & Coasts, <br>
+        Fresh Fish From Kenya's Lakes & Coasts, <br>
         <span class="text-gradient-orange">Straight From Fisher</span> to <span class="text-gradient-blue">Buyer.</span>
       </h1>
 
@@ -81,6 +81,7 @@
 
       <div class="hero-cta-group">
         <a th:href="@{/listings}" class="btn btn-orange btn-lg">
+          <a th:href="@{/listings(country='Kenya')}" class="btn btn-orange btn-lg"></a>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           Explore Pan-African Marketplace
         </a>
@@ -101,7 +102,8 @@
             <div class="filter-group">
               <label class="filter-label">Country</label>
               <select name="country" class="form-select">
-                <option value="ALL">All African Countries</option>
+              <option value="Kenya" selected>Kenya</option>
+<option value="ALL">All African Countries</option>
                 <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name}"></option>
               </select>
             </div>
@@ -217,7 +219,7 @@
   <!-- Pan-African Fishing Grounds & Basins Section -->
   <section id="african-basins" class="container" style="padding: 4rem 1.5rem;">
     <div style="text-align: center; max-width: 720px; margin: 0 auto 3.5rem;">
-      <div class="badge badge-ready" style="margin-bottom: 0.5rem;">Pan-African Marine & Freshwater Directory</div>
+      <div class="badge badge-ready" style="margin-bottom: 0.5rem;">Kenya Marine & Freshwater Fisheries</div>
       <h2>Africa's Major Fishing Grounds</h2>
       <p>From the Great Lakes of the Rift Valley to the Atlantic upwelling currents and the coral reefs of the Indian Ocean, trade directly with certified fishers in every basin.</p>
     </div>
@@ -337,13 +339,7 @@
       </div>
     </div>
   </section>
-<section class="container" style="text-align:center; padding: 2rem 1.5rem;">
-  <h2>Get the FishQuest App</h2>
-  <p>Install it on your phone or computer. It opens like a normal app.</p>
-<button type="button" class="btn btn-blue btn-lg" id="btn-open-install" onclick="openInstallModal()">
-  Download / Install App
-</button>
-</section>
+
   <!-- CTA Box -->
   <section class="container" style="padding: 2rem 1.5rem 5rem;">
     <div class="glass-card" style="background: linear-gradient(135deg, rgba(14, 28, 62, 0.9) 0%, rgba(20, 42, 90, 0.85) 100%); border: 1px solid rgba(56, 189, 248, 0.3); padding: 3.5rem 2rem; text-align: center;">

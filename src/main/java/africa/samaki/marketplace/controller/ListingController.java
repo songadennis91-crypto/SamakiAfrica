@@ -25,12 +25,13 @@ public class ListingController {
     public String browse(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String quality,
-            @RequestParam(required = false) String country,
+            @RequestParam(name = "country", required = false) String countryParam,
             @RequestParam(required = false) String fishingGround,
             @RequestParam(required = false) ListingStatus status,
             @RequestParam(required = false) String fishType,
             Principal principal,
             Model model) {
+                String country = (countryParam == null || countryParam.isBlank()) ? "Kenya" : countryParam;
 
         List<Listing> listings = (q == null || q.isBlank())
                 ? listingRepository.findByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD)
