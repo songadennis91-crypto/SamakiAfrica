@@ -77,20 +77,27 @@
         </button>
       </form>
 
-      <!-- Demo Accounts Helper -->
-      <div class="demo-credentials-box">
-        <div style="font-weight: 700; color: var(--text-white); margin-bottom: 0.35rem;">Demo Testing Credentials:</div>
-        <div><b>Platform Owner (Super Admin):</b> owner@samaki.africa / password123</div>
-        <div style="margin-top: 0.2rem;"><b>System Developer (Technical):</b> developer@samaki.africa / password123</div>
-        <div style="margin-top: 0.2rem;"><b>Fisher (Seller):</b> fisher@samaki.africa / password123</div>
-        <div style="margin-top: 0.2rem;"><b>Wholesale Buyer:</b> buyer@samaki.africa / password123</div>
-      </div>
+      <!-- Demo Accounts Helper (Commented out to hide it) -->
+<!--
+<div class="auth-helper">
+    <p style="font-size: 0.875rem; color: var(--text-gray); margin-bottom: 0.5rem;">Demo Credentials:</p>
+    <ul style="list-style: none; padding-left: 0; font-size: 0.875rem; color: var(--text-gray);">
+        <li><strong>Fisher:</strong> fisher@samaki.africa / password123</li>
+        <!-- You can add other roles here if needed later -->
+    </ul>
+</div>
+-->
 
-      <div class="auth-footer">
+<div class="auth-footer" style="margin-top: 20px; display: flex; flex-direction: column; gap: 15px; align-items: center;">
+    
+    <!-- PASTE YOUR EXPLORE FISH BUTTON HERE -->
+    <a th:href="@{/explore}" class="btn" style="width: 100%; text-align: center; padding: 10px; border: 1px solid var(--accent-cyan); border-radius: 8px; color: var(--accent-cyan); text-decoration: none;">Explore Fish</a>
+    
+    <div>
         Don't have an account yet? 
         <a th:href="@{/signup}" style="font-weight: 600; color: var(--accent-orange);">Create free account</a>
-      </div>
     </div>
+</div>
   </main>
 
 </body>
