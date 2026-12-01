@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SamakiAfrica – Pan-African B2B Fish Marketplace</title>
+  <title>FishQuest-Live Fish Marketplace</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <link rel="manifest" th:href="@{/manifest.webmanifest}">
   <meta name="theme-color" content="#0ea5e9">
@@ -55,7 +55,7 @@
         <!-- Guest state -->
         <th:block th:if="${currentUser == null}">
           <a th:href="@{/login}" class="btn btn-glass btn-sm">Log in</a>
-          <a th:href="@{/signup}" class="btn btn-orange btn-sm">Join Marketplace</a>
+          
         </th:block>
         
       </div>
@@ -507,4 +507,7 @@
     }
   </script>
 </body>
+<section class="container" style="text-align:center; padding: 2rem 1rem 4rem;" th:if="${currentUser == null}">
+  <a th:href="@{/signup}" class="btn btn-orange btn-lg" style="display:inline-block; width:auto; padding: 0.9rem 2.5rem;">Join Marketplace</a>
+</section>
 </html>
