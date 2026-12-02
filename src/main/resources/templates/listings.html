@@ -24,14 +24,7 @@
         <span class="brand-badge">Fresh Catch</span>
       </a>
 
-      <ul class="nav-links">
-        <li><a th:href="@{/listings}" class="nav-link active">All Fish</a></li>
-        <li><a th:href="@{/listings?quality=Fresh}" class="nav-link">Fresh Catch</a></li>
-        <li><a th:href="@{/listings?status=READY}" class="nav-link">Ready for Pickup</a></li>
-        <li><a th:href="@{/listings?fishingGround=Victoria}" class="nav-link">Lake Victoria</a></li>
-        <li><a th:href="@{/listings?fishingGround=Indian}" class="nav-link">Indian Ocean</a></li>
-        <li><a th:href="@{/listings?fishingGround=Guinea}" class="nav-link">Gulf of Guinea</a></li>
-      </ul>
+      
 
       <div class="nav-actions">
         <th:block th:if="${currentUser != null}">
@@ -79,7 +72,7 @@
 
     <!-- Multi-Criteria Search & Filter Toolbar -->
     <div class="filter-card">
-      <form th:action="@{/listings}" method="get" class="filter-grid" style="grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;">
+      <form th:action="@{/listings}" method="get" class="filter-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end;">
         
         <div class="filter-group">
           <label class="filter-label">Keyword Search</label>
@@ -120,6 +113,26 @@
             <option value="READY" th:selected="${selectedStatus == 'READY'}">Ready for Pickup</option>
             <option value="CAUGHT" th:selected="${selectedStatus == 'CAUGHT'}">Caught / Landed</option>
             <option value="GOING_FISHING" th:selected="${selectedStatus == 'GOING_FISHING'}">Going Fishing (Pre-order)</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Max Price / Kg</label>
+          <input type="number" step="10" name="maxPrice" class="form-input" th:value="${maxPrice}" placeholder="e.g. 500">
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Min Qty (kg)</label>
+          <input type="number" step="5" name="minQty" class="form-input" th:value="${minQty}" placeholder="e.g. 20">
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Compare / Sort</label>
+          <select name="sortBy" class="form-select">
+            <option value="featured" th:selected="${sortBy == null or sortBy == 'featured'}">Featured & Newest</option>
+            <option value="priceAsc" th:selected="${sortBy == 'priceAsc'}">Lowest Price / Kg</option>
+            <option value="priceDesc" th:selected="${sortBy == 'priceDesc'}">Highest Price / Kg</option>
+            <option value="qtyDesc" th:selected="${sortBy == 'qtyDesc'}">Largest Harvest Volume</option>
           </select>
         </div>
 

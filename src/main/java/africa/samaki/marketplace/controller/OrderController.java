@@ -13,7 +13,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 @Controller
 public class OrderController {
@@ -21,6 +20,7 @@ public class OrderController {
     private final OrderRepository orderRepository;
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
+    private final DisputeRepository disputeRepository;
     private final CommissionService commissionService;
     private final DeliveryService deliveryService;
     private final WalletService walletService;
@@ -28,21 +28,28 @@ public class OrderController {
     public OrderController(OrderRepository orderRepository,
                            ListingRepository listingRepository,
                            UserRepository userRepository,
+                           DisputeRepository disputeRepository,
                            CommissionService commissionService,
                            DeliveryService deliveryService,
                            WalletService walletService) {
         this.orderRepository = orderRepository;
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
+        this.disputeRepository = disputeRepository;
         this.commissionService = commissionService;
         this.deliveryService = deliveryService;
         this.walletService = walletService;
     }
 
     @GetMapping("/listings/{id}/order")
-    public String orderForm(@PathVariable Long id, Principal principal, Model model) {
+    public String orderForm(@PathVariable Long id, Principal principal, Model model, RedirectAttributes redirectAttributes) {
         User user = userRepository.findByEmail(principal.getName()).orElseThrow();
         Listing listing = listingRepository.findById(id).orElseThrow();
+
+        if (listing.getFisher().getId().equals(user.getId())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "You cannot place an order on your own fish listing.");
+            return "redirect:/listings/" + id;
+        }
 
         model.addAttribute("listing", listing);
         model.addAttribute("currentUser", user);
@@ -58,6 +65,11 @@ public class OrderController {
                              RedirectAttributes redirectAttributes) {
         User buyer = userRepository.findByEmail(principal.getName()).orElseThrow();
         Listing listing = listingRepository.findById(id).orElseThrow();
+
+        if (listing.getFisher().getId().equals(buyer.getId())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "You cannot place an order on your own listing.");
+            return "redirect:/listings/" + id;
+        }
 
         Double moq = listing.getMinOrderQuantityKg() != null ? listing.getMinOrderQuantityKg() : 1.0;
 
@@ -91,8 +103,9 @@ public class OrderController {
         order.setDeliveryAddress(deliveryAddress);
         order.setStatus(OrderStatus.PENDING);
 
-        // Pre-calculate commission and net preview for auditable records
-        CommissionService.CalculationResult commCalc = commissionService.calculate(listing.getFisher(), order.getTotalPrice());
+        // Pre-calculate expected commission and net preview transparently before order acceptance
+        String country = listing.getCountry() != null ? listing.getCountry() : listing.getFisher().getCountry();
+        CommissionService.CalculationResult commCalc = commissionService.calculate(listing.getFisher(), order.getTotalPrice(), country);
         order.setCommissionRate(commCalc.ratePercentage());
         order.setCommissionAmount(commCalc.commissionAmount());
         order.setSupplierNetAmount(commCalc.supplierNetAmount());
@@ -136,7 +149,6 @@ public class OrderController {
             if (left <= 0) listing.setStatus(ListingStatus.SOLD);
             listingRepository.save(listing);
 
-            // If delivery is needed, dispatch delivery job to riders
             if (order.isDeliveryRequired()) {
                 deliveryService.createDeliveryJob(order);
             }
@@ -157,15 +169,49 @@ public class OrderController {
             order.setStatus(OrderStatus.DECLINED);
             order.setCancellationReason(reason != null ? reason : "Declined by seller");
             orderRepository.save(order);
-            redirectAttributes.addFlashAttribute("infoMessage", "Order #" + order.getId() + " declined.");
+            redirectAttributes.addFlashAttribute("infoMessage", "Order #" + order.getId() + " declined. No commission charged.");
         }
         return "redirect:/fisher/orders";
+    }
+
+    @PostMapping("/orders/{id}/cancel")
+    public String cancel(@PathVariable Long id,
+                         @RequestParam(required = false) String reason,
+                         Principal principal, RedirectAttributes redirectAttributes) {
+        Order order = orderRepository.findById(id).orElseThrow();
+        User buyer = userRepository.findByEmail(principal.getName()).orElseThrow();
+
+        if (!order.getBuyer().getId().equals(buyer.getId())) {
+            return "redirect:/my-orders";
+        }
+        if (order.getStatus() == OrderStatus.PENDING
+                || order.getStatus() == OrderStatus.ORDER_CREATED
+                || order.getStatus() == OrderStatus.ACCEPTED
+                || order.getStatus() == OrderStatus.PAYMENT_PENDING) {
+            // Restore listing stock if already deducted upon ACCEPT
+            if (order.getStatus() == OrderStatus.ACCEPTED || order.getStatus() == OrderStatus.PAYMENT_PENDING) {
+                Listing listing = order.getListing();
+                listing.setQuantityKg(listing.getQuantityKg() + order.getQuantityKg());
+                if (listing.getStatus() == ListingStatus.SOLD && listing.getQuantityKg() > 0) {
+                    listing.setStatus(ListingStatus.READY);
+                }
+                listingRepository.save(listing);
+            }
+            order.setStatus(OrderStatus.CANCELLED);
+            order.setCancellationReason(reason != null && !reason.isBlank() ? reason : "Cancelled by buyer");
+            orderRepository.save(order);
+            redirectAttributes.addFlashAttribute("infoMessage", "Order #" + order.getId() + " cancelled. No commission charged.");
+        }
+        return "redirect:/my-orders";
     }
 
     @PostMapping("/orders/{id}/dispatch")
     public String dispatch(@PathVariable Long id, Principal principal, RedirectAttributes redirectAttributes) {
         Order order = orderRepository.findById(id).orElseThrow();
-        if (order.getListing().getFisher().getEmail().equals(principal.getName())) {
+        if (order.getListing().getFisher().getEmail().equals(principal.getName())
+                && (order.getStatus() == OrderStatus.ACCEPTED
+                    || order.getStatus() == OrderStatus.PAYMENT_CONFIRMED
+                    || order.getStatus() == OrderStatus.PROCESSING)) {
             order.setStatus(OrderStatus.DISPATCHED);
             order.setDispatchedAt(LocalDateTime.now());
             orderRepository.save(order);
@@ -179,25 +225,61 @@ public class OrderController {
         Order order = orderRepository.findById(id).orElseThrow();
         User currentUser = userRepository.findByEmail(principal.getName()).orElseThrow();
 
-        // Either buyer confirms delivery or seller marks complete
-        if (order.getBuyer().getId().equals(currentUser.getId()) ||
-            order.getListing().getFisher().getId().equals(currentUser.getId()) ||
-            currentUser.isAdmin()) {
+        boolean isParticipant = order.getBuyer().getId().equals(currentUser.getId())
+                || order.getListing().getFisher().getId().equals(currentUser.getId());
 
-            order.setStatus(OrderStatus.COMPLETED);
-            order.setDeliveredAt(LocalDateTime.now());
-            order.setCompletedAt(LocalDateTime.now());
-
-            // Deduct commission and recognize sale
-            commissionService.applyCommissionOnOrder(order);
-            orderRepository.save(order);
-
-            // Record into personal financial ledger
-            walletService.recordOrderCompletion(order);
-
-            redirectAttributes.addFlashAttribute("successMessage", "Order #" + order.getId() + " completed! Financial ledger updated.");
+        if (!isParticipant) {
+            return "redirect:/dashboard";
         }
 
+        // Guard against duplicate completion or completing cancelled/declined/refunded orders
+        if (order.getStatus() == OrderStatus.COMPLETED
+                || order.getStatus() == OrderStatus.CANCELLED
+                || order.getStatus() == OrderStatus.DECLINED
+                || order.getStatus() == OrderStatus.REFUNDED) {
+            redirectAttributes.addFlashAttribute("infoMessage", "Order #" + order.getId() + " is already in status: " + order.getStatus());
+            return currentUser.isSeller() ? "redirect:/fisher/orders" : "redirect:/my-orders";
+        }
+
+        order.setStatus(OrderStatus.COMPLETED);
+        order.setDeliveredAt(LocalDateTime.now());
+        order.setCompletedAt(LocalDateTime.now());
+
+        // Idempotent commission application & ledger recording
+        commissionService.applyCommissionOnOrder(order);
+        orderRepository.save(order);
+        walletService.recordOrderCompletion(order);
+
+        redirectAttributes.addFlashAttribute("successMessage", "Order #" + order.getId() + " completed! Financial ledger updated.");
+        return currentUser.isSeller() ? "redirect:/fisher/orders" : "redirect:/my-orders";
+    }
+
+    @PostMapping("/orders/{id}/dispute")
+    public String openDispute(@PathVariable Long id,
+                              @RequestParam String subject,
+                              @RequestParam String description,
+                              Principal principal,
+                              RedirectAttributes redirectAttributes) {
+        Order order = orderRepository.findById(id).orElseThrow();
+        User currentUser = userRepository.findByEmail(principal.getName()).orElseThrow();
+
+        if (!order.getBuyer().getId().equals(currentUser.getId())
+                && !order.getListing().getFisher().getId().equals(currentUser.getId())) {
+            return "redirect:/dashboard";
+        }
+
+        Dispute dispute = new Dispute();
+        dispute.setOrder(order);
+        dispute.setRaisedBy(currentUser);
+        dispute.setSubject(subject);
+        dispute.setDescription(description);
+        dispute.setStatus("OPEN");
+        disputeRepository.save(dispute);
+
+        order.setStatus(OrderStatus.DISPUTED);
+        orderRepository.save(order);
+
+        redirectAttributes.addFlashAttribute("infoMessage", "Dispute logged for Order #" + order.getId() + ".");
         return currentUser.isSeller() ? "redirect:/fisher/orders" : "redirect:/my-orders";
     }
 
@@ -206,16 +288,17 @@ public class OrderController {
         Order order = orderRepository.findById(id).orElseThrow();
         User currentUser = userRepository.findByEmail(principal.getName()).orElseThrow();
 
-        // Enforce privacy: only buyer, seller or admin can view receipt
-        if (!order.getBuyer().getId().equals(currentUser.getId()) &&
-            !order.getListing().getFisher().getId().equals(currentUser.getId()) &&
-            !currentUser.isAdmin()) {
+        // STRICT PRIVACY: Only the buyer or seller involved in this transaction can view the personal order receipt.
+        // System owner / admins cannot inspect private user receipts.
+        boolean isBuyer = order.getBuyer().getId().equals(currentUser.getId());
+        boolean isSeller = order.getListing().getFisher().getId().equals(currentUser.getId());
+        if (!isBuyer && !isSeller) {
             return "redirect:/dashboard";
         }
 
         model.addAttribute("order", order);
         model.addAttribute("currentUser", currentUser);
-        model.addAttribute("isBuyer", order.getBuyer().getId().equals(currentUser.getId()));
+        model.addAttribute("isBuyer", isBuyer);
         return "order-receipt";
     }
 }

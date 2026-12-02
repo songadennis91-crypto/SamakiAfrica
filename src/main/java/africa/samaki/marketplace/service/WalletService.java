@@ -1,6 +1,7 @@
 package africa.samaki.marketplace.service;
 
 import africa.samaki.marketplace.model.*;
+import africa.samaki.marketplace.repository.OrderRepository;
 import africa.samaki.marketplace.repository.UserWalletTransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,29 +9,38 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class WalletService {
 
     private final UserWalletTransactionRepository walletRepository;
+    private final OrderRepository orderRepository;
     private final SecureRandom random = new SecureRandom();
 
-    public WalletService(UserWalletTransactionRepository walletRepository) {
+    public WalletService(UserWalletTransactionRepository walletRepository,
+                         OrderRepository orderRepository) {
         this.walletRepository = walletRepository;
+        this.orderRepository = orderRepository;
     }
 
     /**
-     * Records financial ledger entries when a fish order is successfully completed.
+     * Records financial ledger entries once when a fish order is successfully completed.
+     * Protected against duplicate execution.
      */
     @Transactional
     public void recordOrderCompletion(Order order) {
+        if (order == null || order.isLedgerRecorded()) {
+            return;
+        }
         User seller = order.getListing().getFisher();
         User buyer = order.getBuyer();
-        String currency = order.getListing().getCurrency();
+        String currency = order.getListing().getCurrency() != null ? order.getListing().getCurrency() : "KES";
         Long orderId = order.getId();
 
-        String refCode = "TXN-ORD-" + orderId + "-" + System.currentTimeMillis() % 10000;
+        String refCode = "TXN-ORD-" + orderId + "-" + (1000 + random.nextInt(9000));
         String sellerReceipt = generateReceiptNumber("SAL");
         String buyerReceipt = generateReceiptNumber("PUR");
 
@@ -78,6 +88,9 @@ public class WalletService {
                 orderId
         );
         walletRepository.save(buyerTxn);
+
+        order.setLedgerRecorded(true);
+        orderRepository.save(order);
     }
 
     /**
@@ -110,7 +123,7 @@ public class WalletService {
      */
     @Transactional
     public void recordSubscriptionPayment(User user, String planName, BigDecimal amount, String currency) {
-        String refCode = "TXN-SUB-" + System.currentTimeMillis() % 100000;
+        String refCode = "TXN-SUB-" + (10000 + random.nextInt(90000));
         String receipt = generateReceiptNumber("SUB");
 
         UserWalletTransaction subTxn = new UserWalletTransaction(
@@ -125,6 +138,48 @@ public class WalletService {
                 null
         );
         walletRepository.save(subTxn);
+    }
+
+    /**
+     * Records promotional listing boost expense for a user.
+     */
+    @Transactional
+    public void recordPromotionPayment(User user, String promoLabel, BigDecimal amount, String currency) {
+        String refCode = "TXN-PRO-" + (10000 + random.nextInt(90000));
+        String receipt = generateReceiptNumber("PRO");
+
+        UserWalletTransaction promoTxn = new UserWalletTransaction(
+                user,
+                "PROMOTION_EXPENSE",
+                amount,
+                false,
+                currency != null ? currency : "KES",
+                refCode,
+                receipt,
+                "Featured Promotion: " + promoLabel,
+                null
+        );
+        walletRepository.save(promoTxn);
+    }
+
+    /**
+     * Records refund credit into buyer's personal ledger.
+     */
+    @Transactional
+    public void recordRefundCredit(User recipient, Refund refund) {
+        String receipt = generateReceiptNumber("REF");
+        UserWalletTransaction refundTxn = new UserWalletTransaction(
+                recipient,
+                "REFUND",
+                refund.getAmount(),
+                true,
+                refund.getCurrency(),
+                refund.getRefundReference(),
+                receipt,
+                "Refund Credit: " + refund.getReason(),
+                refund.getOrder() != null ? refund.getOrder().getId() : null
+        );
+        walletRepository.save(refundTxn);
     }
 
     public List<UserWalletTransaction> getUserLedger(User user) {
@@ -148,6 +203,27 @@ public class WalletService {
         );
     }
 
+    /**
+     * Currency-aware personal ledger breakdown so different African currencies are never mixed silently.
+     */
+    public Map<String, CurrencyBalance> getCurrencyBreakdown(User user) {
+        List<UserWalletTransaction> txns = getUserLedger(user);
+        Map<String, CurrencyBalance> map = new LinkedHashMap<>();
+        for (UserWalletTransaction t : txns) {
+            String curr = t.getCurrency() != null ? t.getCurrency() : "KES";
+            CurrencyBalance cur = map.computeIfAbsent(curr, k -> new CurrencyBalance(k, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO));
+            BigDecimal inflows = cur.inflows();
+            BigDecimal outflows = cur.outflows();
+            if (t.isCredit()) {
+                inflows = inflows.add(t.getAmount());
+            } else {
+                outflows = outflows.add(t.getAmount());
+            }
+            map.put(curr, new CurrencyBalance(curr, inflows, outflows, inflows.subtract(outflows)));
+        }
+        return map;
+    }
+
     private String generateReceiptNumber(String prefix) {
         int randomDigits = 1000 + random.nextInt(9000);
         return prefix + "-" + LocalDateTime.now().getYear() + "-" + randomDigits;
@@ -160,5 +236,12 @@ public class WalletService {
             BigDecimal totalOutflows,
             BigDecimal netBalance,
             String currency
+    ) {}
+
+    public record CurrencyBalance(
+            String currency,
+            BigDecimal inflows,
+            BigDecimal outflows,
+            BigDecimal net
     ) {}
 }

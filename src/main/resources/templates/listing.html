@@ -24,14 +24,6 @@
         <span class="brand-badge">Fresh Catch</span>
       </a>
 
-      <ul class="nav-links">
-        <li><a th:href="@{/listings}" class="nav-link active">All Fish</a></li>
-        <li><a th:href="@{/listings?quality=Fresh}" class="nav-link">Fresh Catch</a></li>
-        <li><a th:href="@{/listings?status=READY}" class="nav-link">Ready for Pickup</a></li>
-        <li><a th:href="@{/listings?fishingGround=Victoria}" class="nav-link">Lake Victoria</a></li>
-        <li><a th:href="@{/listings?fishingGround=Indian}" class="nav-link">Indian Ocean</a></li>
-        <li><a th:href="@{/listings?fishingGround=Guinea}" class="nav-link">Gulf of Guinea</a></li>
-      </ul>
 
       <div class="nav-actions">
         <th:block th:if="${currentUser != null}">

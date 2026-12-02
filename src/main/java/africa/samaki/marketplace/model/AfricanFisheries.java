@@ -353,4 +353,54 @@ public class AfricanFisheries {
                 "Lake Kariba"
         );
     }
+
+    public static String getCurrencyForCountry(String country) {
+        if (country == null) return "KES";
+        return switch (country.trim().toLowerCase()) {
+            case "kenya" -> "KES";
+            case "uganda" -> "UGX";
+            case "tanzania" -> "TZS";
+            case "rwanda" -> "RWF";
+            case "ghana" -> "GHS";
+            case "nigeria" -> "NGN";
+            case "south africa" -> "ZAR";
+            case "egypt" -> "EGP";
+            case "morocco" -> "MAD";
+            case "senegal", "côte d'ivoire", "ivory coast", "benin", "togo" -> "XOF";
+            case "cameroon", "gabon", "republic of the congo" -> "XAF";
+            case "mozambique" -> "MZN";
+            case "ethiopia" -> "ETB";
+            default -> "USD";
+        };
+    }
+
+    public static String getDialCodeForCountry(String country) {
+        if (country == null) return "+254";
+        return switch (country.trim().toLowerCase()) {
+            case "kenya" -> "+254";
+            case "uganda" -> "+256";
+            case "tanzania" -> "+255";
+            case "rwanda" -> "+250";
+            case "ghana" -> "+233";
+            case "nigeria" -> "+234";
+            case "south africa" -> "+27";
+            case "egypt" -> "+20";
+            case "senegal" -> "+221";
+            case "ethiopia" -> "+251";
+            case "morocco" -> "+212";
+            default -> "+254";
+        };
+    }
+
+    public static List<String> getPaymentProvidersForCountry(String country) {
+        if (country == null) return List.of("MPESA_DARAJA", "AIRTEL_MONEY");
+        return switch (country.trim().toLowerCase()) {
+            case "kenya" -> List.of("MPESA_DARAJA", "AIRTEL_MONEY", "PAYSTACK");
+            case "tanzania" -> List.of("MPESA_DARAJA", "AIRTEL_MONEY");
+            case "uganda", "rwanda" -> List.of("MTN_MOMO", "AIRTEL_MONEY");
+            case "ghana" -> List.of("MTN_MOMO", "PAYSTACK", "AIRTEL_MONEY");
+            case "nigeria" -> List.of("PAYSTACK", "SANDBOX_SIMULATOR");
+            default -> List.of("PAYSTACK", "SANDBOX_SIMULATOR");
+        };
+    }
 }

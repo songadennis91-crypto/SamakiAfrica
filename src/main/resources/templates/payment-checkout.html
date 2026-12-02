@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Authorization – SamakiAfrica</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span class="brand-badge">Payments</span>
+      </a>
+      <div class="nav-actions">
+        <a th:href="@{/my-wallet}" class="btn btn-glass btn-sm">&larr; My Wallet</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow" style="padding: 3rem 1.5rem 5rem;">
+    <div class="glass-card glass-glow-subtle" style="padding: 2rem;">
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <span class="badge badge-dev" th:if="${isSandbox}" th:text="'SANDBOX MODE (' + ${darajaEnvironment} + ')'">SANDBOX MODE</span>
+          <h2 style="margin: 0.4rem 0 0;">Payment Authorization</h2>
+        </div>
+        <span class="badge"
+              th:classappend="${payment.status.name() == 'SUCCESSFUL' ? 'badge-ready' : (payment.status.name() == 'FAILED' ? 'badge-sold' : 'badge-caught')}"
+              th:text="${payment.status}">PENDING_CONFIRMATION</span>
+      </div>
+
+      <div class="auth-alert success" th:if="${successMessage}" style="margin-bottom: 1.25rem;">
+        <span th:text="${successMessage}">Confirmed!</span>
+      </div>
+      <div class="auth-alert error" th:if="${errorMessage}" style="margin-bottom: 1.25rem;">
+        <span th:text="${errorMessage}">Error</span>
+      </div>
+
+      <div class="stat-box" style="margin-bottom: 1.5rem; background: rgba(8, 15, 32, 0.7);">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+          <span style="color: var(--text-muted);">Transaction Reference:</span>
+          <code style="color: var(--accent-cyan);" th:text="${payment.transactionReference}">PAY-ORD-101</code>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+          <span style="color: var(--text-muted);">Payment Type:</span>
+          <b th:text="${payment.paymentType}">ORDER_PAYMENT</b>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+          <span style="color: var(--text-muted);">Payment Provider:</span>
+          <b th:text="${payment.provider.displayName}">Safaricom M-PESA Daraja</b>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+          <span style="color: var(--text-muted);">Phone (Masked):</span>
+          <span th:text="${payment.maskedPhone}">+254****678</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-top: 0.75rem; border-top: 1px solid var(--glass-border); font-size: 1.25rem;">
+          <span style="font-weight: 700;">Total Amount:</span>
+          <b style="color: var(--accent-orange);" th:text="${payment.currency + ' ' + #numbers.formatDecimal(payment.amount, 0, 'COMMA', 2, 'POINT')}">KES 1,500.00</b>
+        </div>
+      </div>
+
+      <div th:if="${isSandbox && (payment.status.name() == 'PENDING_CONFIRMATION' || payment.status.name() == 'INITIATED' || payment.status.name() == 'FAILED')}"
+           style="background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+        <h4 style="margin: 0 0 0.5rem; color: var(--text-cyan);">Sandbox Checkout Verification</h4>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Live mobile money charges are currently disabled until gateway authorization is activated. Use the sandbox controls below to verify STK callback processing, unique receipts, and ledger updates. No M-PESA PINs are ever requested or stored here.
+        </p>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <form th:action="@{/payments/checkout/{ref}/confirm-sandbox(ref=${payment.transactionReference})}" method="post" style="flex: 1;">
+            <input type="hidden" name="success" value="true">
+            <button type="submit" class="btn btn-orange btn-block">Simulate Approved Callback</button>
+          </form>
+          <form th:action="@{/payments/checkout/{ref}/confirm-sandbox(ref=${payment.transactionReference})}" method="post" style="flex: 1;">
+            <input type="hidden" name="success" value="false">
+            <button type="submit" class="btn btn-glass btn-block">Simulate Failed Callback</button>
+          </form>
+        </div>
+      </div>
+
+      <div th:if="${payment.status.name() == 'SUCCESSFUL'}" style="text-align: center; padding: 1rem;">
+        <p style="color: #22c55e; font-weight: 700;">Provider Receipt: <span th:text="${payment.providerReceipt}">SBX123456</span></p>
+        <a th:href="@{/my-wallet}" class="btn btn-blue">View in My Wallet & Transactions</a>
+      </div>
+
+    </div>
+  </main>
+</body>
+</html>

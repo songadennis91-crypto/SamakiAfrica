@@ -29,15 +29,18 @@ public class ListingController {
             @RequestParam(required = false) String fishingGround,
             @RequestParam(required = false) ListingStatus status,
             @RequestParam(required = false) String fishType,
+            @RequestParam(required = false) String productCategory,
+            @RequestParam(required = false) java.math.BigDecimal maxPrice,
+            @RequestParam(required = false) Double minQty,
+            @RequestParam(required = false, defaultValue = "featured") String sortBy,
             Principal principal,
             Model model) {
-                String country = (countryParam == null || countryParam.isBlank()) ? "Kenya" : countryParam;
+        String country = (countryParam == null || countryParam.isBlank()) ? "Kenya" : countryParam;
 
         List<Listing> listings = (q == null || q.isBlank())
                 ? listingRepository.findByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD)
                 : listingRepository.search(q.trim(), ListingStatus.SOLD);
 
-        // Apply additional filter criteria if provided
         if (quality != null && !quality.isBlank() && !quality.equalsIgnoreCase("ALL")) {
             listings = listings.stream()
                     .filter(l -> l.getQuality() != null && l.getQuality().equalsIgnoreCase(quality))
@@ -68,6 +71,36 @@ public class ListingController {
                     .collect(Collectors.toList());
         }
 
+        if (productCategory != null && !productCategory.isBlank() && !productCategory.equalsIgnoreCase("ALL")) {
+            listings = listings.stream()
+                    .filter(l -> l.getProductCategory() != null && l.getProductCategory().equalsIgnoreCase(productCategory))
+                    .collect(Collectors.toList());
+        }
+
+        if (maxPrice != null) {
+            listings = listings.stream()
+                    .filter(l -> l.getPricePerKg() != null && l.getPricePerKg().compareTo(maxPrice) <= 0)
+                    .collect(Collectors.toList());
+        }
+
+        if (minQty != null && minQty > 0) {
+            listings = listings.stream()
+                    .filter(l -> l.getQuantityKg() != null && l.getQuantityKg() >= minQty)
+                    .collect(Collectors.toList());
+        }
+
+        if ("priceAsc".equalsIgnoreCase(sortBy)) {
+            listings.sort(java.util.Comparator.comparing(Listing::getPricePerKg));
+        } else if ("priceDesc".equalsIgnoreCase(sortBy)) {
+            listings.sort(java.util.Comparator.comparing(Listing::getPricePerKg).reversed());
+        } else if ("qtyDesc".equalsIgnoreCase(sortBy)) {
+            listings.sort(java.util.Comparator.comparing(Listing::getQuantityKg).reversed());
+        } else {
+            // Featured listings prioritized first, then newest
+            listings.sort(java.util.Comparator.comparing(Listing::isFeatured).reversed()
+                    .thenComparing(Listing::getCreatedAt, java.util.Comparator.reverseOrder()));
+        }
+
         model.addAttribute("listings", listings);
         model.addAttribute("q", q);
         model.addAttribute("selectedQuality", quality);
@@ -75,6 +108,10 @@ public class ListingController {
         model.addAttribute("selectedGround", fishingGround);
         model.addAttribute("selectedStatus", status != null ? status.name() : "");
         model.addAttribute("selectedFishType", fishType);
+        model.addAttribute("selectedCategory", productCategory);
+        model.addAttribute("maxPrice", maxPrice);
+        model.addAttribute("minQty", minQty);
+        model.addAttribute("sortBy", sortBy);
         model.addAttribute("totalCount", listings.size());
         model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
         model.addAttribute("majorBasins", AfricanFisheries.getMajorBasins());
@@ -118,10 +155,11 @@ public class ListingController {
     @GetMapping("/listings/new")
     public String newForm(Principal principal, Model model) {
         User user = userRepository.findByEmail(principal.getName()).orElseThrow();
-        if (user.getRole() != Role.FISHER) return "redirect:/dashboard";
+        if (user.getRole() != Role.FISHER && !user.isAdmin()) return "redirect:/dashboard";
         Listing listing = new Listing();
-        listing.setCountry(user.getCountry() != null ? user.getCountry() : "Kenya");
-        listing.setCurrency("KES");
+        String userCountry = user.getCountry() != null ? user.getCountry() : "Kenya";
+        listing.setCountry(userCountry);
+        listing.setCurrency(AfricanFisheries.getCurrencyForCountry(userCountry));
         model.addAttribute("listing", listing);
         model.addAttribute("isEdit", false);
         model.addAttribute("currentUser", user);
@@ -131,9 +169,24 @@ public class ListingController {
     }
 
     @PostMapping("/listings")
-    public String create(@ModelAttribute("listing") Listing listing, Principal principal) {
+    public String create(@ModelAttribute("listing") Listing listing, Principal principal, Model model) {
         User user = userRepository.findByEmail(principal.getName()).orElseThrow();
-        if (user.getRole() != Role.FISHER) return "redirect:/dashboard";
+        if (user.getRole() != Role.FISHER && !user.isAdmin()) return "redirect:/dashboard";
+
+        // Free tier supports up to 5 active listings; paid subscription or admin/owner is unlimited
+        if (!user.isSubscriptionActive()) {
+            long activeCount = listingRepository.countByFisherAndStatusNot(user, ListingStatus.SOLD);
+            if (activeCount >= 5) {
+                model.addAttribute("listing", listing);
+                model.addAttribute("isEdit", false);
+                model.addAttribute("currentUser", user);
+                model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
+                model.addAttribute("majorBasins", AfricanFisheries.getMajorBasins());
+                model.addAttribute("errorMessage", "Free Starter accounts support up to 5 active catches. Mark sold catches as SOLD or subscribe to All Fish Sellers Plan for unlimited listings.");
+                return "listing-form";
+            }
+        }
+
         listing.setFisher(user);
         listingRepository.save(listing);
         return "redirect:/my-listings";

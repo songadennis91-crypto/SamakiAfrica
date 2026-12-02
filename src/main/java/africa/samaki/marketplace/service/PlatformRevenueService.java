@@ -1,7 +1,7 @@
 package africa.samaki.marketplace.service;
 
+import africa.samaki.marketplace.model.OrderStatus;
 import africa.samaki.marketplace.model.PlatformOperatingExpense;
-import africa.samaki.marketplace.model.Role;
 import africa.samaki.marketplace.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,69 +9,101 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class PlatformRevenueService {
 
     private final OrderRepository orderRepository;
-    private final SubscriptionPackageRepository subscriptionPackageRepository;
-    private final UserRepository userRepository;
+    private final CommissionRecordRepository commissionRecordRepository;
+    private final PaymentRepository paymentRepository;
+    private final RefundRepository refundRepository;
     private final PlatformOperatingExpenseRepository expenseRepository;
 
     public PlatformRevenueService(OrderRepository orderRepository,
-                                  SubscriptionPackageRepository subscriptionPackageRepository,
-                                  UserRepository userRepository,
+                                  CommissionRecordRepository commissionRecordRepository,
+                                  PaymentRepository paymentRepository,
+                                  RefundRepository refundRepository,
                                   PlatformOperatingExpenseRepository expenseRepository) {
         this.orderRepository = orderRepository;
-        this.subscriptionPackageRepository = subscriptionPackageRepository;
-        this.userRepository = userRepository;
+        this.commissionRecordRepository = commissionRecordRepository;
+        this.paymentRepository = paymentRepository;
+        this.refundRepository = refundRepository;
         this.expenseRepository = expenseRepository;
     }
 
     /**
-     * Calculates confidential SamakiAfrica Platform Financials:
-     * - GMV is strictly marketplace volume, NOT platform revenue.
-     * - Platform Revenue = Recognized Commissions + Subscription Revenue + Promotional Boosts.
-     * - Net Platform Revenue = Platform Revenue - Operating Expenses (such as the KSh 40k-50k server & maintenance).
+     * Calculates confidential SamakiAfrica Platform Financials using ONLY real, auditable database records.
+     * - Never fabricates subscription revenue or transaction counts from user registrations.
+     * - GMV is strictly marketplace volume, NOT SamakiAfrica revenue.
+     * - Gross Platform Revenue = Recognized Commissions + Actual Subscription Payments + Actual Promotion Payments.
+     * - Net Platform Revenue = Gross Platform Revenue - (Payment Processing Fees + Processed Refunds + Operating Expenses).
      */
     public PlatformFinancialSummary getPlatformFinancials() {
-        // Gross Marketplace Volume (GMV)
+        // Gross Marketplace Volume (GMV) from completed orders
         BigDecimal gmv = orderRepository.sumGrossMarketplaceValue();
 
-        // Total Commissions Earned
-        BigDecimal totalCommissions = orderRepository.sumTotalCommissionsRecognized();
+        // Total Commissions Earned from completed orders / commission ledger
+        BigDecimal totalCommissions = commissionRecordRepository.sumRecognizedCommissions();
+        if (totalCommissions.compareTo(BigDecimal.ZERO) == 0) {
+            totalCommissions = orderRepository.sumTotalCommissionsRecognized();
+        }
 
-        // Estimated active subscription revenue based on subscribed users
-        long subscribedSellers = userRepository.countByRole(Role.FISHER);
-        long subscribedMiddlemen = userRepository.countByRole(Role.MIDDLEMAN);
-        long subscribedRiders = userRepository.countByRole(Role.RIDER);
+        // Actual Subscription Revenue collected from Payment records
+        BigDecimal subscriptionRevenue = paymentRepository.sumSuccessfulByPaymentType("SUBSCRIPTION");
 
-        BigDecimal subscriptionRevenue = BigDecimal.valueOf(subscribedSellers).multiply(new BigDecimal("1500.00"))
-                .add(BigDecimal.valueOf(subscribedMiddlemen).multiply(new BigDecimal("1200.00")))
-                .add(BigDecimal.valueOf(subscribedRiders).multiply(new BigDecimal("1000.00")));
+        // Actual Promotional Revenue collected
+        BigDecimal promotionalRevenue = paymentRepository.sumSuccessfulByPaymentType("PROMOTION_BOOST");
 
         // Gross Platform Revenue (Belonging to SamakiAfrica)
-        BigDecimal grossPlatformRevenue = totalCommissions.add(subscriptionRevenue);
+        BigDecimal grossPlatformRevenue = totalCommissions
+                .add(subscriptionRevenue)
+                .add(promotionalRevenue);
 
-        // Operating Expenses (Hosting, maintenance, domain, telemetry)
+        // Deductions: Payment gateway fees, refunds, operating expenses (KSh 40k-50k monthly maintenance etc.)
+        BigDecimal processingFees = paymentRepository.sumProcessingFees();
+        BigDecimal refundsTotal = refundRepository.sumProcessedRefunds();
         BigDecimal totalOperatingExpenses = expenseRepository.sumTotalOperatingExpenses();
 
-        // Net Platform Profit
-        BigDecimal netPlatformRevenue = grossPlatformRevenue.subtract(totalOperatingExpenses);
+        BigDecimal netPlatformRevenue = grossPlatformRevenue
+                .subtract(processingFees)
+                .subtract(refundsTotal)
+                .subtract(totalOperatingExpenses);
 
-        long completedOrders = orderRepository.countByStatus(africa.samaki.marketplace.model.OrderStatus.COMPLETED);
+        long completedOrders = orderRepository.countByStatus(OrderStatus.COMPLETED);
 
         return new PlatformFinancialSummary(
                 gmv,
                 totalCommissions,
                 subscriptionRevenue,
+                promotionalRevenue,
                 grossPlatformRevenue,
+                processingFees,
+                refundsTotal,
                 totalOperatingExpenses,
                 netPlatformRevenue,
                 completedOrders,
                 "KES"
         );
+    }
+
+    /**
+     * Country-by-country and currency-aware performance report (never mixes currencies without FX conversion).
+     */
+    public List<CountryCurrencyPerformance> getCountryPerformance() {
+        List<Object[]> rows = commissionRecordRepository.summarizeByCountryAndCurrency();
+        List<CountryCurrencyPerformance> result = new ArrayList<>();
+        for (Object[] r : rows) {
+            result.add(new CountryCurrencyPerformance(
+                    (String) r[0],
+                    (String) r[1],
+                    ((Number) r[2]).longValue(),
+                    (BigDecimal) r[3],
+                    (BigDecimal) r[4]
+            ));
+        }
+        return result;
     }
 
     public List<PlatformOperatingExpense> getAllExpenses() {
@@ -81,6 +113,9 @@ public class PlatformRevenueService {
     @Transactional
     public PlatformOperatingExpense addOperatingExpense(String title, String category, BigDecimal amount,
                                                          String billingMonth, String recordedBy, String notes) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Expense amount cannot be negative.");
+        }
         if (billingMonth == null || billingMonth.isBlank()) {
             billingMonth = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM"));
         }
@@ -100,10 +135,21 @@ public class PlatformRevenueService {
             BigDecimal grossMarketplaceVolume,
             BigDecimal commissionRevenue,
             BigDecimal subscriptionRevenue,
+            BigDecimal promotionalRevenue,
             BigDecimal grossPlatformRevenue,
+            BigDecimal paymentProcessingFees,
+            BigDecimal refundsTotal,
             BigDecimal operatingExpenses,
             BigDecimal netPlatformRevenue,
             long completedTransactionsCount,
             String currency
+    ) {}
+
+    public record CountryCurrencyPerformance(
+            String country,
+            String currency,
+            long transactionCount,
+            BigDecimal grossVolume,
+            BigDecimal commissionEarned
     ) {}
 }

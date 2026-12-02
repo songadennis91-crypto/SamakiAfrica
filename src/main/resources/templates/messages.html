@@ -188,14 +188,19 @@
 
             <!-- Inline Hidden Media Attachment Fields -->
             <div id="mediaBox" style="display: none; margin-top: 0.75rem; background: rgba(14,25,52,0.8); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
-              <label class="form-label" style="font-size: 0.8rem;">Attach Photo or Video Link (Catch proof, pond video, inspection)</label>
-              <div style="display: grid; grid-template-columns: 1fr 140px; gap: 0.6rem;">
-                <input type="url" name="mediaUrl" class="form-input" placeholder="Paste image or video URL (e.g. https://...)" style="font-size: 0.85rem;">
-                <select name="mediaType" class="form-select" style="font-size: 0.85rem;">
+              <label class="form-label" style="font-size: 0.8rem;">Upload Photo / Video or Paste URL (Catch proof, pond video, inspection)</label>
+              <div style="display: grid; grid-template-columns: 1fr 130px auto; gap: 0.6rem; align-items: center;">
+                <input type="text" name="mediaUrl" id="chatMediaUrl" class="form-input" placeholder="Paste URL or upload file ->" style="font-size: 0.85rem;">
+                <select name="mediaType" id="chatMediaType" class="form-select" style="font-size: 0.85rem;">
                   <option value="IMAGE">Photo / Image</option>
-                  <option value="VIDEO">Video Link</option>
+                  <option value="VIDEO">Video</option>
                 </select>
+                <label class="btn btn-blue btn-sm" style="cursor: pointer;">
+                  Upload
+                  <input type="file" accept="image/*,video/*" style="display: none;" onchange="uploadChatMedia(this)">
+                </label>
               </div>
+              <div id="chatUploadStatus" style="font-size: 0.75rem; color: var(--text-cyan); margin-top: 0.35rem;"></div>
             </div>
 
             <!-- Inline Hidden Price Offer Fields -->
@@ -225,6 +230,29 @@
     function toggleMediaModal() {
       var b = document.getElementById('mediaBox');
       b.style.display = b.style.display === 'none' ? 'block' : 'none';
+    }
+    async function uploadChatMedia(fileInput) {
+      var file = fileInput.files[0];
+      if (!file) return;
+      var status = document.getElementById('chatUploadStatus');
+      status.innerText = 'Uploading ' + file.name + '...';
+      var fd = new FormData();
+      fd.append('file', file);
+      var csrf = document.querySelector('input[name="_csrf"]');
+      var headers = csrf ? { 'X-CSRF-TOKEN': csrf.value } : {};
+      try {
+        var res = await fetch('/media/upload', { method: 'POST', body: fd, headers: headers });
+        var data = await res.json();
+        if (res.ok && data.url) {
+          document.getElementById('chatMediaUrl').value = data.url;
+          document.getElementById('chatMediaType').value = data.mediaType || 'IMAGE';
+          status.innerText = 'Ready to send: ' + file.name;
+        } else {
+          status.innerText = 'Error: ' + (data.error || 'Upload failed');
+        }
+      } catch (e) {
+        status.innerText = 'Error: ' + e.message;
+      }
     }
     var scrollArea = document.getElementById('chatScrollArea');
     if (scrollArea) {

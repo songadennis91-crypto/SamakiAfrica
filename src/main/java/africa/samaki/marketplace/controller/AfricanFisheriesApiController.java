@@ -30,6 +30,9 @@ public class AfricanFisheriesApiController {
             response.put("landingSites", List.of("Main Fishery Pier", "Landing Beach"));
             response.put("keySpecies", List.of("Fresh Fish"));
         }
+        response.put("currency", AfricanFisheries.getCurrencyForCountry(country));
+        response.put("dialCode", AfricanFisheries.getDialCodeForCountry(country));
+        response.put("paymentProviders", AfricanFisheries.getPaymentProvidersForCountry(country));
         return response;
     }
 

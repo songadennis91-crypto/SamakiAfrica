@@ -206,29 +206,32 @@ public class DataInitializer implements CommandLineRunner {
                     "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=800&q=80");
         }
 
-        // 3. Seed Subscription Packages if not present
-        if (subscriptionPackageRepository.count() == 0) {
+        // 3. Seed Subscription Packages idempotently (preserves any existing production plans)
+        if (subscriptionPackageRepository.findByCode("FREE_STARTER").isEmpty()) {
             seedSubscriptionPackage("FREE_STARTER", "Free Starter Access",
                     "For all newly registered buyers and sellers to discover seafood and browse listings.",
                     "All Users",
                     new BigDecimal("0.00"), new BigDecimal("0.00"), "KES",
-                    "• Free registration for all users\n• Standard marketplace discovery\n• Direct buyer-seller chat\n• Basic business profile",
+                    "• Free registration for all users\n• Up to 5 active catch listings\n• Standard marketplace discovery\n• Direct buyer-seller chat\n• Basic business profile",
                     true, null, null, null, 0);
-
+        }
+        if (subscriptionPackageRepository.findByCode("SELLER_PRO").isEmpty()) {
             seedSubscriptionPackage("SELLER_PRO", "All Fish Sellers Plan",
                     "Full commercial suite for small, medium, and wholesale fish sellers and aquaculture farmers.",
                     "All Fish Sellers & Farmers",
                     new BigDecimal("1500.00"), new BigDecimal("15000.00"), "KES",
                     "• Unlimited active fish catch and cage listings\n• Photos, videos, and cage telemetry tags\n• Priority marketplace showcase\n• Direct buyer negotiation chat\n• Verified Supplier badge\n• 3 commission-free introductory trades",
                     true, null, null, null, 0);
-
+        }
+        if (subscriptionPackageRepository.findByCode("MIDDLEMAN_PRO").isEmpty()) {
             seedSubscriptionPackage("MIDDLEMAN_PRO", "Middlemen & Brokers Network Plan",
                     "Engineered for fish brokers, aggregators, and commercial seafood middlemen.",
                     "Middlemen & Seafood Brokers",
                     new BigDecimal("1200.00"), new BigDecimal("12000.00"), "KES",
                     "• Broker order management and deal matching\n• Multi-landing site catch sourcing\n• Direct negotiation channel\n• Priority trade alerts across lakes and coastal ports",
                     true, null, null, null, 0);
-
+        }
+        if (subscriptionPackageRepository.findByCode("RIDER_PRO").isEmpty()) {
             seedSubscriptionPackage("RIDER_PRO", "Delivery Personnel Fleet Plan",
                     "Built for motorcycle riders, van drivers, and insulated cold-chain transporters.",
                     "Delivery Personnel & Riders",
@@ -237,19 +240,17 @@ public class DataInitializer implements CommandLineRunner {
                     true, null, null, null, 0);
         }
 
-        // 4. Seed Commission Settings if not present
-        if (commissionSettingRepository.count() == 0) {
-            seedCommission("SMALL_SCALE_SELLER", "Ordinary / Small-scale Fish Seller", "ALL", new BigDecimal("1.50"),
-                    new BigDecimal("10.00"), new BigDecimal("5000.00"), "KES", "Small-scale artisanal fishermen and small fish farmers (1.5%)");
-            seedCommission("MIDDLE_LEVEL_SELLER", "Middle-level Fish Seller", "ALL", new BigDecimal("3.00"),
-                    new BigDecimal("20.00"), new BigDecimal("15000.00"), "KES", "Medium-scale fish suppliers and cooperative groups (3.0%)");
-            seedCommission("WHOLESALE_LARGE_SELLER", "Wholesale / Large Fish Seller", "ALL", new BigDecimal("3.50"),
-                    new BigDecimal("50.00"), new BigDecimal("50000.00"), "KES", "Commercial wholesalers and large seafood distributors (3.5%)");
-            seedCommission("FISH_MARKETPLACE", "Fish Catch Marketplace (Base)", "ALL", new BigDecimal("1.50"),
-                    new BigDecimal("10.00"), new BigDecimal("15000.00"), "KES", "Standard Pan-African base fish sales commission");
-            seedCommission("COLD_CHAIN_LOGISTICS", "Cold-Chain Logistics & Riders", "ALL", new BigDecimal("5.00"),
-                    new BigDecimal("20.00"), new BigDecimal("5000.00"), "KES", "Delivery arrangement fee");
-        }
+        // 4. Seed Commission Settings idempotently by category & country
+        ensureCommission("SMALL_SCALE_SELLER", "Ordinary / Small-scale Fish Seller", "ALL", new BigDecimal("1.50"),
+                new BigDecimal("10.00"), new BigDecimal("5000.00"), "KES", "Small-scale artisanal fishermen and small fish farmers (1.5%)");
+        ensureCommission("MIDDLE_LEVEL_SELLER", "Middle-level Fish Seller", "ALL", new BigDecimal("3.00"),
+                new BigDecimal("20.00"), new BigDecimal("15000.00"), "KES", "Medium-scale fish suppliers and cooperative groups (3.0%)");
+        ensureCommission("WHOLESALE_LARGE_SELLER", "Wholesale / Large Fish Seller", "ALL", new BigDecimal("3.50"),
+                new BigDecimal("50.00"), new BigDecimal("50000.00"), "KES", "Commercial wholesalers and large seafood distributors (3.5%)");
+        ensureCommission("FISH_MARKETPLACE", "Fish Catch Marketplace (Base)", "ALL", new BigDecimal("1.50"),
+                new BigDecimal("10.00"), new BigDecimal("15000.00"), "KES", "Standard Pan-African base fish sales commission");
+        ensureCommission("COLD_CHAIN_LOGISTICS", "Cold-Chain Logistics & Riders", "ALL", new BigDecimal("5.00"),
+                new BigDecimal("20.00"), new BigDecimal("5000.00"), "KES", "Delivery arrangement fee");
 
         // 5. Seed Platform Fees if not present
         if (platformFeeSettingRepository.count() == 0) {
@@ -331,6 +332,13 @@ public class DataInitializer implements CommandLineRunner {
         p.setPromoExpiryDate(expiry);
         p.setFreeTrialDays(trialDays);
         subscriptionPackageRepository.save(p);
+    }
+
+    private void ensureCommission(String category, String label, String country, BigDecimal rate,
+                                  BigDecimal min, BigDecimal max, String currency, String notes) {
+        if (commissionSettingRepository.findByCategoryAndCountryCode(category, country).isEmpty()) {
+            seedCommission(category, label, country, rate, min, max, currency, notes);
+        }
     }
 
     private void seedCommission(String category, String label, String country, BigDecimal rate,

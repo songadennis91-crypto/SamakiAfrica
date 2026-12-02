@@ -105,17 +105,24 @@
             </div>
           </div>
 
-          <div style="display: flex; gap: 0.6rem; align-items: center;">
+          <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+            <form th:if="${!o.paymentConfirmed && (o.status.name() == 'ACCEPTED' || o.status.name() == 'PAYMENT_PENDING')}" th:action="@{/payments/order/{id}/initiate(id=${o.id})}" method="post" style="display: inline;">
+              <button type="submit" class="btn btn-orange btn-sm">💳 Pay Now (M-PESA / Mobile)</button>
+            </form>
+            <span th:if="${o.paymentConfirmed}" class="badge badge-ready">✓ Payment Confirmed</span>
             <a th:href="@{/messages/start/{sellerId}(sellerId=${o.listing.fisher.id}, orderId=${o.id})}" class="btn btn-glass btn-sm">
               💬 Discuss with Seller
             </a>
             <a th:href="@{/orders/{id}/receipt(id=${o.id})}" class="btn btn-blue btn-sm">
               📄 View Receipt
             </a>
-            <form th:if="${o.status.name() == 'ACCEPTED' || o.status.name() == 'DISPATCHED'}" th:action="@{/orders/{id}/complete(id=${o.id})}" method="post" style="display: inline;">
+            <form th:if="${o.status.name() == 'ACCEPTED' || o.status.name() == 'PAYMENT_CONFIRMED' || o.status.name() == 'DISPATCHED'}" th:action="@{/orders/{id}/complete(id=${o.id})}" method="post" style="display: inline;">
               <button type="submit" class="btn btn-orange btn-sm" onclick="return confirm('Confirm that you have received this fish delivery in good condition?');">
                 Confirm Received
               </button>
+            </form>
+            <form th:if="${o.status.name() == 'PENDING' || o.status.name() == 'ORDER_CREATED' || o.status.name() == 'ACCEPTED'}" th:action="@{/orders/{id}/cancel(id=${o.id})}" method="post" style="display: inline;">
+              <button type="submit" class="btn btn-glass btn-sm" onclick="return confirm('Cancel this order?');">Cancel</button>
             </form>
           </div>
         </div>

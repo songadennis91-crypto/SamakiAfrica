@@ -35,6 +35,9 @@ public class SecurityConfig {
                     "/listings",
                     "/listings/{id:[0-9]+}",
                     "/subscriptions",
+                    "/privacy-policy",
+                    "/uploads/**",
+                    "/payments/api/callback",
                     "/api/**",
                     "/css/**",
                     "/js/**",
@@ -43,11 +46,16 @@ public class SecurityConfig {
                 ).permitAll()
                 // Confidential platform financial control for Owner, Admin & Developer
                 .requestMatchers("/admin/financial-control/**").hasAnyRole("OWNER", "ADMIN", "SYSTEM_DEVELOPER")
+                // Admin operational console (verification, disputes, reconciliation)
+                .requestMatchers("/admin/operations/**").hasAnyRole("OWNER", "ADMIN", "SYSTEM_DEVELOPER")
                 // Owner exclusive administrator provisioning & role permissions
                 .requestMatchers("/admin/security/manage-admins/**").hasRole("OWNER")
                 // Owner & System Developer security administration
                 .requestMatchers("/admin/security/**").hasAnyRole("OWNER", "SYSTEM_DEVELOPER")
                 .anyRequest().authenticated()
+            )
+            .csrf(csrf -> csrf
+                .ignoringRequestMatchers("/payments/api/callback")
             )
             .formLogin(form -> form
                 .loginPage("/login")

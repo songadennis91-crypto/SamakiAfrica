@@ -34,7 +34,7 @@ public class FinancialControlController {
 
     @GetMapping
     public String index(
-            @RequestParam(defaultValue = "subscriptions") String tab,
+            @RequestParam(defaultValue = "revenue") String tab,
             @RequestParam(required = false) String q,
             Principal principal,
             Model model) {
@@ -71,6 +71,7 @@ public class FinancialControlController {
 
         // 7. Confidential Platform Revenue & Operating Expenses (Owner, Admin & Developer only)
         model.addAttribute("platformFinancials", platformRevenueService.getPlatformFinancials());
+        model.addAttribute("countryPerformance", platformRevenueService.getCountryPerformance());
         model.addAttribute("operatingExpenses", platformRevenueService.getAllExpenses());
         model.addAttribute("isReadOnlyDev", currentUser != null && currentUser.isSystemDeveloper());
 
@@ -101,6 +102,7 @@ public class FinancialControlController {
     // ==========================================
 
     @PostMapping("/subscriptions/save")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public String saveSubscription(
             @ModelAttribute("pkg") SubscriptionPackage pkg,
             @RequestParam(required = false) String reason,
@@ -116,6 +118,7 @@ public class FinancialControlController {
     }
 
     @PostMapping("/subscriptions/{id}/toggle")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public String toggleSubscription(
             @PathVariable Long id,
             @RequestParam(required = false) String reason,
@@ -135,6 +138,7 @@ public class FinancialControlController {
     // ==========================================
 
     @PostMapping("/commissions/save")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public String saveCommission(
             @ModelAttribute("commission") CommissionSetting setting,
             @RequestParam(required = false) String reason,
@@ -150,6 +154,7 @@ public class FinancialControlController {
     }
 
     @PostMapping("/commissions/{id}/toggle")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public String toggleCommission(
             @PathVariable Long id,
             @RequestParam(required = false, defaultValue = "commissions") String returnTab,
@@ -170,6 +175,7 @@ public class FinancialControlController {
     // ==========================================
 
     @PostMapping("/country-pricing/save")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public String saveCountryPricing(
             @ModelAttribute("countrySetting") CommissionSetting setting,
             @RequestParam(required = false) String reason,
@@ -189,6 +195,7 @@ public class FinancialControlController {
     // ==========================================
 
     @PostMapping("/fees/save")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public String saveFee(
             @ModelAttribute("fee") PlatformFeeSetting fee,
             @RequestParam(defaultValue = "fees") String returnTab,
@@ -205,6 +212,7 @@ public class FinancialControlController {
     }
 
     @PostMapping("/fees/{id}/toggle")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public String toggleFee(
             @PathVariable Long id,
             @RequestParam(defaultValue = "fees") String returnTab,

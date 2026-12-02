@@ -1,20 +1,19 @@
 package africa.samaki.marketplace.controller;
 
+import africa.samaki.marketplace.model.Payment;
+import africa.samaki.marketplace.model.PaymentProvider;
+import africa.samaki.marketplace.model.PaymentStatus;
 import africa.samaki.marketplace.model.SubscriptionPackage;
 import africa.samaki.marketplace.model.User;
 import africa.samaki.marketplace.repository.SubscriptionPackageRepository;
 import africa.samaki.marketplace.repository.UserRepository;
-import africa.samaki.marketplace.service.WalletService;
+import africa.samaki.marketplace.service.PaymentService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -23,14 +22,14 @@ public class SubscriptionController {
 
     private final SubscriptionPackageRepository subscriptionPackageRepository;
     private final UserRepository userRepository;
-    private final WalletService walletService;
+    private final PaymentService paymentService;
 
     public SubscriptionController(SubscriptionPackageRepository subscriptionPackageRepository,
                                   UserRepository userRepository,
-                                  WalletService walletService) {
+                                  PaymentService paymentService) {
         this.subscriptionPackageRepository = subscriptionPackageRepository;
         this.userRepository = userRepository;
-        this.walletService = walletService;
+        this.paymentService = paymentService;
     }
 
     @GetMapping
@@ -47,30 +46,28 @@ public class SubscriptionController {
     }
 
     @PostMapping("/{code}/subscribe")
-    public String subscribe(@PathVariable String code, Principal principal, RedirectAttributes redirectAttributes) {
+    public String subscribe(@PathVariable String code,
+                            @RequestParam(defaultValue = "MPESA_DARAJA") PaymentProvider provider,
+                            @RequestParam(required = false) String phone,
+                            Principal principal,
+                            RedirectAttributes redirectAttributes) {
         User user = userRepository.findByEmail(principal.getName()).orElseThrow();
-        SubscriptionPackage pkg = subscriptionPackageRepository.findByCode(code)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid package code: " + code));
 
         if (user.isExemptFromFees()) {
             redirectAttributes.addFlashAttribute("infoMessage", "System Owner and Administrators are completely exempt from subscription fees.");
             return "redirect:/subscriptions";
         }
 
-        // Activate 30-day subscription
-        user.setActiveSubscriptionPlan(pkg.getName());
-        LocalDateTime currentExpiry = user.getSubscribedUntil();
-        if (currentExpiry != null && currentExpiry.isAfter(LocalDateTime.now())) {
-            user.setSubscribedUntil(currentExpiry.plusMonths(1));
-        } else {
-            user.setSubscribedUntil(LocalDateTime.now().plusMonths(1));
+        try {
+            Payment payment = paymentService.initiateSubscriptionPayment(user, code, provider, phone);
+            if (payment.getStatus() == PaymentStatus.SUCCESSFUL) {
+                redirectAttributes.addFlashAttribute("successMessage", "Free Starter plan activated on your account.");
+                return "redirect:/dashboard";
+            }
+            return "redirect:/payments/checkout/" + payment.getTransactionReference();
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/subscriptions";
         }
-        userRepository.save(user);
-
-        // Record financial ledger entry
-        walletService.recordSubscriptionPayment(user, pkg.getName(), pkg.getMonthlyPrice(), pkg.getCurrency());
-
-        redirectAttributes.addFlashAttribute("successMessage", "Subscribed to '" + pkg.getName() + "' successfully! Valid until " + user.getSubscribedUntil().toLocalDate());
-        return "redirect:/my-wallet";
     }
 }

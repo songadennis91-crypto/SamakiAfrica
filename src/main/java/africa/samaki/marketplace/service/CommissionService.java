@@ -1,38 +1,78 @@
 package africa.samaki.marketplace.service;
 
-import africa.samaki.marketplace.model.Order;
-import africa.samaki.marketplace.model.SellerTier;
-import africa.samaki.marketplace.model.User;
+import africa.samaki.marketplace.model.*;
+import africa.samaki.marketplace.repository.CommissionRecordRepository;
+import africa.samaki.marketplace.repository.CommissionSettingRepository;
 import africa.samaki.marketplace.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Service
 public class CommissionService {
 
     private final UserRepository userRepository;
+    private final CommissionSettingRepository commissionSettingRepository;
+    private final CommissionRecordRepository commissionRecordRepository;
 
-    public CommissionService(UserRepository userRepository) {
+    public CommissionService(UserRepository userRepository,
+                             CommissionSettingRepository commissionSettingRepository,
+                             CommissionRecordRepository commissionRecordRepository) {
         this.userRepository = userRepository;
+        this.commissionSettingRepository = commissionSettingRepository;
+        this.commissionRecordRepository = commissionRecordRepository;
+    }
+
+    /**
+     * Resolves the configurable commission rate for a seller tier and country.
+     * Priority:
+     * 1. Active country-specific CommissionSetting for the tier key (e.g., SMALL_SCALE_SELLER + Kenya)
+     * 2. Active Pan-African "ALL" CommissionSetting for the tier key
+     * 3. SellerTier enum default (1.5%, 3.0%, 3.5%)
+     */
+    public BigDecimal resolveConfigurableTierRate(SellerTier tier, String country) {
+        SellerTier safeTier = tier != null ? tier : SellerTier.SMALL_SCALE;
+        String categoryKey = switch (safeTier) {
+            case SMALL_SCALE -> "SMALL_SCALE_SELLER";
+            case MIDDLE_LEVEL -> "MIDDLE_LEVEL_SELLER";
+            case WHOLESALE_LARGE -> "WHOLESALE_LARGE_SELLER";
+        };
+        String safeCountry = (country != null && !country.isBlank()) ? country.trim() : "Kenya";
+
+        Optional<CommissionSetting> countryMatch = commissionSettingRepository
+                .findByCategoryAndCountryCode(categoryKey, safeCountry)
+                .filter(CommissionSetting::isActive);
+        if (countryMatch.isPresent()) {
+            return countryMatch.get().getRatePercentage();
+        }
+
+        Optional<CommissionSetting> globalMatch = commissionSettingRepository
+                .findByCategoryAndCountryCode(categoryKey, "ALL")
+                .filter(CommissionSetting::isActive);
+        if (globalMatch.isPresent()) {
+            return globalMatch.get().getRatePercentage();
+        }
+
+        return safeTier.getDefaultCommissionRate();
     }
 
     /**
      * Calculates the commission rate and amount for an order.
-     * Tier rates:
-     * - Ordinary / Small-scale fish sellers: 1.5%
-     * - Middle-level fish sellers: 3.0%
-     * - Wholesale / Large fish sellers: 3.5%
-     *
-     * Introductory Promotion:
-     * - First 3 successful transactions for eligible sellers are commission-free (0.0%).
-     *
-     * System Owner / Admin:
-     * - Completely exempt from commissions (0.0%).
+     * - Ordinary / Small-scale fish sellers: 1.5% (configurable)
+     * - Middle-level fish sellers: 3.0% (configurable)
+     * - Wholesale / Large fish sellers: 3.5% (configurable)
+     * - First 3 successful transactions for eligible sellers: 0.0%
+     * - System Owner / Admin: 0.0% (exempt)
      */
     public CalculationResult calculate(User seller, BigDecimal grossAmount) {
+        return calculate(seller, grossAmount, seller != null ? seller.getCountry() : "Kenya");
+    }
+
+    public CalculationResult calculate(User seller, BigDecimal grossAmount, String country) {
         if (seller == null || grossAmount == null || grossAmount.compareTo(BigDecimal.ZERO) <= 0) {
             return new CalculationResult(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, false, "Invalid amount or seller");
         }
@@ -54,9 +94,9 @@ public class CommissionService {
             );
         }
 
-        // Tier-based standard rates
+        // Tier-based admin-configurable rates
         SellerTier tier = seller.getSellerTier() != null ? seller.getSellerTier() : SellerTier.SMALL_SCALE;
-        BigDecimal rate = tier.getDefaultCommissionRate();
+        BigDecimal rate = resolveConfigurableTierRate(tier, country);
 
         BigDecimal commission = grossAmount.multiply(rate)
                 .divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP);
@@ -74,22 +114,50 @@ public class CommissionService {
     }
 
     /**
-     * Applies the commission deduction to an order and updates the seller's intro promo trades if used.
+     * Applies and persists the historical commission record once per completed order.
+     * Prevents duplicate commission deductions and never charges cancelled/declined/refunded orders.
      */
     @Transactional
     public void applyCommissionOnOrder(Order order) {
+        if (order == null || order.getStatus() == OrderStatus.CANCELLED
+                || order.getStatus() == OrderStatus.DECLINED
+                || order.getStatus() == OrderStatus.REFUNDED) {
+            return;
+        }
+        if (order.isCommissionSettled() || commissionRecordRepository.existsByOrder(order)) {
+            return;
+        }
+
         User seller = order.getListing().getFisher();
-        CalculationResult result = calculate(seller, order.getTotalPrice());
+        String country = order.getListing().getCountry() != null ? order.getListing().getCountry() : seller.getCountry();
+        CalculationResult result = calculate(seller, order.getTotalPrice(), country);
 
         order.setCommissionRate(result.ratePercentage());
         order.setCommissionAmount(result.commissionAmount());
         order.setSupplierNetAmount(result.supplierNetAmount());
         order.setPromoApplied(result.promoApplied());
+        order.setCommissionSettled(true);
 
         if (result.promoApplied() && seller.getFreeIntroTradesLeft() > 0) {
             seller.setFreeIntroTradesLeft(seller.getFreeIntroTradesLeft() - 1);
             userRepository.save(seller);
         }
+
+        CommissionRecord record = new CommissionRecord();
+        record.setOrder(order);
+        record.setSupplier(seller);
+        record.setSupplierTierApplied(seller.getSellerTier().name());
+        record.setGrossAmount(order.getTotalPrice());
+        record.setRatePercentage(result.ratePercentage());
+        record.setCommissionAmount(result.commissionAmount());
+        record.setSupplierNetAmount(result.supplierNetAmount());
+        record.setCurrency(order.getListing().getCurrency() != null ? order.getListing().getCurrency() : "KES");
+        record.setCountry(country != null ? country : "Kenya");
+        record.setPromoWaived(result.promoApplied());
+        record.setOwnerExempt(seller.isExemptFromFees());
+        record.setStatus(seller.isExemptFromFees() ? "OWNER_EXEMPT" : (result.promoApplied() ? "WAIVED_PROMO" : "RECOGNIZED"));
+        record.setRecognizedAt(LocalDateTime.now());
+        commissionRecordRepository.save(record);
     }
 
     public record CalculationResult(

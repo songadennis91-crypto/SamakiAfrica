@@ -58,6 +58,11 @@ public class AuthController {
         return "index";
     }
 
+    @GetMapping("/privacy-policy")
+    public String privacyPolicy() {
+        return "privacy-policy";
+    }
+
     @GetMapping("/login")
     public String login(Principal principal) {
         if (principal != null) {

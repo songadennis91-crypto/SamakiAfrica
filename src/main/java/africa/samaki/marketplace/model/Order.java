@@ -44,6 +44,18 @@ public class Order {
     @Column(nullable = false)
     private boolean promoApplied = false;
 
+    @Column(nullable = false)
+    private boolean commissionSettled = false;
+
+    @Column(nullable = false)
+    private boolean ledgerRecorded = false;
+
+    @Column(nullable = false)
+    private boolean paymentConfirmed = false;
+
+    @Column(length = 80)
+    private String paymentReference;
+
     private LocalDateTime dispatchedAt;
 
     private LocalDateTime deliveredAt;
@@ -85,6 +97,18 @@ public class Order {
 
     public boolean isPromoApplied() { return promoApplied; }
     public void setPromoApplied(boolean promoApplied) { this.promoApplied = promoApplied; }
+
+    public boolean isCommissionSettled() { return commissionSettled; }
+    public void setCommissionSettled(boolean commissionSettled) { this.commissionSettled = commissionSettled; }
+
+    public boolean isLedgerRecorded() { return ledgerRecorded; }
+    public void setLedgerRecorded(boolean ledgerRecorded) { this.ledgerRecorded = ledgerRecorded; }
+
+    public boolean isPaymentConfirmed() { return paymentConfirmed; }
+    public void setPaymentConfirmed(boolean paymentConfirmed) { this.paymentConfirmed = paymentConfirmed; }
+
+    public String getPaymentReference() { return paymentReference; }
+    public void setPaymentReference(String paymentReference) { this.paymentReference = paymentReference; }
 
     public LocalDateTime getDispatchedAt() { return dispatchedAt; }
     public void setDispatchedAt(LocalDateTime dispatchedAt) { this.dispatchedAt = dispatchedAt; }

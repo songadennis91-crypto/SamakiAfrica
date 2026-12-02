@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Operations & Verification – SamakiAfrica</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span class="brand-badge">Admin Operations</span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/dashboard}" class="nav-link">Dashboard</a></li>
+        <li><a th:href="@{/admin/financial-control}" class="nav-link">Platform Revenue</a></li>
+        <li><a th:href="@{/admin/operations}" class="nav-link active">Operations</a></li>
+        <li th:if="${currentUser.isOwner() || currentUser.isSystemDeveloper()}"><a th:href="@{/admin/security}" class="nav-link">Security Centre</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/dashboard}" class="btn btn-glass btn-sm">&larr; Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding: 2.5rem 1.5rem 5rem;">
+
+    <div class="dashboard-header" style="margin-bottom: 1.5rem;">
+      <div>
+        <span th:if="${!isReadOnlyDev}" class="badge badge-owner">Authorized Admin Governance</span>
+        <span th:if="${isReadOnlyDev}" class="badge badge-dev">Developer Read-Only View</span>
+        <h1>Operations, Supplier Verification & <span class="text-gradient-blue">Reconciliation</span></h1>
+        <p>Manage supplier tiers (1.5%, 3.0%, 3.5%), verify accounts, resolve disputes, and track gateway reconciliation without accessing private user chats or personal wallets.</p>
+      </div>
+    </div>
+
+    <div th:if="${successMessage}" class="auth-alert success" style="margin-bottom: 1.5rem;">
+      <span th:text="${successMessage}">Updated!</span>
+    </div>
+    <div th:if="${errorMessage}" class="auth-alert error" style="margin-bottom: 1.5rem;">
+      <span th:text="${errorMessage}">Error</span>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display: flex; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap;">
+      <a th:href="@{/admin/operations(tab='users')}" class="btn" th:classappend="${activeTab == 'users' ? 'btn-orange' : 'btn-glass'}">👥 Users & Supplier Verification</a>
+      <a th:href="@{/admin/operations(tab='disputes')}" class="btn" th:classappend="${activeTab == 'disputes' ? 'btn-orange' : 'btn-glass'}">⚖️ Disputes</a>
+      <a th:href="@{/admin/operations(tab='payments')}" class="btn" th:classappend="${activeTab == 'payments' ? 'btn-orange' : 'btn-glass'}">💳 Gateway Reconciliation</a>
+      <a th:href="@{/admin/operations(tab='payouts')}" class="btn" th:classappend="${activeTab == 'payouts' ? 'btn-orange' : 'btn-glass'}">🏦 Supplier Payout Tracking</a>
+    </div>
+
+    <!-- TAB 1: USERS & SUPPLIER VERIFICATION -->
+    <div th:if="${activeTab == 'users'}" class="glass-card">
+      <h3 style="margin-bottom: 1.25rem;">Supplier Categories, Verification & Account Status</h3>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Account Holder</th>
+              <th>Role & Country</th>
+              <th>Supplier Tier & Verification</th>
+              <th>Status</th>
+              <th style="text-align: right;">Governance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="u : ${users}">
+              <td>
+                <b style="color: var(--text-white);" th:text="${u.fullName}">Name</b>
+                <div style="font-size: 0.78rem; color: var(--text-muted);" th:text="${u.email + ' · ' + u.phone}">email</div>
+              </td>
+              <td>
+                <span class="badge badge-default" th:text="${u.role}">FISHER</span>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;" th:text="${u.country}">Kenya</div>
+              </td>
+              <td>
+                <form th:if="${u.role.name() == 'FISHER' && !isReadOnlyDev}" th:action="@{/admin/operations/users/{id}/tier(id=${u.id})}" method="post" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                  <select name="sellerTier" class="form-select" style="width: auto; font-size: 0.8rem; padding: 0.3rem 0.5rem;">
+                    <option th:each="t : ${sellerTiers}" th:value="${t.name()}" th:text="${t.displayName + ' (' + t.defaultCommissionRate + '%)'}" th:selected="${u.sellerTier == t}"></option>
+                  </select>
+                  <label style="font-size: 0.78rem; display: flex; align-items: center; gap: 0.25rem;">
+                    <input type="checkbox" name="verifiedSupplier" value="true" th:checked="${u.verifiedSupplier}"> Verified
+                  </label>
+                  <button type="submit" class="btn btn-blue btn-sm">Save</button>
+                </form>
+                <span th:if="${u.role.name() != 'FISHER' || isReadOnlyDev}" style="font-size: 0.82rem; color: var(--text-muted);">
+                  <span th:if="${u.role.name() == 'FISHER'}" th:text="${u.sellerTier.displayName}">Tier</span>
+                  <span th:if="${u.role.name() != 'FISHER'}">N/A</span>
+                </span>
+              </td>
+              <td>
+                <span class="badge" th:classappend="${u.active ? 'badge-ready' : 'badge-sold'}" th:text="${u.active ? 'ACTIVE' : 'SUSPENDED'}">ACTIVE</span>
+              </td>
+              <td style="text-align: right;">
+                <form th:if="${!isReadOnlyDev && !u.isOwner()}" th:action="@{/admin/operations/users/{id}/toggle-active(id=${u.id})}" method="post" style="display: inline;">
+                  <button type="submit" class="btn btn-glass btn-sm" th:text="${u.active ? 'Suspend' : 'Activate'}">Suspend</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: DISPUTES -->
+    <div th:if="${activeTab == 'disputes'}" class="glass-card">
+      <h3 style="margin-bottom: 1.25rem;">Order Disputes & Resolution</h3>
+      <div th:if="${#lists.isEmpty(disputes)}" style="padding: 2.5rem; text-align: center; color: var(--text-muted);">No disputes raised.</div>
+      <div th:if="${!#lists.isEmpty(disputes)}" class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Dispute</th>
+              <th>Order</th>
+              <th>Raised By</th>
+              <th>Status</th>
+              <th>Resolution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="d : ${disputes}">
+              <td>
+                <b th:text="${d.subject}">Subject</b>
+                <div style="font-size: 0.8rem; color: var(--text-muted);" th:text="${d.description}">Description</div>
+              </td>
+              <td th:text="'#ORD-' + ${d.order.id}">#ORD-1</td>
+              <td th:text="${d.raisedBy.fullName}">User</td>
+              <td><span class="badge badge-caught" th:text="${d.status}">OPEN</span></td>
+              <td>
+                <form th:if="${!isReadOnlyDev}" th:action="@{/admin/operations/disputes/{id}/resolve(id=${d.id})}" method="post" style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                  <select name="status" class="form-select" style="width: auto; font-size: 0.8rem;">
+                    <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+                    <option value="RESOLVED_REFUND">RESOLVED_REFUND</option>
+                    <option value="RESOLVED_RELEASE">RESOLVED_RELEASE</option>
+                    <option value="CLOSED">CLOSED</option>
+                  </select>
+                  <input type="text" name="resolutionNotes" class="form-input" placeholder="Resolution note" style="width: 160px; font-size: 0.8rem;" required>
+                  <button type="submit" class="btn btn-orange btn-sm">Update</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: GATEWAY PAYMENT RECONCILIATION -->
+    <div th:if="${activeTab == 'payments'}" class="glass-card">
+      <h3 style="margin-bottom: 1.25rem;">Payment Gateway Logs & Reconciliation</h3>
+      <div th:if="${#lists.isEmpty(payments)}" style="padding: 2.5rem; text-align: center; color: var(--text-muted);">No gateway transactions initiated yet.</div>
+      <div th:if="${!#lists.isEmpty(payments)}" class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Type & Provider</th>
+              <th>Country & Amount</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p : ${payments}">
+              <td>
+                <code style="color: var(--accent-cyan);" th:text="${p.transactionReference}">PAY-1</code>
+                <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${p.providerReceipt != null ? 'Receipt: ' + p.providerReceipt : 'Pending receipt'}">Receipt</div>
+              </td>
+              <td>
+                <b th:text="${p.paymentType}">SUBSCRIPTION</b>
+                <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${p.provider.displayName}">M-PESA</div>
+              </td>
+              <td>
+                <b th:text="${p.currency + ' ' + #numbers.formatDecimal(p.amount, 0, 'COMMA', 2, 'POINT')}">KES 1,500</b>
+                <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${p.country}">Kenya</div>
+              </td>
+              <td>
+                <span class="badge" th:classappend="${p.status.name() == 'SUCCESSFUL' ? 'badge-ready' : 'badge-default'}" th:text="${p.status}">SUCCESSFUL</span>
+                <span th:if="${p.reconciled}" class="badge badge-ready">Reconciled</span>
+              </td>
+              <td style="text-align: right;">
+                <div th:if="${!isReadOnlyDev}" style="display: flex; gap: 0.4rem; justify-content: flex-end; flex-wrap: wrap;">
+                  <form th:if="${!p.reconciled}" th:action="@{/payments/admin/{id}/reconcile(id=${p.id})}" method="post">
+                    <button type="submit" class="btn btn-blue btn-sm">Reconcile</button>
+                  </form>
+                  <form th:if="${p.status.name() == 'SUCCESSFUL'}" th:action="@{/payments/admin/{id}/refund(id=${p.id})}" method="post" style="display: flex; gap: 0.25rem;">
+                    <input type="text" name="reason" placeholder="Refund reason" class="form-input" style="width: 120px; font-size: 0.75rem; padding: 0.25rem 0.4rem;" required>
+                    <button type="submit" class="btn btn-danger btn-sm">Refund</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: SUPPLIER PAYOUTS -->
+    <div th:if="${activeTab == 'payouts'}" class="glass-card">
+      <h3 style="margin-bottom: 1.25rem;">Completed Order Supplier Payout Tracking</h3>
+      <div th:if="${!isReadOnlyDev}" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(7, 13, 30, 0.7); border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+        <form th:action="@{/admin/operations/payouts/record}" method="post" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end;">
+          <div>
+            <label class="form-label" style="font-size: 0.8rem;">Completed Order</label>
+            <select name="orderId" class="form-select" required>
+              <option th:each="co : ${completedOrders}" th:value="${co.id}" th:text="'#ORD-' + ${co.id} + ' (' + ${co.supplierNetAmount} + ' ' + ${co.listing.currency} + ')'"></option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.8rem;">Channel</label>
+            <select name="channel" class="form-select">
+              <option value="MPESA_B2C">M-PESA B2C</option>
+              <option value="BANK_TRANSFER">Bank Transfer</option>
+              <option value="DIRECT_SETTLEMENT">Direct Settlement</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.8rem;">External Reference</label>
+            <input type="text" name="externalRef" class="form-input" placeholder="e.g. MPESA-B2C-8841">
+          </div>
+          <button type="submit" class="btn btn-orange btn-sm">Record Disbursement</button>
+        </form>
+      </div>
+
+      <div th:if="${#lists.isEmpty(payouts)}" style="padding: 2rem; text-align: center; color: var(--text-muted);">No payouts disbursed yet.</div>
+      <div th:if="${!#lists.isEmpty(payouts)}" class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Payout Ref</th>
+              <th>Supplier</th>
+              <th>Channel & External Ref</th>
+              <th>Net Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="po : ${payouts}">
+              <td><code th:text="${po.payoutReference}">POUT-1</code></td>
+              <td th:text="${po.supplier.fullName}">Supplier</td>
+              <td><span th:text="${po.channel}">MPESA_B2C</span> (<span th:text="${po.externalReference}">ref</span>)</td>
+              <td><b style="color: #22c55e;" th:text="${po.currency + ' ' + #numbers.formatDecimal(po.netAmount, 0, 'COMMA', 2, 'POINT')}">KES 0.00</b></td>
+              <td><span class="badge badge-ready" th:text="${po.status}">DISBURSED</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</body>
+</html>
