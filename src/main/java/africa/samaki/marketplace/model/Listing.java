@@ -144,27 +144,15 @@ public class Listing {
         return pricePerKg.multiply(BigDecimal.valueOf(quantityKg));
     }
 
+    public boolean hasRealPhoto() {
+        return imageUrl != null && !imageUrl.isBlank() && !imageUrl.contains("unsplash.com");
+    }
+
     public String getEffectiveImageUrl() {
-        if (imageUrl != null && !imageUrl.isBlank()) {
+        if (hasRealPhoto()) {
             return imageUrl;
         }
-        String lower = (fishType != null) ? fishType.toLowerCase() : "";
-        if (lower.contains("tilapia")) {
-            return "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80";
-        } else if (lower.contains("perch") || lower.contains("mbuta")) {
-            return "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80";
-        } else if (lower.contains("snapper") || lower.contains("red")) {
-            return "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=800&q=80";
-        } else if (lower.contains("catfish") || lower.contains("kamongo") || lower.contains("mumi")) {
-            return "https://images.unsplash.com/photo-1510137452627-77b31278f244?auto=format&fit=crop&w=800&q=80";
-        } else if (lower.contains("omena") || lower.contains("dagaa") || lower.contains("sardine")) {
-            return "https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?auto=format&fit=crop&w=800&q=80";
-        } else if (lower.contains("tuna") || lower.contains("kingfish")) {
-            return "https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=800&q=80";
-        } else if (lower.contains("lobster") || lower.contains("prawn") || lower.contains("shrimp")) {
-            return "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=800&q=80";
-        }
-        return "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80";
+        return null;
     }
 
     public String getStatusBadgeClass() {

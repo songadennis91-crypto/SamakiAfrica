@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FishQuest-Live Fish Marketplace</title>
+  <title>FishQuest - Kenya's Live Fish Marketplace</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <link rel="manifest" th:href="@{/manifest.webmanifest}">
   <meta name="theme-color" content="#0ea5e9">
@@ -22,15 +22,15 @@
             <path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/>
           </svg>
         </div>
-        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
-        <span class="brand-badge">Fresh Catch</span>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span class="brand-badge">Kenya</span>
       </a>
 
       <ul class="nav-links">
-        <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
-        <li><a th:href="@{/listings?quality=Fresh}" class="nav-link">Fresh Catch</a></li>
-        <li><a th:href="@{/listings?status=READY}" class="nav-link">Ready for Pickup</a></li>
-        <li><a href="#african-basins" class="nav-link">Fishing Grounds</a></li>
+        <li><a th:href="@{/listings(country='Kenya')}" class="nav-link">Kenya Marketplace</a></li>
+        <li><a href="#kenya-catalogue" class="nav-link">Fish Catalogue</a></li>
+        <li><a href="#kenyan-waters" class="nav-link">Kenyan Waters</a></li>
+        <li><a th:href="@{/listings(quality='Fresh',country='Kenya')}" class="nav-link">Fresh Catch</a></li>
         <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
       </ul>
 
@@ -55,7 +55,7 @@
         <!-- Guest state -->
         <th:block th:if="${currentUser == null}">
           <a th:href="@{/login}" class="btn btn-glass btn-sm">Log in</a>
-          
+          <a th:href="@{/signup}" class="btn btn-orange btn-sm">Join Marketplace</a>
         </th:block>
         
       </div>
@@ -67,51 +67,52 @@
     <div class="container">
       <div class="hero-pill">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        <span>Live Seafood & Artisanal Fisheries Network Across 54 African Nations</span>
+        <span>🇰🇪 Kenya's Live Lake, Coastal &amp; Cage Fisheries Marketplace</span>
       </div>
 
       <h1 class="hero-title">
-        Fresh Fish From Kenya's Lakes & Coasts, <br>
+        Fresh Fish From Kenya's Lakes &amp; Coast, <br>
         <span class="text-gradient-orange">Straight From Fisher</span> to <span class="text-gradient-blue">Buyer.</span>
       </h1>
 
       <p class="hero-subtitle">
-        Connecting artisanal fleets, coastal trawlers, and lake cooperatives across Lake Victoria, Indian Ocean, Gulf of Guinea, Lake Tanganyika, Benguela Coast, and the Mediterranean with commercial wholesale buyers.
+        Connecting Kenyan artisanal fishers, Beach Management Units (BMUs), lake cage farms, and Indian Ocean boats across Kisumu, Mbita, Homa Bay, Mombasa, Malindi, Lamu, Turkana, and Naivasha with hotels, traders, and households nationwide.
       </p>
 
       <div class="hero-cta-group">
-        <a th:href="@{/listings}" class="btn btn-orange btn-lg">
-          <a th:href="@{/listings(country='Kenya')}" class="btn btn-orange btn-lg"></a>
+        <a th:href="@{/listings(country='Kenya')}" class="btn btn-orange btn-lg">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          Explore Pan-African Marketplace
+          Explore Kenya Fish Marketplace
         </a>
         <a th:href="@{/listings/new}" class="btn btn-blue btn-lg">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-          Post a Catch (Fishers)
+          Post a Catch (Sellers)
         </a>
       </div>
 
       <!-- Hero Inline Search -->
       <div class="container-narrow">
         <div class="filter-card glass-glow-subtle" style="text-align: left;">
-          <form th:action="@{/listings}" method="get" class="filter-grid" style="grid-template-columns: 2fr 1.5fr 1.5fr auto;">
+          <form th:action="@{/listings}" method="get" class="filter-grid hero-filter-grid">
             <div class="filter-group">
-              <label class="filter-label">Search Specie or Landing Pier</label>
-              <input type="text" name="q" class="form-input" placeholder="e.g. Tilapia, Nile Perch, Tiger Prawns, Mbita, Dakar...">
+              <label class="filter-label">Search Species, County or Landing Beach</label>
+              <input type="text" name="q" class="form-input" placeholder="e.g. Tilapia, Mbuta, Omena, Snapper, Mbita, Dunga, Malindi...">
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">Kenyan Water / Fishery</label>
+              <select name="fishingGround" class="form-select">
+                <option value="ALL">All Kenyan Waters</option>
+                <option th:each="b : ${kenyaBasins}" th:value="${b}" th:text="${b}"></option>
+              </select>
             </div>
             <div class="filter-group">
               <label class="filter-label">Country</label>
               <select name="country" class="form-select">
-              <option value="Kenya" selected>Kenya</option>
-<option value="ALL">All African Countries</option>
-                <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name}"></option>
-              </select>
-            </div>
-            <div class="filter-group">
-              <label class="filter-label">Fishing Ground</label>
-              <select name="fishingGround" class="form-select">
-                <option value="ALL">All Waters</option>
-                <option th:each="b : ${majorBasins}" th:value="${b}" th:text="${b}"></option>
+                <option value="Kenya" selected>🇰🇪 Kenya (Primary · KES)</option>
+                <option value="ALL">All Countries</option>
+                <optgroup label="Other Countries">
+                  <option th:each="c : ${africanCountries}" th:if="${c.name != 'Kenya'}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name}"></option>
+                </optgroup>
               </select>
             </div>
             <div class="filter-group">
@@ -127,35 +128,41 @@
       <!-- Stats Strip -->
       <div class="stats-strip">
         <div class="stat-box">
-          <div class="stat-num highlight">54 Nations</div>
-          <div class="stat-label">Pan-African Coverage</div>
+          <div class="stat-num highlight">47 Counties</div>
+          <div class="stat-label">Kenya Coverage</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">120+</div>
-          <div class="stat-label">Verified Landing Sites</div>
+          <div class="stat-num">Lakes &amp; Coast</div>
+          <div class="stat-label">Victoria · Indian Ocean · Turkana · Naivasha</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num highlight">12 Major Basins</div>
-          <div class="stat-label">Lakes · Rivers · Oceans</div>
+          <div class="stat-num highlight">BMUs &amp; Cages</div>
+          <div class="stat-label">Verified Fishers &amp; Farmers</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">0%</div>
-          <div class="stat-label">Middleman Exploitation</div>
+          <div class="stat-num">KES &amp; M-Pesa</div>
+          <div class="stat-label">Transparent Direct Pier Pricing</div>
         </div>
       </div>
     </div>
+
+    <!-- Subtle layered ocean & lake wave contour -->
+    <svg class="hero-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,48 C240,86 480,10 720,46 C960,82 1200,18 1440,52 L1440,90 L0,90 Z" fill="rgba(14, 165, 233, 0.10)"/>
+      <path d="M0,62 C320,24 640,88 960,48 C1180,22 1340,56 1440,66 L1440,90 L0,90 Z" fill="rgba(6, 19, 38, 0.55)"/>
+    </svg>
   </header>
 
   <!-- Live Marketplace Catches -->
   <section class="container" style="padding: 4rem 1.5rem;">
     <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem;">
       <div>
-        <div class="badge badge-caught" style="margin-bottom: 0.5rem;">Live Fleet Feed</div>
-        <h2>Fresh Catches Available Now Across Africa</h2>
-        <p>Harvested today by verified artisanal fishers, cooperatives, and commercial fleets</p>
+        <div class="badge badge-caught" style="margin-bottom: 0.5rem;">Live Kenyan Fleet &amp; Cage Feed</div>
+        <h2>Fresh Catches Available Now in Kenya</h2>
+        <p>Harvested today by verified Kenyan fishers, lake cage farmers, and coastal cooperatives</p>
       </div>
-      <a th:href="@{/listings}" class="btn btn-glass">
-        View All Marketplace Catches
+      <a th:href="@{/listings(country='Kenya')}" class="btn btn-glass">
+        View All Kenyan Catches
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
       </a>
     </div>
@@ -164,7 +171,12 @@
     <div class="grid grid-3">
       <div class="fish-card" th:each="l : ${recentListings}">
         <div class="fish-card-media">
-          <img th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" class="fish-card-img">
+          <img th:if="${l.hasRealPhoto()}" th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" class="fish-card-img">
+          <div th:if="${!l.hasRealPhoto()}" class="photo-pending-box">
+            <span style="font-size: 2rem;">🐟</span>
+            <b style="color: var(--text-white); font-size: 0.9rem;" th:text="${l.fishType}">Tilapia</b>
+            <span style="font-size: 0.75rem; color: var(--text-cyan);">Actual Batch Photo Pending</span>
+          </div>
           <div class="fish-card-overlay"></div>
           <div class="fish-badge-status">
             <span class="badge" th:classappend="${l.getStatusBadgeClass()}" th:text="${l.getStatusLabel()}">Ready</span>
@@ -216,91 +228,119 @@
     </div>
   </section>
 
-  <!-- Pan-African Fishing Grounds & Basins Section -->
-  <section id="african-basins" class="container" style="padding: 4rem 1.5rem;">
-    <div style="text-align: center; max-width: 720px; margin: 0 auto 3.5rem;">
-      <div class="badge badge-ready" style="margin-bottom: 0.5rem;">Kenya Marine & Freshwater Fisheries</div>
-      <h2>Africa's Major Fishing Grounds</h2>
-      <p>From the Great Lakes of the Rift Valley to the Atlantic upwelling currents and the coral reefs of the Indian Ocean, trade directly with certified fishers in every basin.</p>
+  <!-- Kenyan Fish & Seafood Catalogue -->
+  <section id="kenya-catalogue" class="container" style="padding: 3rem 1.5rem;">
+    <div style="text-align: center; max-width: 720px; margin: 0 auto 2.75rem;">
+      <div class="badge badge-caught" style="margin-bottom: 0.5rem;">Kenyan Fish Catalogue</div>
+      <h2>Shop Kenya's Key Freshwater &amp; Marine Species</h2>
+      <p>Click any species category to filter live batches from Kenyan landing beaches, coastal ports, and fish farms.</p>
+    </div>
+
+    <div class="grid grid-4" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+      <div class="glass-card glass-glow-subtle" th:each="sp : ${kenyaCatalogue}" style="display: flex; flex-direction: column; justify-content: space-between; padding: 1.35rem;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <h3 style="font-size: 1.08rem; margin: 0; color: var(--text-white);" th:text="${sp.name}">Nile Tilapia</h3>
+            <span class="badge badge-ready" style="font-size: 0.7rem;" th:text="${sp.localName}">Ngege</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-cyan); font-weight: 600; margin-bottom: 0.55rem;" th:text="${sp.waters}">Lake Victoria &amp; Cages</div>
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 1rem;" th:text="${sp.summary}">Description</p>
+        </div>
+        <a th:href="@{/listings(country='Kenya', fishType=${sp.filterKeyword})}" class="btn btn-glass btn-sm btn-block">
+          Browse <span th:text="${sp.localName}">Ngege</span> Batches &rarr;
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kenyan Fishing Grounds & Geographical Landing Hubs Section -->
+  <section id="kenyan-waters" class="container" style="padding: 4rem 1.5rem;">
+    <div style="text-align: center; max-width: 740px; margin: 0 auto 3.5rem;">
+      <div class="badge badge-ready" style="margin-bottom: 0.5rem;">Kenyan Geography &amp; Landing Beaches</div>
+      <h2>Kenya's Major Fishing Grounds &amp; Counties</h2>
+      <p>From Lake Victoria's Beach Management Units and the Kenyan Indian Ocean coast to Lake Turkana, Rift Valley lakes, and Sagana aquaculture hubs.</p>
     </div>
 
     <div class="grid grid-3">
-      <!-- 1. Lake Victoria -->
+      <!-- 1. Lake Victoria (Kenya) -->
       <div class="glass-card glass-glow-subtle">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-          <h3 style="color: var(--accent-cyan);">Lake Victoria Basin</h3>
-          <span class="badge badge-caught">East Africa</span>
+          <h3 style="color: var(--accent-cyan);">Lake Victoria (Kenya)</h3>
+          <span class="badge badge-caught">Nyanza &amp; Western</span>
         </div>
-        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Shared by Kenya, Uganda, and Tanzania. The continent's freshwater powerhouse providing high-volume Nile Perch, Tilapia, and Omena.</p>
+        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Kenya's largest freshwater fishery across Homa Bay, Kisumu, Siaya, Busia, and Migori. Supplying Nile Tilapia (Ngege), Nile Perch (Mbuta), Omena, and Kamongo.</p>
         <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-          <b>Key Ports:</b> Mbita, Dunga (Kisumu), Mwanza, Ggaba, Jinja, Kasenyi
+          <b>Key Landing Beaches:</b> Dunga (Kisumu), Mbita Point, Sindo, Usenge, Port Victoria, Muhuru Bay
         </div>
-        <a th:href="@{/listings(fishingGround='Lake Victoria')}" class="btn btn-glass btn-sm btn-block">Explore Lake Victoria Catches &rarr;</a>
+        <a th:href="@{/listings(country='Kenya', fishingGround='Lake Victoria')}" class="btn btn-glass btn-sm btn-block">Explore Lake Victoria Catches &rarr;</a>
       </div>
 
-      <!-- 2. Western Indian Ocean -->
+      <!-- 2. Kenyan Indian Ocean Coast -->
       <div class="glass-card glass-glow-subtle">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-          <h3 style="color: var(--accent-orange);">Western Indian Ocean</h3>
-          <span class="badge badge-caught">East & Southern</span>
+          <h3 style="color: var(--accent-orange);">Kenyan Indian Ocean Coast</h3>
+          <span class="badge badge-caught">Coast Region</span>
         </div>
-        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Kenya, Tanzania, Mozambique, Madagascar, Somalia, Seychelles, and Mauritius. Pristine coral drop-offs rich in Yellowfin Tuna, Snapper, and Lobster.</p>
+        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Deep-sea reef and pelagic harvests across Mombasa, Kilifi, Kwale, Lamu, and Tana River. Fresh Red Snapper (Changu), Kingfish (Nguru), Yellowfin Tuna, Lobster, and Prawns.</p>
         <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-          <b>Key Ports:</b> Malindi, Mombasa, Dar es Salaam, Maputo, Victoria (Seychelles)
+          <b>Key Landing Ports:</b> Old Port Mombasa, Malindi Old Port, Kilifi Creek, Watamu, Shimoni, Lamu Jetty
         </div>
-        <a th:href="@{/listings(fishingGround='Indian Ocean')}" class="btn btn-glass btn-sm btn-block">Explore Indian Ocean Catches &rarr;</a>
+        <a th:href="@{/listings(country='Kenya', fishingGround='Indian Ocean')}" class="btn btn-glass btn-sm btn-block">Explore Coastal Kenya Catches &rarr;</a>
       </div>
 
-      <!-- 3. Gulf of Guinea (Atlantic) -->
+      <!-- 3. Lake Turkana -->
       <div class="glass-card glass-glow-subtle">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-          <h3 style="color: var(--text-emerald);">Gulf of Guinea (Atlantic)</h3>
-          <span class="badge badge-caught">West Africa</span>
+          <h3 style="color: var(--text-emerald);">Lake Turkana Basin</h3>
+          <span class="badge badge-caught">Turkana &amp; Marsabit</span>
         </div>
-        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Nigeria, Ghana, Côte d'Ivoire, Cameroon, Benin, Togo. Commercial coastal trawl fisheries renowned for Giant Tiger Prawns, Croaker, and Sardinella.</p>
+        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Northern Kenya's desert lake powerhouse producing wild Lake Turkana Tilapia, Giant Nile Perch, Tigerfish, and sun-dried bulk consignments for North Rift &amp; Nairobi markets.</p>
         <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-          <b>Key Ports:</b> Victoria Island (Lagos), Tema, Abidjan, Douala, Cotonou
+          <b>Key Landing Sites:</b> Kalokol Pier, Eliye Springs, Loiyangalani, Todonyang
         </div>
-        <a th:href="@{/listings(fishingGround='Gulf of Guinea')}" class="btn btn-glass btn-sm btn-block">Explore Gulf of Guinea Catches &rarr;</a>
+        <a th:href="@{/listings(country='Kenya', fishingGround='Lake Turkana')}" class="btn btn-glass btn-sm btn-block">Explore Lake Turkana Catches &rarr;</a>
       </div>
 
-      <!-- 4. Lake Tanganyika -->
+      <!-- 4. Lake Naivasha & Lake Baringo -->
       <div class="glass-card glass-glow-subtle">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-          <h3 style="color: var(--accent-cyan);">Lake Tanganyika Basin</h3>
-          <span class="badge badge-caught">Central & East</span>
+          <h3 style="color: var(--accent-cyan);">Lake Naivasha &amp; Baringo</h3>
+          <span class="badge badge-caught">Rift Valley</span>
         </div>
-        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Tanzania, DR Congo, Burundi, and Zambia. Earth's second deepest lake, world-famous for endemic freshwater sardines (Kapenta / Ndakala / Mukeke).</p>
+        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Fast overnight road dispatch into Nairobi, Nakuru, and Eldoret. Famous for fresh Mirror Carp, Rift Valley Tilapia, Red Swamp Crayfish, and African Catfish.</p>
         <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-          <b>Key Ports:</b> Kigoma, Kalemie, Bujumbura, Rumonge, Mpulungu
+          <b>Key Landing Sites:</b> Kamere Beach, Karagita (Naivasha), Kampi ya Samaki (Baringo)
         </div>
-        <a th:href="@{/listings(fishingGround='Lake Tanganyika')}" class="btn btn-glass btn-sm btn-block">Explore Lake Tanganyika Catches &rarr;</a>
+        <div style="display: flex; gap: 0.5rem;">
+          <a th:href="@{/listings(country='Kenya', fishingGround='Lake Naivasha')}" class="btn btn-glass btn-sm" style="flex: 1;">Naivasha &rarr;</a>
+          <a th:href="@{/listings(country='Kenya', fishingGround='Lake Baringo')}" class="btn btn-glass btn-sm" style="flex: 1;">Baringo &rarr;</a>
+        </div>
       </div>
 
-      <!-- 5. Benguela Current System -->
+      <!-- 5. Kenyan Aquaculture Cages & Ponds -->
       <div class="glass-card glass-glow-subtle">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-          <h3 style="color: var(--accent-orange);">Benguela Upwelling (Atlantic)</h3>
-          <span class="badge badge-caught">Southern Africa</span>
+          <h3 style="color: var(--accent-orange);">Aquaculture Cages &amp; Ponds</h3>
+          <span class="badge badge-caught">Central &amp; Western</span>
         </div>
-        <p style="font-size: 0.875rem; margin-bottom: 1rem;">South Africa, Namibia, and Angola. One of the planet's richest cold-water marine ecosystems producing deep-sea Cape Hake, Monkfish, and Kingklip.</p>
+        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Consistent, size-graded harvests directly from Lake Victoria cages and inland earthen/liner fish ponds across Kirinyaga, Nyeri, Kiambu, Kakamega, and Kisumu.</p>
         <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-          <b>Key Ports:</b> Cape Town, Walvis Bay, Hout Bay, Lüderitz, Luanda, Lobito
+          <b>Key Hubs:</b> Sagana Hub, Nyeri &amp; Kirinyaga Trout Farms, Kisumu &amp; Anyanga Cages
         </div>
-        <a th:href="@{/listings(fishingGround='Benguela')}" class="btn btn-glass btn-sm btn-block">Explore Benguela Catches &rarr;</a>
+        <a th:href="@{/listings(country='Kenya', fishingGround='Aquaculture')}" class="btn btn-glass btn-sm btn-block">Explore Cage &amp; Pond Farms &rarr;</a>
       </div>
 
-      <!-- 6. Mediterranean & Red Sea -->
+      <!-- 6. Tana River & Hydro Reservoirs -->
       <div class="glass-card glass-glow-subtle">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-          <h3 style="color: var(--text-emerald);">Mediterranean & Red Sea</h3>
-          <span class="badge badge-caught">North Africa</span>
+          <h3 style="color: var(--text-emerald);">Tana River &amp; Hydro Dams</h3>
+          <span class="badge badge-caught">Eastern &amp; Tana</span>
         </div>
-        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Egypt, Morocco, Tunisia, Algeria, Sudan, and Eritrea. Premium European Sea Bass, Sea Bream, Bluefin Tuna, Red Sea Grouper, and Moroccan Sardines.</p>
+        <p style="font-size: 0.875rem; margin-bottom: 1rem;">Inland reservoir and riverine harvests from the Seven Forks dams and lower Tana basin supplying fresh Tilapia, Mudfish (Kamongo), and Eels across Eastern Kenya.</p>
         <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-          <b>Key Ports:</b> Alexandria, Agadir, Casablanca, Sfax, Port Sudan, Algiers
+          <b>Key Hubs:</b> Masinga Dam, Kiambere, Kamburu, Garissa &amp; Tana River Stations
         </div>
-        <a th:href="@{/listings(fishingGround='Mediterranean')}" class="btn btn-glass btn-sm btn-block">Explore Mediterranean & Red Sea Catches &rarr;</a>
+        <a th:href="@{/listings(country='Kenya', fishingGround='Tana River')}" class="btn btn-glass btn-sm btn-block">Explore Dam &amp; River Catches &rarr;</a>
       </div>
     </div>
   </section>
@@ -308,9 +348,9 @@
   <!-- How It Works Section -->
   <section id="how-it-works" class="container" style="padding: 4rem 1.5rem;">
     <div style="text-align: center; max-width: 680px; margin: 0 auto 3.5rem;">
-      <div class="badge badge-caught" style="margin-bottom: 0.5rem;">Seamless Platform Flow</div>
-      <h2>How SamakiAfrica Works</h2>
-      <p>A digitized supply chain empowering artisanal fishers across 54 African countries while guaranteeing peak freshness for commercial hospitality and wholesale buyers.</p>
+      <div class="badge badge-caught" style="margin-bottom: 0.5rem;">Seamless Kenya Supply Chain</div>
+      <h2>How FishQuest Works</h2>
+      <p>A digitized supply chain empowering Kenyan fishers, lake cage farmers, and registered brokers while guaranteeing cold-chain freshness for hotels, markets, and home buyers.</p>
     </div>
 
     <div class="grid grid-3">
@@ -318,24 +358,24 @@
         <div style="width: 52px; height: 52px; border-radius: 14px; background: rgba(249, 115, 22, 0.15); border: 1px solid rgba(249, 115, 22, 0.35); display: flex; align-items: center; justify-content: center; color: var(--accent-orange); margin-bottom: 1.25rem;">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         </div>
-        <h3 style="margin-bottom: 0.6rem;">1. Fishers Post Catch</h3>
-        <p>Fishers list their catch either while heading out to water, upon net hauling, or upon docking with verified kg, species, country, and price.</p>
+        <h3 style="margin-bottom: 0.6rem;">1. Fishers &amp; Farmers Post Catch</h3>
+        <p>Sellers upload actual batch photos, cage videos, net weights in kg, landing beach location, and KES pricing before or right upon docking.</p>
       </div>
 
       <div class="glass-card glass-glow-subtle">
         <div style="width: 52px; height: 52px; border-radius: 14px; background: rgba(14, 165, 233, 0.15); border: 1px solid rgba(14, 165, 233, 0.35); display: flex; align-items: center; justify-content: center; color: var(--accent-cyan); margin-bottom: 1.25rem;">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         </div>
-        <h3 style="margin-bottom: 0.6rem;">2. Buyers Match & Order</h3>
-        <p>Hotels, restaurants, and wholesalers browse live catches by country or water basin, negotiate direct, and place batch procurement orders.</p>
+        <h3 style="margin-bottom: 0.6rem;">2. Buyers Match, Chat &amp; Order</h3>
+        <p>Hotels, fishmongers, and buyers browse Kenyan waters, chat privately with sellers to agree on grades and prices, and pay safely in KES.</p>
       </div>
 
       <div class="glass-card glass-glow-subtle">
         <div style="width: 52px; height: 52px; border-radius: 14px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); display: flex; align-items: center; justify-content: center; color: var(--accent-emerald); margin-bottom: 1.25rem;">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
         </div>
-        <h3 style="margin-bottom: 0.6rem;">3. Cold-Chain Fulfillment</h3>
-        <p>Batches are collected in insulated ice containers or dispatched via refrigerated transit straight to destination cold rooms with verified provenance.</p>
+        <h3 style="margin-bottom: 0.6rem;">3. PIN-Verified Cold Delivery</h3>
+        <p>Verified delivery riders pick up ice-packed batches from Kisumu, Mbita, Mombasa, or Naivasha and confirm handover using your private delivery PIN.</p>
       </div>
     </div>
   </section>
@@ -343,13 +383,13 @@
   <!-- CTA Box -->
   <section class="container" style="padding: 2rem 1.5rem 5rem;">
     <div class="glass-card" style="background: linear-gradient(135deg, rgba(14, 28, 62, 0.9) 0%, rgba(20, 42, 90, 0.85) 100%); border: 1px solid rgba(56, 189, 248, 0.3); padding: 3.5rem 2rem; text-align: center;">
-      <h2 style="font-size: 2.2rem; margin-bottom: 1rem;">Ready to Trade Seafood Across Africa?</h2>
-      <p style="max-width: 600px; margin: 0 auto 2rem; font-size: 1.05rem;">
-        Join thousands of verified artisanal fishers, trawler fleets, and commercial wholesale buyers active across Africa on SamakiAfrica today.
+      <h2 style="font-size: 2.2rem; margin-bottom: 1rem;">Ready to Trade Fresh Fish Across Kenya?</h2>
+      <p style="max-width: 620px; margin: 0 auto 2rem; font-size: 1.05rem;">
+        Free registration for Kenyan Fish Sellers, Aquaculture Farmers, Buyers, Middlemen, and Delivery Riders. New sellers receive 3 commission-free introductory trades.
       </p>
       <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
         <a th:href="@{/signup}" class="btn btn-orange btn-lg">Create Free Account</a>
-        <a th:href="@{/listings}" class="btn btn-glass btn-lg">Browse Pan-African Marketplace</a>
+        <a th:href="@{/listings(country='Kenya')}" class="btn btn-glass btn-lg">Browse Kenya Marketplace</a>
       </div>
     </div>
   </section>
@@ -361,46 +401,48 @@
         <div class="footer-col">
           <div class="brand-logo" style="margin-bottom: 1rem;">
             <div class="brand-icon-wrap">🐟</div>
-            <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+            <span>Fish<span class="text-gradient-orange">Quest</span></span>
           </div>
           <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">
-            Africa's premiere technological seafood network. Digitizing artisanal fisheries and cold-chain distribution across all 54 African countries and major inland and oceanic water basins.
+            Kenya's dedicated fish and seafood trading network. Digitizing lake, coastal, and aquaculture catch procurement and cold-chain delivery across all 47 counties.
           </p>
-          <div style="display: flex; gap: 0.75rem;">
-            <span class="badge badge-ready">54 African Countries</span>
-            <span class="badge badge-caught">Cold-Chain Monitored</span>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <span class="badge badge-ready">🇰🇪 Kenya Primary Market</span>
+            <span class="badge badge-caught">PIN-Verified Cold Delivery</span>
           </div>
         </div>
 
         <div class="footer-col">
-          <h4>Key Basins</h4>
+          <h4>Kenyan Waters</h4>
           <ul class="footer-links">
-            <li><a th:href="@{/listings?fishingGround=Victoria}">Lake Victoria</a></li>
-            <li><a th:href="@{/listings?fishingGround=Indian}">Western Indian Ocean</a></li>
-            <li><a th:href="@{/listings?fishingGround=Guinea}">Gulf of Guinea (Atlantic)</a></li>
-            <li><a th:href="@{/listings?fishingGround=Tanganyika}">Lake Tanganyika</a></li>
-            <li><a th:href="@{/listings?fishingGround=Benguela}">Benguela Current</a></li>
-            <li><a th:href="@{/listings?fishingGround=Mediterranean}">Mediterranean Sea</a></li>
+            <li><a th:href="@{/listings(country='Kenya', fishingGround='Lake Victoria')}">Lake Victoria (Nyanza/Western)</a></li>
+            <li><a th:href="@{/listings(country='Kenya', fishingGround='Indian Ocean')}">Indian Ocean (Kenya Coast)</a></li>
+            <li><a th:href="@{/listings(country='Kenya', fishingGround='Lake Turkana')}">Lake Turkana</a></li>
+            <li><a th:href="@{/listings(country='Kenya', fishingGround='Lake Naivasha')}">Lake Naivasha &amp; Baringo</a></li>
+            <li><a th:href="@{/listings(country='Kenya', fishingGround='Aquaculture')}">Aquaculture Cages &amp; Ponds</a></li>
+            <li><a th:href="@{/listings(country='Kenya', fishingGround='Tana River')}">Tana River &amp; Hydro Dams</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Regions</h4>
+          <h4>Kenyan Landing Hubs</h4>
           <ul class="footer-links">
-            <li><a th:href="@{/listings?country=Kenya}">East Africa (Kenya, Tanzania, Uganda...)</a></li>
-            <li><a th:href="@{/listings?country=Nigeria}">West Africa (Nigeria, Ghana, Senegal...)</a></li>
-            <li><a th:href="@{/listings?country=South%20Africa}">Southern Africa (South Africa, Namibia...)</a></li>
-            <li><a th:href="@{/listings?country=Egypt}">North Africa (Egypt, Morocco, Tunisia...)</a></li>
-            <li><a th:href="@{/listings?country=Democratic%20Republic%20of%20Congo}">Central Africa (DR Congo, Gabon...)</a></li>
+            <li><a th:href="@{/listings(country='Kenya', q='Kisumu')}">Kisumu &amp; Dunga Beach</a></li>
+            <li><a th:href="@{/listings(country='Kenya', q='Mbita')}">Mbita &amp; Homa Bay</a></li>
+            <li><a th:href="@{/listings(country='Kenya', q='Mombasa')}">Mombasa Old Port &amp; Shimoni</a></li>
+            <li><a th:href="@{/listings(country='Kenya', q='Malindi')}">Malindi, Kilifi &amp; Lamu</a></li>
+            <li><a th:href="@{/listings(country='Kenya', q='Kalokol')}">Kalokol (Lake Turkana)</a></li>
+            <li><a th:href="@{/listings(country='ALL')}" style="color: var(--text-muted);">All Countries</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Platform & Account</h4>
+          <h4>Platform &amp; Account</h4>
           <ul class="footer-links">
             <li><a th:href="@{/login}">Sign In</a></li>
-            <li><a th:href="@{/signup}">Join as Fisher / Seller</a></li>
-            <li><a th:href="@{/signup}">Join as Wholesale Buyer</a></li>
+            <li><a th:href="@{/signup}">Join as Fisher / Farmer</a></li>
+            <li><a th:href="@{/signup}">Join as Buyer / Hotel</a></li>
+            <li><a th:href="@{/signup}">Join as Rider / Middleman</a></li>
             <li><a th:href="@{/dashboard}">Member Dashboard</a></li>
             <li><a th:href="@{/listings/new}">Post a Catch</a></li>
           </ul>
@@ -408,11 +450,11 @@
       </div>
 
       <div class="footer-bottom">
-        <div>&copy; 2026 SamakiAfrica Technologies Ltd. Pan-African Fish Network. All rights reserved.</div>
+        <div>&copy; 2026 FishQuest Kenya. Kenya Fish Network. All rights reserved.</div>
         <div style="display: flex; gap: 1.5rem;">
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Pan-African Trade</a>
-          <a href="#">Cold-Chain Protocol</a>
+          <a th:href="@{/privacy-policy}">Privacy Policy</a>
+          <a th:href="@{/subscriptions}">Subscription Plans</a>
+          <a th:href="@{/listings(country='Kenya')}">Kenya Marketplace</a>
         </div>
       </div>
     </div>
@@ -424,9 +466,9 @@
       <button onclick="closeInstallModal()" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#94a3b8; font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
       
       <div style="display:flex; align-items:center; gap:12px; margin-bottom:1.25rem;">
-        <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg, #0284c7, #f97316); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.5rem; color:#fff;">S</div>
+        <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg, #0284c7, #f97316); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.5rem; color:#fff;">F</div>
         <div>
-          <h3 style="margin:0; font-size:1.25rem; font-weight:700;">Get Samaki Africa</h3>
+          <h3 style="margin:0; font-size:1.25rem; font-weight:700;">Get FishQuest</h3>
           <p style="margin:2px 0 0; color:#94a3b8; font-size:0.875rem;">Install on Computer (PC/Mac) or Mobile Phone</p>
         </div>
       </div>
@@ -453,7 +495,7 @@
             </div>
             <p style="margin:4px 0 0; font-size:0.8rem; color:#94a3b8;">Direct download for any Android device.</p>
           </div>
-          <a th:href="@{/downloads/SamakiAfrica.apk}" download="SamakiAfrica.apk" style="background:#f97316; color:#fff; text-decoration:none; border-radius:8px; padding:8px 16px; font-weight:700; white-space:nowrap; display:inline-block;">
+          <a th:href="@{/downloads/SamakiAfrica.apk}" download="FishQuest.apk" style="background:#f97316; color:#fff; text-decoration:none; border-radius:8px; padding:8px 16px; font-weight:700; white-space:nowrap; display:inline-block;">
             Download APK
           </a>
         </div>
@@ -507,7 +549,4 @@
     }
   </script>
 </body>
-<section class="container" style="text-align:center; padding: 2rem 1rem 4rem;" th:if="${currentUser == null}">
-  <a th:href="@{/signup}" class="btn btn-orange btn-lg" style="display:inline-block; width:auto; padding: 0.9rem 2.5rem;">Join Marketplace</a>
-</section>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Financial Control Centre – SamakiAfrica Administration</title>
+  <title>Financial Control Centre – FishQuest Administration</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <style>
     .grid-pricing {
@@ -117,7 +117,7 @@
             <path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/>
           </svg>
         </div>
-        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
         <span class="brand-badge" style="background: rgba(249, 115, 22, 0.2); color: #fb923c; border-color: rgba(249,115,22,0.4);">OWNER</span>
       </a>
 
@@ -146,7 +146,7 @@
 
     <!-- Breadcrumb -->
     <div class="financial-breadcrumb">
-      <span>SAMAKIAFRICA</span>
+      <span>FISHQUEST</span>
       <span>&rsaquo;</span>
       <span>ADMINISTRATION</span>
       <span>&rsaquo;</span>
@@ -161,7 +161,7 @@
           <span th:if="${isReadOnlyDev}" class="badge badge-dev">Developer Read-Only Reporting</span>
           <span class="badge badge-ready">Database-Driven Pricing Engine Active</span>
         </div>
-        <h1>SamakiAfrica Platform Revenue & <span class="text-gradient-orange">Financial Management</span></h1>
+        <h1>FishQuest Platform Revenue &amp; <span class="text-gradient-orange">Financial Management</span></h1>
         <p>Confidential platform commissions, subscriptions, promotions, country performance, and operating expenses. Personal user wallets and private chats remain isolated.</p>
       </div>
 
@@ -231,7 +231,7 @@
             <span class="badge badge-owner">Strictly Confidential</span>
             <span class="badge badge-ready">Audit Provenance Active</span>
           </div>
-          <h3>SamakiAfrica Platform Revenue & Net Financial Performance</h3>
+          <h3>FishQuest Platform Revenue &amp; Net Financial Performance</h3>
           <p>Real-time calculation of platform fees, commissions, and operating expenses. Never exposes private user transactions.</p>
         </div>
         <div th:if="${!isReadOnlyDev}">
@@ -292,7 +292,7 @@
 
           <div style="display: flex; gap: 1rem; align-items: center;">
             <div style="text-align: right; border-right: 1px solid var(--glass-border); padding-right: 1.25rem;">
-              <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Gross Revenue Belonging to SamakiAfrica</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Gross Revenue Belonging to FishQuest</div>
               <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-white);" th:text="'KES ' + ${#numbers.formatDecimal(platformFinancials.grossPlatformRevenue, 0, 'COMMA', 2, 'POINT')}">KES 0.00</div>
             </div>
             <div style="text-align: right;">

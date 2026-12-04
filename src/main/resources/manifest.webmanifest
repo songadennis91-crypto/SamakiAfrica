@@ -1,7 +1,7 @@
 {
-  "name": "Samaki Africa",
-  "short_name": "SamakiAfrica",
-  "description": "Pan-African B2B Fish Marketplace - Connecting fishers directly to commercial buyers across Africa.",
+  "name": "FishQuest",
+  "short_name": "FishQuest",
+  "description": "FishQuest - Kenya's Live Fish Marketplace connecting Kenyan fishers, lake cage farmers, and buyers.",
   "start_url": "/",
   "id": "/",
   "display": "standalone",

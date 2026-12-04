@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create Account – SamakiAfrica Pan-African Fish Marketplace</title>
+  <title>Create Account – FishQuest | Kenya's Live Fish Marketplace</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -20,7 +20,7 @@
             <path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/>
           </svg>
         </div>
-        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
         <span class="brand-badge">Join Network</span>
       </a>
 
@@ -36,8 +36,8 @@
     <div class="auth-card" style="max-width: 540px;">
       <div class="auth-header">
         <div style="font-size: 2.75rem; margin-bottom: 0.5rem;">🌊</div>
-        <h2>Join Africa's Fish Network</h2>
-        <p>Connect with artisanal fishers and commercial buyers across 54 African countries</p>
+        <h2>Join Kenya's Fish Network</h2>
+        <p>Connect directly with Kenyan fishers, cage farmers, wholesalers, and cold-chain riders</p>
       </div>
 
       <!-- Error Alert -->
@@ -87,23 +87,24 @@
           <input type="text" th:field="*{fullName}" class="form-input" placeholder="e.g. Captain Juma Omondi or Lakeview Bistro" required>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
           <div class="form-group">
-            <label class="form-label">Phone (WhatsApp) <span class="req">*</span></label>
-            <input type="text" th:field="*{phone}" class="form-input" placeholder="+254 712 345 678" required>
+            <label class="form-label">Phone (WhatsApp, +254) <span class="req">*</span></label>
+            <input type="text" th:field="*{phone}" class="form-input" placeholder="+254712345678" required>
+            <div class="form-helper">Kenya default: +254 · Pricing in KES</div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">African Country <span class="req">*</span></label>
+            <label class="form-label">Country <span class="req">*</span></label>
             <select th:field="*{country}" class="form-select" required>
-              <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name + ' (' + c.region + ')'}"></option>
+              <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name + (c.name == 'Kenya' ? ' (Primary · KES)' : '')}" th:selected="${c.name == 'Kenya'}"></option>
             </select>
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label">Email Address <span class="req">*</span></label>
-          <input type="email" th:field="*{email}" class="form-input" placeholder="e.g. juma@samaki.africa" required>
+          <input type="email" th:field="*{email}" class="form-input" placeholder="e.g. you@email.com" required>
         </div>
 
         <div class="form-group">
@@ -118,7 +119,7 @@
       </form>
 
       <div class="auth-footer">
-        Already registered on SamakiAfrica? 
+        Already registered on FishQuest? 
         <a th:href="@{/login}" style="font-weight: 600; color: var(--accent-cyan);">Sign in here</a>
       </div>
     </div>

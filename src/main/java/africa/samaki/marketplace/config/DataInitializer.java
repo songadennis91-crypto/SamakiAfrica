@@ -3,6 +3,7 @@ package africa.samaki.marketplace.config;
 import africa.samaki.marketplace.model.*;
 import africa.samaki.marketplace.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Component
+@Order(1)
 public class DataInitializer implements CommandLineRunner {
 
     private final UserRepository userRepository;
@@ -150,60 +152,60 @@ public class DataInitializer implements CommandLineRunner {
             userRepository.save(buyer);
 
             // 1. Kenya - Lake Victoria Tilapia
-            createListing(defaultFisher, "Fresh Lake Victoria Tilapia", "Fresh", 500.0, 2, new BigDecimal("380.00"), "KES",
+            createListing(defaultFisher, "Fresh Lake Victoria Tilapia (Ngege)", "Fresh", 500.0, 2, new BigDecimal("380.00"), "KES",
                     "Kenya", "Lake Victoria", "Mbita Point Pier, Homa Bay", ListingStatus.READY,
                     "Ice-packed in insulated cooler containers. M-Pesa or Cash on inspection.",
                     "Prime dawn catch hauled off Rusinga Island deep channels. Clear eyes, firm silver scales, vacuum ice-packed.",
-                    "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80");
+                    null);
 
             // 2. Kenya - Nile Perch Fillet
             createListing(fKenya, "Jumbo Nile Perch Fillet (Mbuta)", "Fresh", 850.0, 1, new BigDecimal("540.00"), "KES",
-                    "Kenya", "Lake Victoria", "Dunga Beach Pier, Kisumu", ListingStatus.CAUGHT,
+                    "Kenya", "Lake Victoria", "Dunga Beach (Kisumu)", ListingStatus.CAUGHT,
                     "Cold-chain refrigerated van delivery to Nairobi and Kisumu. Minimum order 30kg.",
                     "Thick-cut white meat Nile Perch caught in deep benthic channels. High Omega-3 profile, ideal for grilling and frying.",
-                    "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80");
+                    null);
 
-            // 3. Tanzania - Lake Tanganyika Sardines (Kapenta)
+            // 3. Kenya - Sun-Dried Omena
+            createListing(fKenya, "Lake Victoria Sun-Dried Omena", "Dried", 1200.0, 150, new BigDecimal("260.00"), "KES",
+                    "Kenya", "Lake Victoria", "Usenge Beach (Siaya)", ListingStatus.READY,
+                    "Clean 50kg breathable gunny sacks. Ready for dispatch to Nairobi, Nakuru, and Eldoret.",
+                    "Mesh-rack sun-dried Silver Cyprinid (Omena) from Siaya waters. Clean, sand-free, and thoroughly sorted.",
+                    null);
+
+            // 4. Kenya - Lake Turkana Tilapia & Perch
+            createListing(defaultFisher, "Lake Turkana Tilapia & Fillet", "Fresh", 450.0, 2, new BigDecimal("340.00"), "KES",
+                    "Kenya", "Lake Turkana", "Kalokol Pier (Turkana)", ListingStatus.READY,
+                    "Chilled transport from Kalokol cold hub toward Kitale and Eldoret.",
+                    "Freshly landed Lake Turkana harvest, chilled immediately at Kalokol beach landing.",
+                    null);
+
+            // 5. Kenya - Mombasa Kingfish (Nguru)
+            createListing(defaultFisher, "Kenyan Coastal Kingfish (Nguru Steaks)", "Fresh", 340.0, 1, new BigDecimal("720.00"), "KES",
+                    "Kenya", "Indian Ocean", "Old Port Mombasa (Mombasa)", ListingStatus.READY,
+                    "Ice slurry boxes at Old Port Mombasa. Same-day coastal hotel or overnight Nairobi bus cold box.",
+                    "Freshly landed Kenyan Kingfish (Nguru) off Mombasa coastal reef channels.",
+                    null);
+
+            // 6. Kenya - Sagana Aquaculture Cage Catfish & Tilapia
+            createListing(fKenya, "Sagana Farmed African Catfish (Kamongo)", "Fresh", 400.0, 1, new BigDecimal("420.00"), "KES",
+                    "Kenya", "Aquaculture Cages & Ponds", "Sagana Aquaculture Hub (Kirinyaga)", ListingStatus.READY,
+                    "Live pond pickup or fresh gutted crates for Nairobi & Mt. Kenya hotels.",
+                    "Clean, aerated pond-raised Clarias catfish harvested to order in Kirinyaga County.",
+                    null);
+
+            // 7. Kenya - Indian Ocean Red Snapper
+            createListing(defaultFisher, "Indian Ocean Red Snapper (Changu)", "Fresh", 280.0, 1, new BigDecimal("690.00"), "KES",
+                    "Kenya", "Indian Ocean", "Malindi Old Port (Kilifi)", ListingStatus.READY,
+                    "Chilled seawater slurry containers. Air freight to Wilson Airport, Nairobi or coastal collection at Malindi jetty.",
+                    "Line-caught wild Red Snapper from outer coral drop-offs of the Malindi marine shelf. Vivid red sheen, prized by coastal hotels.",
+                    null);
+
+            // 8. Tanzania - Cross-border East African Regional Batch (Secondary)
             createListing(fTanzania, "Lake Tanganyika Sardines (Kapenta / Ndakala)", "Dried", 1400.0, 120, new BigDecimal("220.00"), "KES",
                     "Tanzania", "Lake Tanganyika", "Kigoma Port Pier", ListingStatus.READY,
                     "Moisture-sealed 25kg sacks. East African cross-border transit documents ready.",
-                    "Clean, mesh-rack sun-dried Kapenta from the pristine deep waters of Lake Tanganyika. 100% sand-free and crisp.",
-                    "https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?auto=format&fit=crop&w=800&q=80");
-
-            // 4. Nigeria - Gulf of Guinea Tiger Prawns
-            createListing(fNigeria, "Atlantic Giant Tiger Prawns", "Fresh", 320.0, 15, new BigDecimal("1250.00"), "KES",
-                    "Nigeria", "Gulf of Guinea (Atlantic Ocean)", "Victoria Island Fishery Wharf, Lagos", ListingStatus.READY,
-                    "Flash-chilled in flake-ice seawater. Same-day delivery to Lagos, Abuja and international air freight.",
-                    "Wild-caught jumbo oceanic tiger prawns harvested from the outer continental shelf of the Gulf of Guinea. Sweet, firm, succulent meat.",
-                    "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=800&q=80");
-
-            // 5. Senegal - Thiof (White Grouper)
-            createListing(fSenegal, "Senegalese Thiof (White Grouper)", "Fresh", 420.0, 1, new BigDecimal("750.00"), "KES",
-                    "Senegal", "Atlantic Ocean", "Soumbédioune Beach, Dakar", ListingStatus.READY,
-                    "Seawater slurry boxes. Air freight and coastal cold-truck delivery ready.",
-                    "National culinary pride of Senegal. Premium line-caught white grouper (Epinephelus aeneus) from the Atlantic shelf. Delicate white flakes, exceptional taste.",
-                    "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=800&q=80");
-
-            // 6. Egypt - Mediterranean Sea Bass
-            createListing(fEgypt, "Mediterranean Sea Bass (Qarous)", "Fresh", 600.0, 2, new BigDecimal("680.00"), "KES",
-                    "Egypt", "Mediterranean Sea", "Anfoushi Fishing Port, Alexandria", ListingStatus.READY,
-                    "Blast-chilled at 0C in insulated export crates. Direct wholesale dispatch.",
-                    "Wild Mediterranean sea bass caught along the Alexandria coastal shelf. Silvery skin, firm texture, prized across North African and Mediterranean culinary markets.",
-                    "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80");
-
-            // 7. South Africa - Cape Hake
-            createListing(fSA, "Cape Hake (Merluccius capensis)", "Frozen", 950.0, 1, new BigDecimal("490.00"), "KES",
-                    "South Africa", "Atlantic Ocean (Benguela Current)", "Cape Town Harbour", ListingStatus.READY,
-                    "Blast frozen at -25C at sea. Export documentation and HACCP certified.",
-                    "Deep-sea wild harvest from the cold, nutrient-rich Benguela upwelling system off the Cape of Good Hope. Lean, flaky white fish.",
-                    "https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=800&q=80");
-
-            // 8. Kenya - Indian Ocean Red Snapper
-            createListing(defaultFisher, "Indian Ocean Red Snapper", "Fresh", 280.0, 1, new BigDecimal("690.00"), "KES",
-                    "Kenya", "Indian Ocean", "Malindi Old Port, Kilifi", ListingStatus.READY,
-                    "Chilled seawater slurry containers. Air freight to Wilson Airport, Nairobi or coastal collection at Malindi jetty.",
-                    "Line-caught wild Red Snapper from outer coral drop-offs of the Malindi marine shelf. Vivid red sheen, prized by luxury coastal resorts.",
-                    "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=800&q=80");
+                    "Clean, mesh-rack sun-dried Kapenta from Lake Tanganyika for regional East African wholesale buyers.",
+                    null);
         }
 
         // 3. Seed Subscription Packages idempotently (preserves any existing production plans)

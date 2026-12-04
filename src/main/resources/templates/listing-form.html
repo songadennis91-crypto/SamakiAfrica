@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title th:text="${isEdit ? 'Edit Catch – SamakiAfrica' : 'Post a Catch – SamakiAfrica'}">Post a Catch – SamakiAfrica</title>
+  <title th:text="${isEdit ? 'Edit Catch – FishQuest' : 'Post a Catch – FishQuest | Kenya Fish Marketplace'}">Post a Catch – FishQuest</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -20,8 +20,8 @@
             <path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/>
           </svg>
         </div>
-        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
-        <span class="brand-badge" th:text="${isEdit ? 'Update Catch' : 'Pan-African Fleet'}">Pan-African Fleet</span>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span class="brand-badge" th:text="${isEdit ? 'Update Catch' : 'Kenya Fleet &amp; Farms'}">Kenya Fleet &amp; Farms</span>
       </a>
 
       <div class="nav-actions">
@@ -39,8 +39,8 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
         Back to My Catches
       </a>
-      <h1 th:text="${isEdit ? 'Update Catch Listing' : 'Post a New Catch (All African Basins)'}">Post a New Catch</h1>
-      <p>Log artisanal, cooperative or commercial catches across Africa's lakes, rivers, and coastal oceans.</p>
+      <h1 th:text="${isEdit ? 'Update Catch Listing' : 'Post a New Catch (Kenya Lakes, Coast &amp; Farms)'}">Post a New Catch</h1>
+      <p>Log artisanal, cooperative, or aquaculture cage/pond harvests across Kenya's lakes, Indian Ocean beaches, rivers, and counties.</p>
     </div>
 
     <!-- Error Alert -->
@@ -71,21 +71,21 @@
 
         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
           <div class="form-group">
-            <label class="form-label">Fish Specie / Product Name <span class="req">*</span></label>
-            <input type="text" th:field="*{fishType}" id="fishTypeInput" list="speciesList" class="form-input" placeholder="e.g. Nile Tilapia, Nile Perch, Red Snapper, Kapenta, Tiger Prawns, Thiof..." required>
+            <label class="form-label">Fish Species / Product Name <span class="req">*</span></label>
+            <input type="text" th:field="*{fishType}" id="fishTypeInput" list="speciesList" class="form-input" placeholder="e.g. Nile Tilapia (Ngege), Nile Perch (Mbuta), Omena, Red Snapper, Kingfish..." required>
             <datalist id="speciesList">
-              <option value="Fresh Lake Victoria Tilapia">
-              <option value="Jumbo Nile Perch Fillet">
-              <option value="Indian Ocean Red Snapper">
-              <option value="Lake Tanganyika Sardines (Kapenta)">
-              <option value="Atlantic Giant Tiger Prawns">
-              <option value="Senegalese Thiof (White Grouper)">
-              <option value="Cape Hake (Merluccius capensis)">
-              <option value="Mediterranean Sea Bass">
-              <option value="African Catfish (Clarias / Kamongo)">
-              <option value="Yellowfin Tuna Steaks">
-              <option value="Sun-Dried Omena / Dagaa">
-              <option value="Lake Malawi Chambo">
+              <option value="Fresh Lake Victoria Tilapia (Ngege)">
+              <option value="Jumbo Nile Perch Fillet (Mbuta)">
+              <option value="Lake Victoria Sun-Dried Omena">
+              <option value="Indian Ocean Red Snapper (Changu)">
+              <option value="Kenyan Coastal Kingfish (Nguru)">
+              <option value="Yellowfin Tuna Steaks (Jodari)">
+              <option value="African Catfish (Kamongo / Clarias)">
+              <option value="Coastal Tiger Prawns &amp; Mud Crab">
+              <option value="Spiny Lobster (Lamu / Shimoni)">
+              <option value="Farmed Cage Tilapia (Sagana / Kisumu)">
+              <option value="Highland Rainbow Trout (Nyeri / Kirinyaga)">
+              <option value="Lake Turkana Tilapia &amp; Perch">
             </datalist>
           </div>
 
@@ -168,19 +168,19 @@
           <span id="calculatedTotal" style="font-size: 1.25rem; font-weight: 800; font-family: 'Outfit', sans-serif; color: var(--accent-orange);">0.00 KES</span>
         </div>
 
-        <!-- Section 3: Pan-African Country & Fishing Grounds -->
+        <!-- Section 3: Kenyan Fishing Grounds & Location -->
         <h3 style="margin: 2rem 0 1.25rem; color: var(--text-cyan); display: flex; align-items: center; gap: 0.5rem;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-          3. African Country, Fishing Ground & Landing Pier
+          3. Location, Fishing Ground &amp; Landing Beach
         </h3>
 
-        <!-- Country Select (All African Countries) -->
+        <!-- Country Select (Kenya Primary) -->
         <div class="form-group">
-          <label class="form-label">African Country <span class="req">*</span></label>
+          <label class="form-label">Country / Market <span class="req">*</span></label>
           <select th:field="*{country}" id="countrySelect" class="form-select" onchange="onCountryChange()" required>
-            <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name + ' (' + c.region + ')'}" th:selected="${c.name == listing.country}"></option>
+            <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name + (c.name == 'Kenya' ? ' (Primary Market)' : ' (' + c.region + ')')}" th:selected="${c.name == listing.country}"></option>
           </select>
-          <div class="form-helper">Select any country across East, West, North, Southern or Central Africa.</div>
+          <div class="form-helper">Defaults to Kenya (KES). Select your Kenyan fishing ground &amp; landing beach/county below, or switch for regional trade.</div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
@@ -218,24 +218,24 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Catch Photo (Upload File or Paste URL)</label>
+          <label class="form-label">Actual Catch Photograph (Upload Photo from Camera/Gallery or Paste URL)</label>
           <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
-            <input type="url" th:field="*{imageUrl}" id="imageUrlInput" class="form-input" style="flex: 1;" placeholder="https://... or upload below">
+            <input type="text" th:field="*{imageUrl}" id="imageUrlInput" class="form-input" style="flex: 1;" placeholder="Upload actual batch photo -> or paste verified photo URL">
             <label class="btn btn-blue btn-sm" style="cursor: pointer;">
-              📷 Upload Photo
-              <input type="file" accept="image/*" style="display: none;" onchange="uploadListingMedia(this, 'imageUrlInput', 'imgUploadStatus')">
+              📷 Upload Batch Photo
+              <input type="file" accept="image/*" capture="environment" style="display: none;" onchange="uploadListingMedia(this, 'imageUrlInput', 'imgUploadStatus')">
             </label>
           </div>
-          <div id="imgUploadStatus" class="form-helper">Upload a fresh photo of your fish catch or leave blank for a species photo.</div>
+          <div id="imgUploadStatus" class="form-helper">Please upload an actual photograph of your fish batch (no stock/AI photos).</div>
         </div>
 
         <div class="form-group">
           <label class="form-label">Catch / Cage Video (Upload File or Paste Link)</label>
           <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
-            <input type="url" th:field="*{videoUrl}" id="videoUrlInput" class="form-input" style="flex: 1;" placeholder="https://... or upload mp4/webm">
+            <input type="text" th:field="*{videoUrl}" id="videoUrlInput" class="form-input" style="flex: 1;" placeholder="Upload mp4/webm -> or paste video link">
             <label class="btn btn-glass btn-sm" style="cursor: pointer;">
               🎥 Upload Video
-              <input type="file" accept="video/*" style="display: none;" onchange="uploadListingMedia(this, 'videoUrlInput', 'vidUploadStatus')">
+              <input type="file" accept="video/*" capture="camcorder" style="display: none;" onchange="uploadListingMedia(this, 'videoUrlInput', 'vidUploadStatus')">
             </label>
           </div>
           <div id="vidUploadStatus" class="form-helper">Provide live video proof of your pond, cage nets or deck haul to attract wholesale buyers.</div>
@@ -252,8 +252,8 @@
         </div>
 
         <div style="display: flex; gap: 1rem; margin-top: 2.5rem;">
-          <button type="submit" class="btn btn-orange btn-lg" style="flex: 2;" th:text="${isEdit ? 'Save Catch Changes' : 'Publish Catch to Pan-African Marketplace'}">
-            Publish Catch to Pan-African Marketplace
+          <button type="submit" class="btn btn-orange btn-lg" style="flex: 2;" th:text="${isEdit ? 'Save Catch Changes' : 'Publish Catch to Kenya Marketplace'}">
+            Publish Catch to Kenya Marketplace
           </button>
           <a th:href="@{/my-listings}" class="btn btn-glass btn-lg" style="flex: 1;">Cancel</a>
         </div>
@@ -349,7 +349,7 @@
         const res = await fetch('/media/upload', { method: 'POST', body: formData, headers });
         const data = await res.json();
         if (res.ok && data.url) {
-          document.getElementById(targetInputId).value = window.location.origin + data.url;
+          document.getElementById(targetInputId).value = data.url;
           statusEl.innerText = 'Uploaded successfully: ' + file.name;
         } else {
           statusEl.innerText = 'Upload failed: ' + (data.error || 'Unknown error');

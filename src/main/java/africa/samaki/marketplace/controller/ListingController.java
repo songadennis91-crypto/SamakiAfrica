@@ -115,6 +115,10 @@ public class ListingController {
         model.addAttribute("totalCount", listings.size());
         model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
         model.addAttribute("majorBasins", AfricanFisheries.getMajorBasins());
+        model.addAttribute("kenyaBasins", AfricanFisheries.getKenyaBasins());
+        model.addAttribute("kenyaLandingHubs", AfricanFisheries.getKenyaLandingHubs());
+        model.addAttribute("kenyaCatalogue", AfricanFisheries.getKenyaFishCatalogue());
+        model.addAttribute("isKenyaSelected", "Kenya".equalsIgnoreCase(country));
 
         if (principal != null) {
             userRepository.findByEmail(principal.getName()).ifPresent(u -> {

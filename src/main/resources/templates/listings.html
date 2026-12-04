@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pan-African Fish Marketplace – SamakiAfrica</title>
+  <title>FishQuest - Kenya's Live Fish Marketplace</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -20,8 +20,8 @@
             <path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/>
           </svg>
         </div>
-        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
-        <span class="brand-badge">Fresh Catch</span>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span class="brand-badge">Kenya Market</span>
       </a>
 
       
@@ -57,10 +57,11 @@
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
       <div>
         <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.35rem;">
-          <a th:href="@{/}" style="color: var(--text-secondary);">Home</a> / <span style="color: var(--text-cyan);">Pan-African Marketplace</span>
+          <a th:href="@{/}" style="color: var(--text-secondary);">Home</a> / <span style="color: var(--text-cyan);" th:text="${isKenyaSelected ? 'Kenya Fish Marketplace' : (selectedCountry == 'ALL' ? 'All Markets' : selectedCountry + ' Fish Marketplace')}">Kenya Fish Marketplace</span>
         </div>
-        <h1>Kenya Live Fish Marketplace</h1>
-        <p>Procure verified seafood from Kenya's lakes and Indian Ocean Coast. Use the country filter to browse other African nations.</p>
+        <h1 th:text="${isKenyaSelected ? 'Kenya Live Fish Marketplace' : (selectedCountry == 'ALL' ? 'All Regional Fish Markets' : selectedCountry + ' Live Fish Marketplace')}">Kenya Live Fish Marketplace</h1>
+        <p th:if="${isKenyaSelected}">Procure verified fresh &amp; dried catches from Lake Victoria, Kenya's Indian Ocean Coast, Lake Turkana, Rift Valley lakes, and certified aquaculture farms.</p>
+        <p th:if="${!isKenyaSelected}">Browsing secondary regional listings. <a th:href="@{/listings(country='Kenya')}" style="color: var(--accent-cyan); font-weight: 600;">Switch back to Kenya Primary Market &rarr;</a></p>
       </div>
       <div>
         <a th:href="@{/listings/new}" class="btn btn-orange">
@@ -75,23 +76,26 @@
       <form th:action="@{/listings}" method="get" class="filter-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end;">
         
         <div class="filter-group">
-          <label class="filter-label">Keyword Search</label>
-          <input type="text" name="q" class="form-input" th:value="${q}" placeholder="Species, lake, ocean, pier, country...">
+          <label class="filter-label">Keyword / County / Beach</label>
+          <input type="text" name="q" class="form-input" th:value="${q}" placeholder="e.g. Tilapia, Mbuta, Omena, Kisumu, Mbita, Mombasa...">
         </div>
 
         <div class="filter-group">
-          <label class="filter-label">African Country</label>
+          <label class="filter-label">Country</label>
           <select name="country" class="form-select">
-            <option value="ALL" th:selected="${selectedCountry == null or selectedCountry == 'ALL'}">All African Countries</option>
-            <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name}" th:selected="${selectedCountry == c.name}"></option>
+            <option value="Kenya" th:selected="${selectedCountry == null or selectedCountry == 'Kenya'}">🇰🇪 Kenya (Primary · KES)</option>
+            <option value="ALL" th:selected="${selectedCountry == 'ALL'}">All Countries</option>
+            <optgroup label="Other Countries">
+              <option th:each="c : ${africanCountries}" th:if="${c.name != 'Kenya'}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name}" th:selected="${selectedCountry == c.name}"></option>
+            </optgroup>
           </select>
         </div>
 
         <div class="filter-group">
-          <label class="filter-label">Fishing Ground / Basin</label>
+          <label class="filter-label" th:text="${isKenyaSelected ? 'Kenyan Waters / Fishery' : 'Fishing Ground / Basin'}">Kenyan Waters / Fishery</label>
           <select name="fishingGround" class="form-select">
-            <option value="ALL" th:selected="${selectedGround == null or selectedGround == 'ALL'}">All Fishing Grounds</option>
-            <option th:each="b : ${majorBasins}" th:value="${b}" th:text="${b}" th:selected="${selectedGround == b}"></option>
+            <option value="ALL" th:selected="${selectedGround == null or selectedGround == 'ALL'}" th:text="${isKenyaSelected ? 'All Kenyan Waters' : 'All Fishing Grounds'}">All Kenyan Waters</option>
+            <option th:each="b : ${isKenyaSelected ? kenyaBasins : majorBasins}" th:value="${b}" th:text="${b}" th:selected="${selectedGround == b}"></option>
           </select>
         </div>
 
@@ -147,25 +151,33 @@
         </div>
       </form>
 
-      <!-- Pan-African Basin Quick Filter Pills -->
+      <!-- Kenyan Waters & Species Quick Filter Pills -->
       <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.25rem; flex-wrap: wrap;">
-        <span style="font-size: 0.775rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Major Waters:</span>
-        <a th:href="@{/listings(fishingGround='Lake Victoria')}" class="badge badge-caught">Lake Victoria</a>
-        <a th:href="@{/listings(fishingGround='Indian Ocean')}" class="badge badge-caught">Indian Ocean</a>
-        <a th:href="@{/listings(fishingGround='Gulf of Guinea')}" class="badge badge-caught">Gulf of Guinea (Atlantic)</a>
-        <a th:href="@{/listings(fishingGround='Lake Tanganyika')}" class="badge badge-caught">Lake Tanganyika</a>
-        <a th:href="@{/listings(fishingGround='Benguela')}" class="badge badge-caught">Benguela Current</a>
-        <a th:href="@{/listings(fishingGround='Mediterranean')}" class="badge badge-caught">Mediterranean Sea</a>
-        <a th:href="@{/listings(fishingGround='Red Sea')}" class="badge badge-caught">Red Sea</a>
-        <a th:href="@{/listings(fishingGround='Lake Malawi')}" class="badge badge-caught">Lake Malawi</a>
-        <a th:href="@{/listings}" class="badge badge-ready">Reset Filters</a>
+        <span style="font-size: 0.775rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Kenyan Waters:</span>
+        <a th:each="b : ${kenyaBasins}" th:href="@{/listings(country='Kenya', fishingGround=${b})}" class="badge badge-caught" th:text="${b}">Lake Victoria</a>
+        <a th:href="@{/listings(country='Kenya')}" class="badge badge-ready">All Kenya</a>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.65rem; flex-wrap: wrap;">
+        <span style="font-size: 0.775rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Kenyan Species &amp; Hubs:</span>
+        <a th:href="@{/listings(country='Kenya', fishType='Tilapia')}" class="badge badge-default">Tilapia (Ngege)</a>
+        <a th:href="@{/listings(country='Kenya', fishType='Perch')}" class="badge badge-default">Nile Perch (Mbuta)</a>
+        <a th:href="@{/listings(country='Kenya', fishType='Omena')}" class="badge badge-default">Omena</a>
+        <a th:href="@{/listings(country='Kenya', fishType='Snapper')}" class="badge badge-default">Red Snapper</a>
+        <a th:href="@{/listings(country='Kenya', fishType='Tuna')}" class="badge badge-default">Tuna / Kingfish</a>
+        <a th:href="@{/listings(country='Kenya', fishType='Catfish')}" class="badge badge-default">Catfish (Kamongo)</a>
+        <a th:href="@{/listings(country='Kenya', q='Kisumu')}" class="badge badge-default">Kisumu / Dunga</a>
+        <a th:href="@{/listings(country='Kenya', q='Mbita')}" class="badge badge-default">Mbita / Homa Bay</a>
+        <a th:href="@{/listings(country='Kenya', q='Mombasa')}" class="badge badge-default">Mombasa Coast</a>
+        <a th:href="@{/listings(country='Kenya', q='Malindi')}" class="badge badge-default">Malindi / Kilifi</a>
+        <a th:href="@{/listings(country='Kenya', q='Kalokol')}" class="badge badge-default">Kalokol (Turkana)</a>
       </div>
     </div>
 
     <!-- Active Results Meta -->
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem;">
       <p style="font-size: 0.95rem; color: var(--text-secondary);">
-        Found <b style="color: var(--accent-cyan);" th:text="${totalCount}">0</b> verified African batches ready for procurement
+        Found <b style="color: var(--accent-cyan);" th:text="${totalCount}">0</b> verified
+        <span th:text="${isKenyaSelected ? 'Kenyan catches' : 'batches'}">Kenyan catches</span> ready for procurement
       </p>
       <div style="display: flex; gap: 0.5rem; align-items: center;">
         <span style="font-size: 0.8rem; color: var(--text-muted);">Sort by:</span>
@@ -190,7 +202,12 @@
     <div th:if="${!#lists.isEmpty(listings)}" class="grid grid-3">
       <div class="fish-card" th:each="l : ${listings}">
         <div class="fish-card-media">
-          <img th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" class="fish-card-img" loading="lazy">
+          <img th:if="${l.hasRealPhoto()}" th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" class="fish-card-img" loading="lazy">
+          <div th:if="${!l.hasRealPhoto()}" class="photo-pending-box">
+            <span style="font-size: 2rem;">🐟</span>
+            <b style="color: var(--text-white); font-size: 0.9rem;" th:text="${l.fishType}">Tilapia</b>
+            <span style="font-size: 0.75rem; color: var(--text-cyan);">Actual Batch Photo Pending</span>
+          </div>
           <div class="fish-card-overlay"></div>
           <div class="fish-badge-status">
             <span class="badge" th:classappend="${l.getStatusBadgeClass()}" th:text="${l.getStatusLabel()}">Ready</span>
@@ -251,7 +268,7 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-bottom" style="border-top: 0; padding-top: 0;">
-        <div>&copy; 2026 SamakiAfrica – African Seafood Marketplace. All rights reserved.</div>
+        <div>&copy; 2026 FishQuest Kenya. Kenya Fish Network. All rights reserved.</div>
         <div style="display: flex; gap: 1.5rem;">
           <a th:href="@{/}">Home</a>
           <a th:href="@{/listings}">Marketplace</a>

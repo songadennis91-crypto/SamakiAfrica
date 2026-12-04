@@ -39,9 +39,49 @@ public class AfricanFisheries {
     static {
         // ================= EAST AFRICA =================
         add("Kenya", "KE", "\uD83C\uDDF0\uD83C\uDDEA", "East Africa",
-                List.of("Lake Victoria", "Indian Ocean", "Lake Turkana", "Lake Naivasha", "Lake Baringo"),
-                List.of("Mbita Point Pier", "Dunga Beach (Kisumu)", "Malindi Old Port", "Old Port Mombasa", "Shimoni Jetty", "Kalokol Pier", "Lamu Jetty"),
-                List.of("Nile Tilapia", "Nile Perch (Mbuta)", "Red Snapper", "African Catfish", "Omena / Dagaa", "Yellowfin Tuna", "Kingfish"));
+                List.of(
+                        "Lake Victoria",
+                        "Indian Ocean",
+                        "Lake Turkana",
+                        "Lake Naivasha",
+                        "Lake Baringo",
+                        "Tana River & Hydro Dams",
+                        "Aquaculture Cages & Ponds"
+                ),
+                List.of(
+                        "Dunga Beach (Kisumu)",
+                        "Mbita Point Pier (Homa Bay)",
+                        "Sindo Landing Beach (Homa Bay)",
+                        "Usenge Beach (Siaya)",
+                        "Luanda Kotieno (Siaya)",
+                        "Port Victoria (Busia)",
+                        "Muhuru Bay (Migori)",
+                        "Old Port Mombasa (Mombasa)",
+                        "Malindi Old Port (Kilifi)",
+                        "Kilifi Creek Landing (Kilifi)",
+                        "Watamu Jetty (Kilifi)",
+                        "Shimoni Jetty (Kwale)",
+                        "Lamu Jetty (Lamu)",
+                        "Kipini Landing Beach (Tana River)",
+                        "Kalokol Pier (Turkana)",
+                        "Loiyangalani (Turkana)",
+                        "Kamere Beach (Naivasha)",
+                        "Kampi ya Samaki (Baringo)",
+                        "Masinga Dam Pier (Embu)",
+                        "Sagana Aquaculture Hub (Kirinyaga)"
+                ),
+                List.of(
+                        "Nile Tilapia (Ngege)",
+                        "Nile Perch (Mbuta)",
+                        "Omena (Silver Cyprinid)",
+                        "Indian Ocean Red Snapper",
+                        "African Catfish (Kamongo)",
+                        "Yellowfin Tuna",
+                        "Kingfish (Nguru)",
+                        "Tiger Prawns & Crabs",
+                        "Spiny Lobster",
+                        "Rainbow Trout"
+                ));
 
         add("Tanzania", "TZ", "\uD83C\uDDF9\uD83C\uDDFF", "East Africa",
                 List.of("Lake Victoria", "Lake Tanganyika", "Lake Nyasa (Malawi)", "Indian Ocean", "Zanzibar Channel", "Mafia Island Waters"),
@@ -340,17 +380,77 @@ public class AfricanFisheries {
     public static List<String> getMajorBasins() {
         return List.of(
                 "Lake Victoria",
-                "Western Indian Ocean",
-                "Atlantic Ocean (Gulf of Guinea)",
+                "Indian Ocean",
+                "Lake Turkana",
+                "Lake Naivasha",
+                "Lake Baringo",
+                "Tana River & Hydro Dams",
+                "Aquaculture Cages & Ponds",
                 "Lake Tanganyika",
+                "Atlantic Ocean (Gulf of Guinea)",
                 "Atlantic Ocean (Benguela Current)",
                 "Mediterranean Sea",
-                "Lake Malawi / Nyasa",
-                "Red Sea",
-                "Lake Turkana",
-                "Lake Chad",
-                "Lake Volta",
-                "Lake Kariba"
+                "Red Sea"
+        );
+    }
+
+    public static List<String> getKenyaBasins() {
+        CountryData kenya = getCountry("Kenya");
+        return kenya != null ? kenya.getFishingGrounds() : List.of(
+                "Lake Victoria", "Indian Ocean", "Lake Turkana", "Lake Naivasha", "Lake Baringo"
+        );
+    }
+
+    public static List<String> getKenyaLandingHubs() {
+        return List.of(
+                "Dunga Beach",
+                "Mbita",
+                "Homa Bay",
+                "Usenge",
+                "Port Victoria",
+                "Mombasa",
+                "Malindi",
+                "Kilifi",
+                "Shimoni",
+                "Lamu",
+                "Kalokol",
+                "Naivasha",
+                "Sagana"
+        );
+    }
+
+    public static class KenyaSpeciesItem {
+        private final String name;
+        private final String localName;
+        private final String filterKeyword;
+        private final String waters;
+        private final String summary;
+
+        public KenyaSpeciesItem(String name, String localName, String filterKeyword, String waters, String summary) {
+            this.name = name;
+            this.localName = localName;
+            this.filterKeyword = filterKeyword;
+            this.waters = waters;
+            this.summary = summary;
+        }
+
+        public String getName() { return name; }
+        public String getLocalName() { return localName; }
+        public String getFilterKeyword() { return filterKeyword; }
+        public String getWaters() { return waters; }
+        public String getSummary() { return summary; }
+    }
+
+    public static List<KenyaSpeciesItem> getKenyaFishCatalogue() {
+        return List.of(
+                new KenyaSpeciesItem("Nile Tilapia", "Ngege", "Tilapia", "Lake Victoria, Naivasha, Turkana & Cage Farms", "Whole fresh, gutted & scaled, and lake-cage harvested tilapia."),
+                new KenyaSpeciesItem("Nile Perch", "Mbuta", "Perch", "Lake Victoria (Kisumu, Mbita, Homa Bay) & Lake Turkana", "Jumbo whole fish and thick white-meat fillets ready for cold-chain transit."),
+                new KenyaSpeciesItem("Silver Cyprinid", "Omena / Dagaa", "Omena", "Lake Victoria (Usenge, Mbita, Muhuru Bay, Sindo)", "Sun-dried rack-cured and sand-free Omena in wholesale sacks."),
+                new KenyaSpeciesItem("Red Snapper & Reef Fish", "Changu / Tafi", "Snapper", "Kenyan Indian Ocean (Mombasa, Malindi, Kilifi, Shimoni, Lamu)", "Line-caught coastal red snapper, rabbitfish, and grouper from coral reefs."),
+                new KenyaSpeciesItem("Yellowfin Tuna & Kingfish", "Jodari / Nguru", "Tuna", "Deep-Sea Kenya Coast (Malindi, Watamu, Shimoni, Lamu)", "Offshore pelagic steaks and whole fish for hotels, exporters, and wholesalers."),
+                new KenyaSpeciesItem("African Catfish", "Kamongo / Clarias", "Catfish", "Lake Victoria, Tana Basin & Kenyan Fish Ponds", "Live, fresh, and smoked mudfish & catfish from capture and pond farms."),
+                new KenyaSpeciesItem("Coastal Prawns, Crab & Lobster", "Kamba / Kaa", "Prawn", "Kilifi Creek, Lamu Archipelago, Malindi & Shimoni", "Fresh estuarine tiger prawns, mud crabs, and spiny lobster."),
+                new KenyaSpeciesItem("Farmed Cage Tilapia & Trout", "Cage & Highland Fish", "Trout", "Nyeri, Kirinyaga, Sagana, Kisumu & Siaya Cages", "Traceable aquaculture harvests directly from certified fish cages and ponds.")
         );
     }
 

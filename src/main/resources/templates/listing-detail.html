@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title th:text="${listing.fishType + ' – SamakiAfrica Marketplace'}">Catch Details – SamakiAfrica</title>
+  <title th:text="${listing.fishType + ' – FishQuest | Kenya Fish Marketplace'}">Catch Details – FishQuest</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -20,7 +20,7 @@
             <path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/>
           </svg>
         </div>
-        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
         <span class="brand-badge">Catch Spec</span>
       </a>
 
@@ -66,7 +66,12 @@
       <!-- Left Column: Visuals & Specifications -->
       <div>
         <div class="product-gallery">
-          <img th:src="${listing.getEffectiveImageUrl()}" th:alt="${listing.fishType}">
+          <img th:if="${listing.hasRealPhoto()}" th:src="${listing.getEffectiveImageUrl()}" th:alt="${listing.fishType}">
+          <div th:if="${!listing.hasRealPhoto()}" class="photo-pending-box" style="min-height: 360px;">
+            <span style="font-size: 3.5rem;">🐟</span>
+            <b style="color: var(--text-white); font-size: 1.15rem;" th:text="${listing.fishType}">Tilapia</b>
+            <span style="font-size: 0.85rem; color: var(--text-cyan);">Seller has not uploaded a batch photograph yet — use Private Chat to request live photo/video</span>
+          </div>
           <div class="product-gallery-overlay"></div>
           <div style="position: absolute; top: 1.5rem; left: 1.5rem; z-index: 2;">
             <span class="badge" th:classappend="${listing.getStatusBadgeClass()}" style="font-size: 0.9rem; padding: 0.4rem 1rem;" th:text="${listing.getStatusLabel()}">Ready for Pickup</span>
@@ -145,7 +150,11 @@
           <div class="grid grid-3">
             <div class="fish-card" th:each="r : ${relatedListings}">
               <div class="fish-card-media" style="height: 140px;">
-                <img th:src="${r.getEffectiveImageUrl()}" th:alt="${r.fishType}" class="fish-card-img">
+                <img th:if="${r.hasRealPhoto()}" th:src="${r.getEffectiveImageUrl()}" th:alt="${r.fishType}" class="fish-card-img">
+                <div th:if="${!r.hasRealPhoto()}" class="photo-pending-box" style="min-height: 140px;">
+                  <span style="font-size: 1.5rem;">🐟</span>
+                  <span style="font-size: 0.75rem; color: var(--text-cyan);">Photo Pending</span>
+                </div>
                 <div class="fish-card-overlay"></div>
                 <div class="fish-badge-status">
                   <span class="badge" th:classappend="${r.getStatusBadgeClass()}" style="font-size: 0.65rem;" th:text="${r.status}">Ready</span>
@@ -189,7 +198,7 @@
           <div style="padding: 0.85rem; background: rgba(8, 15, 32, 0.6); border-radius: var(--radius-md); border: 1px solid rgba(255, 255, 255, 0.05); margin-bottom: 1.5rem; font-size: 0.85rem; color: var(--text-secondary);">
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; color: var(--text-primary); font-weight: 600;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-              <span>Samaki Direct Trade Protection</span>
+              <span>FishQuest Direct Trade Protection</span>
             </div>
             Batch inspection upon arrival. Verified seller identity and dock provenance guarantee.
           </div>
@@ -212,7 +221,7 @@
             </a>
 
             <!-- Direct WhatsApp link -->
-            <a th:href="'https://wa.me/' + ${#strings.replace(#strings.replace(listing.fisher.phone, '+', ''), ' ', '')} + '?text=Hello%20' + ${#strings.replace(listing.fisher.fullName, ' ', '%20')} + ',%20I%20saw%20your%20listing%20for%20' + ${#strings.replace(listing.fishType, ' ', '%20')} + '%20(' + ${listing.quantityKg} + 'kg)%20on%20SamakiAfrica.%20Is%20it%20still%20available?'"
+            <a th:href="'https://wa.me/' + ${#strings.replace(#strings.replace(listing.fisher.phone, '+', ''), ' ', '')} + '?text=Hello%20' + ${#strings.replace(listing.fisher.fullName, ' ', '%20')} + ',%20I%20saw%20your%20listing%20for%20' + ${#strings.replace(listing.fishType, ' ', '%20')} + '%20(' + ${listing.quantityKg} + 'kg)%20on%20FishQuest.%20Is%20it%20still%20available?'"
                target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-block">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
               Chat on WhatsApp
@@ -320,7 +329,7 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-bottom" style="border-top: 0; padding-top: 0;">
-        <div>&copy; 2026 SamakiAfrica Technologies Ltd. High-Tech Fish Exchange.</div>
+        <div>&copy; 2026 FishQuest Kenya. Kenya Fish Network.</div>
         <div style="display: flex; gap: 1.5rem;">
           <a th:href="@{/listings}">All Catches</a>
           <a th:href="@{/}">Homepage</a>

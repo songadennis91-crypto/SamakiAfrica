@@ -44,9 +44,15 @@ public class AuthController {
 
     @GetMapping("/")
     public String home(Principal principal, Model model) {
-        List<Listing> recentListings = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
+        List<Listing> recentListings = listingRepository.findTop6ByCountryIgnoreCaseAndStatusNotOrderByCreatedAtDesc("Kenya", ListingStatus.SOLD);
+        if (recentListings.isEmpty()) {
+            recentListings = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
+        }
         model.addAttribute("recentListings", recentListings);
-        model.addAttribute("totalListings", listingRepository.count());
+        model.addAttribute("totalListings", listingRepository.countByCountryIgnoreCaseAndStatusNot("Kenya", ListingStatus.SOLD));
+        model.addAttribute("kenyaBasins", AfricanFisheries.getKenyaBasins());
+        model.addAttribute("kenyaLandingHubs", AfricanFisheries.getKenyaLandingHubs());
+        model.addAttribute("kenyaCatalogue", AfricanFisheries.getKenyaFishCatalogue());
         model.addAttribute("majorBasins", AfricanFisheries.getMajorBasins());
         model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
 
@@ -76,7 +82,9 @@ public class AuthController {
         if (principal != null) {
             return "redirect:/dashboard";
         }
-        model.addAttribute("user", new User());
+        User user = new User();
+        user.setCountry("Kenya");
+        model.addAttribute("user", user);
         model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
         model.addAttribute("sellerTiers", SellerTier.values());
         return "signup";
@@ -190,7 +198,10 @@ public class AuthController {
             model.addAttribute("isMiddlemanView", true);
             model.addAttribute("isRiderView", false);
 
-            List<Listing> availableCatches = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
+            List<Listing> availableCatches = listingRepository.findTop6ByCountryIgnoreCaseAndStatusNotOrderByCreatedAtDesc("Kenya", ListingStatus.SOLD);
+            if (availableCatches.isEmpty()) {
+                availableCatches = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
+            }
             model.addAttribute("availableCatches", availableCatches);
             model.addAttribute("walletSummary", walletService.getWalletSummary(user));
         } else if (user.getRole() == Role.RIDER) {
@@ -221,7 +232,10 @@ public class AuthController {
             model.addAttribute("isMiddlemanView", false);
             model.addAttribute("isRiderView", false);
 
-            List<Listing> availableCatches = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
+            List<Listing> availableCatches = listingRepository.findTop6ByCountryIgnoreCaseAndStatusNotOrderByCreatedAtDesc("Kenya", ListingStatus.SOLD);
+            if (availableCatches.isEmpty()) {
+                availableCatches = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
+            }
             long myOrdersCount = orderRepository.countByBuyer(user);
 
             model.addAttribute("availableCatches", availableCatches);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Security & Access Control – SamakiAfrica Administration</title>
+  <title>Security &amp; Access Control – FishQuest Administration</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <style>
     .security-stats-grid {
@@ -73,7 +73,7 @@
             <path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/>
           </svg>
         </div>
-        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
         <span class="brand-badge" th:if="${currentUser.isOwner()}" style="background: rgba(249, 115, 22, 0.2); color: #fb923c; border-color: rgba(249,115,22,0.4);">OWNER</span>
         <span class="brand-badge" th:if="${currentUser.isSystemDeveloper()}" style="background: rgba(168, 85, 247, 0.2); color: #c084fc; border-color: rgba(168,85,247,0.4);">DEVELOPER</span>
       </a>
@@ -106,7 +106,7 @@
 
     <!-- Breadcrumb -->
     <div class="financial-breadcrumb">
-      <span>SAMAKIAFRICA</span>
+      <span>FISHQUEST</span>
       <span>&rsaquo;</span>
       <span>ADMINISTRATION</span>
       <span>&rsaquo;</span>
@@ -362,7 +362,7 @@
         <div class="glass-card">
           <h4 style="color: var(--text-white); margin-bottom: 0.75rem;">Multi-Factor Authentication Policy</h4>
           <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1rem;">
-            SamakiAfrica adheres to RFC 6238 TOTP specifications. The 6-digit codes rotate every 30 seconds with cryptographic HMAC-SHA1 validation.
+            FishQuest adheres to RFC 6238 TOTP specifications. The 6-digit codes rotate every 30 seconds with cryptographic HMAC-SHA1 validation.
           </p>
           <ul class="benefits-list" style="margin: 0;">
             <li>Zero SMS vulnerability (immune to SIM-swap attacks)</li>
