@@ -195,8 +195,13 @@
                   <option value="IMAGE">Photo / Image</option>
                   <option value="VIDEO">Video</option>
                 </select>
+                <label class="btn btn-orange btn-sm mobile-camera-trigger" style="cursor: pointer; display: none;">
+                  📷 Camera
+                  <input type="file" accept="image/*" capture="environment" style="display: none;" onchange="uploadChatMedia(this)">
+                </label>
                 <label class="btn btn-blue btn-sm" style="cursor: pointer;">
-                  Upload
+                  <span class="desktop-picker-label">📁 Choose File</span>
+                  <span class="mobile-picker-label" style="display: none;">🖼️ Gallery / Files</span>
                   <input type="file" accept="image/*,video/*" style="display: none;" onchange="uploadChatMedia(this)">
                 </label>
               </div>
@@ -253,6 +258,13 @@
       } catch (e) {
         status.innerText = 'Error: ' + e.message;
       }
+    }
+    var isPhoneOrTablet = window.matchMedia('(pointer: coarse)').matches
+      || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    if (isPhoneOrTablet) {
+      document.querySelectorAll('.mobile-camera-trigger').forEach(function(el) { el.style.display = 'inline-flex'; });
+      document.querySelectorAll('.mobile-picker-label').forEach(function(el) { el.style.display = 'inline'; });
+      document.querySelectorAll('.desktop-picker-label').forEach(function(el) { el.style.display = 'none'; });
     }
     var scrollArea = document.getElementById('chatScrollArea');
     if (scrollArea) {

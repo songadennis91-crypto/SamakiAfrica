@@ -103,9 +103,9 @@ public class OrderController {
         order.setDeliveryAddress(deliveryAddress);
         order.setStatus(OrderStatus.PENDING);
 
-        // Pre-calculate expected commission and net preview transparently before order acceptance
+        // Pre-calculate expected commission and net preview transparently using quantity tier (<1kg: 1.5%, 1-10kg: 3.0%, >10kg: 3.5%)
         String country = listing.getCountry() != null ? listing.getCountry() : listing.getFisher().getCountry();
-        CommissionService.CalculationResult commCalc = commissionService.calculate(listing.getFisher(), order.getTotalPrice(), country);
+        CommissionService.CalculationResult commCalc = commissionService.calculate(listing.getFisher(), order.getTotalPrice(), country, quantityKg);
         order.setCommissionRate(commCalc.ratePercentage());
         order.setCommissionAmount(commCalc.commissionAmount());
         order.setSupplierNetAmount(commCalc.supplierNetAmount());

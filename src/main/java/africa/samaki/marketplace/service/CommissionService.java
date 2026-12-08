@@ -61,18 +61,42 @@ public class CommissionService {
     }
 
     /**
+     * Resolves the commission tier based on order weight so lower customers, middlemen, and wholesalers
+     * are served in exact order:
+     * - Below 1 kg (< 1.0 kg): Lower / Ordinary Customer tier (1.5%)
+     * - 1 kg to 10 kg (1.0 - 10.0 kg): Middlemen tier (3.0%)
+     * - Above 10 kg (> 10.0 kg): Wholesale / Large tier (3.5%)
+     */
+    public SellerTier resolveTierByQuantity(Double quantityKg, SellerTier fallbackTier) {
+        if (quantityKg == null || quantityKg <= 0) {
+            return fallbackTier != null ? fallbackTier : SellerTier.SMALL_SCALE;
+        }
+        if (quantityKg < 1.0) {
+            return SellerTier.SMALL_SCALE;
+        } else if (quantityKg <= 10.0) {
+            return SellerTier.MIDDLE_LEVEL;
+        } else {
+            return SellerTier.WHOLESALE_LARGE;
+        }
+    }
+
+    /**
      * Calculates the commission rate and amount for an order.
-     * - Ordinary / Small-scale fish sellers: 1.5% (configurable)
-     * - Middle-level fish sellers: 3.0% (configurable)
-     * - Wholesale / Large fish sellers: 3.5% (configurable)
+     * - Lower customers (< 1 kg) or Small-scale fallback: 1.5% (configurable)
+     * - Middlemen (1 kg to 10 kg) or Middle-level fallback: 3.0% (configurable)
+     * - Wholesalers (> 10 kg) or Wholesale/Large fallback: 3.5% (configurable)
      * - First 3 successful transactions for eligible sellers: 0.0%
      * - System Owner / Admin: 0.0% (exempt)
      */
     public CalculationResult calculate(User seller, BigDecimal grossAmount) {
-        return calculate(seller, grossAmount, seller != null ? seller.getCountry() : "Kenya");
+        return calculate(seller, grossAmount, seller != null ? seller.getCountry() : "Kenya", null);
     }
 
     public CalculationResult calculate(User seller, BigDecimal grossAmount, String country) {
+        return calculate(seller, grossAmount, country, null);
+    }
+
+    public CalculationResult calculate(User seller, BigDecimal grossAmount, String country, Double quantityKg) {
         if (seller == null || grossAmount == null || grossAmount.compareTo(BigDecimal.ZERO) <= 0) {
             return new CalculationResult(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, false, "Invalid amount or seller");
         }
@@ -94,8 +118,8 @@ public class CommissionService {
             );
         }
 
-        // Tier-based admin-configurable rates
-        SellerTier tier = seller.getSellerTier() != null ? seller.getSellerTier() : SellerTier.SMALL_SCALE;
+        // Order-quantity tier first (Lower <1kg: 1.5%, Middlemen 1-10kg: 3.0%, Wholesalers >10kg: 3.5%), falling back to seller tier
+        SellerTier tier = resolveTierByQuantity(quantityKg, seller.getSellerTier());
         BigDecimal rate = resolveConfigurableTierRate(tier, country);
 
         BigDecimal commission = grossAmount.multiply(rate)
@@ -103,13 +127,21 @@ public class CommissionService {
 
         BigDecimal netAmount = grossAmount.subtract(commission);
 
+        String tierLabel = (quantityKg != null && quantityKg > 0)
+                ? switch (tier) {
+                    case SMALL_SCALE -> "Lower Customer (< 1 kg)";
+                    case MIDDLE_LEVEL -> "Middlemen (1 - 10 kg)";
+                    case WHOLESALE_LARGE -> "Wholesale (> 10 kg)";
+                }
+                : tier.getDisplayName();
+
         return new CalculationResult(
                 grossAmount,
                 rate,
                 commission,
                 netAmount,
                 false,
-                tier.getDisplayName() + " (" + rate + "%)"
+                tierLabel + " (" + rate + "%)"
         );
     }
 
@@ -130,7 +162,8 @@ public class CommissionService {
 
         User seller = order.getListing().getFisher();
         String country = order.getListing().getCountry() != null ? order.getListing().getCountry() : seller.getCountry();
-        CalculationResult result = calculate(seller, order.getTotalPrice(), country);
+        SellerTier appliedTier = resolveTierByQuantity(order.getQuantityKg(), seller.getSellerTier());
+        CalculationResult result = calculate(seller, order.getTotalPrice(), country, order.getQuantityKg());
 
         order.setCommissionRate(result.ratePercentage());
         order.setCommissionAmount(result.commissionAmount());
@@ -146,7 +179,7 @@ public class CommissionService {
         CommissionRecord record = new CommissionRecord();
         record.setOrder(order);
         record.setSupplier(seller);
-        record.setSupplierTierApplied(seller.getSellerTier().name());
+        record.setSupplierTierApplied(appliedTier.name());
         record.setGrossAmount(order.getTotalPrice());
         record.setRatePercentage(result.ratePercentage());
         record.setCommissionAmount(result.commissionAmount());

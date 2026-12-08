@@ -58,10 +58,10 @@
         <div class="form-group">
           <label class="form-label">Order Quantity (kg) <span class="req">*</span></label>
           <div style="display: flex; align-items: center; gap: 1rem;">
-            <input class="form-input" type="number" id="qtyInput" step="0.5" th:min="${listing.minOrderQuantityKg != null ? listing.minOrderQuantityKg : 1.0}" th:max="${listing.quantityKg}" name="quantityKg" th:value="${listing.minOrderQuantityKg != null ? listing.minOrderQuantityKg : 1.0}" oninput="updateTotal()" required style="font-size: 1.2rem; font-weight: 700;">
+            <input class="form-input" type="number" id="qtyInput" step="0.25" th:min="${listing.minOrderQuantityKg != null ? listing.minOrderQuantityKg : 0.25}" th:max="${listing.quantityKg}" name="quantityKg" th:value="${listing.minOrderQuantityKg != null ? listing.minOrderQuantityKg : 1.0}" oninput="updateTotal()" required style="font-size: 1.2rem; font-weight: 700;">
             <span style="font-weight: 700; color: var(--text-muted);">kg</span>
           </div>
-          <div class="form-helper" style="display: flex; justify-content: space-between; margin-top: 0.4rem;">
+          <div class="form-helper" style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem;">
             <span>Min Order: <b th:text="${listing.minOrderQuantityKg != null ? listing.minOrderQuantityKg : 1.0} + ' kg'">1 kg</b></span>
             <span>Available Harvest: <b th:text="${listing.quantityKg} + ' kg'">500 kg</b></span>
           </div>
@@ -71,8 +71,11 @@
         <div class="stat-box" style="margin-bottom: 1.5rem; background: rgba(8, 15, 32, 0.65);">
           <div class="stat-label">Estimated Order Total</div>
           <div class="stat-num highlight" id="totalDisplay">KES 0.00</div>
+          <div id="orderTierDisplay" style="font-size: 0.85rem; color: var(--accent-cyan); font-weight: 600; margin-top: 0.35rem;">
+            Order Bracket: Middlemen (1 - 10 kg · 3.0% platform fee to seller)
+          </div>
           <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
-            Excludes optional cold-chain rider delivery fee. No platform surcharge for buyers.
+            &lt; 1 kg: Lower Customers (1.5%) &bull; 1&ndash;10 kg: Middlemen (3.0%) &bull; &gt; 10 kg: Wholesalers (3.5%). Buyers pay 0% extra surcharge.
           </div>
         </div>
 
@@ -109,6 +112,16 @@
       var qty = parseFloat(document.getElementById('qtyInput').value) || 0;
       var total = qty * pricePerKg;
       document.getElementById('totalDisplay').innerText = currency + ' ' + total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      var tierEl = document.getElementById('orderTierDisplay');
+      if (tierEl) {
+        if (qty > 0 && qty < 1.0) {
+          tierEl.innerText = 'Order Bracket: Lower Customer (< 1 kg · 1.5% seller commission)';
+        } else if (qty >= 1.0 && qty <= 10.0) {
+          tierEl.innerText = 'Order Bracket: Middleman (1 - 10 kg · 3.0% seller commission)';
+        } else if (qty > 10.0) {
+          tierEl.innerText = 'Order Bracket: Wholesale (> 10 kg · 3.5% seller commission)';
+        }
+      }
     }
 
     function toggleDeliveryAddress() {

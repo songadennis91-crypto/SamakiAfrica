@@ -138,12 +138,12 @@ class MarketplaceUpgradeTests {
         }
         assertEquals(0, smallSeller.getFreeIntroTradesLeft());
 
-        // 4th trade must charge 1.5% on KES 50,000 = KES 750.00
+        // 4th trade (< 1 kg lower customer) must charge 1.5% on KES 1,000 = KES 15.00
         Order fourth = new Order();
         fourth.setListing(listing);
         fourth.setBuyer(buyer);
-        fourth.setQuantityKg(100.0);
-        fourth.setTotalPrice(new BigDecimal("50000.00"));
+        fourth.setQuantityKg(0.5);
+        fourth.setTotalPrice(new BigDecimal("1000.00"));
         fourth.setStatus(OrderStatus.COMPLETED);
         orderRepository.save(fourth);
 
@@ -153,8 +153,8 @@ class MarketplaceUpgradeTests {
 
         assertFalse(fourth.isPromoApplied());
         assertEquals(0, new BigDecimal("1.50").compareTo(fourth.getCommissionRate()));
-        assertEquals(0, new BigDecimal("750.00").compareTo(fourth.getCommissionAmount()));
-        assertEquals(0, new BigDecimal("49250.00").compareTo(fourth.getSupplierNetAmount()));
+        assertEquals(0, new BigDecimal("15.00").compareTo(fourth.getCommissionAmount()));
+        assertEquals(0, new BigDecimal("985.00").compareTo(fourth.getSupplierNetAmount()));
 
         // Duplicate invocation must NOT create a second commission or second wallet entry
         long commCountBefore = commissionRecordRepository.count();
@@ -164,13 +164,13 @@ class MarketplaceUpgradeTests {
         assertEquals(commCountBefore, commissionRecordRepository.count());
         assertEquals(walletCountBefore, walletRepository.count());
 
-        // Middle-level (3.0%) and Wholesale/Large (3.5%) after intro trades
-        midSeller.setFreeIntroTradesLeft(0);
-        largeSeller.setFreeIntroTradesLeft(0);
-        CommissionService.CalculationResult midRes = commissionService.calculate(midSeller, new BigDecimal("10000.00"));
-        CommissionService.CalculationResult largeRes = commissionService.calculate(largeSeller, new BigDecimal("10000.00"));
-        assertEquals(0, new BigDecimal("300.00").compareTo(midRes.commissionAmount()));
-        assertEquals(0, new BigDecimal("350.00").compareTo(largeRes.commissionAmount()));
+        // Middleman (1 to 10 kg -> 3.0%) and Wholesale (> 10 kg -> 3.5%) order quantity tiers
+        CommissionService.CalculationResult midOrderRes = commissionService.calculate(smallSeller, new BigDecimal("10000.00"), "Kenya", 1.0);
+        CommissionService.CalculationResult tenKgRes = commissionService.calculate(smallSeller, new BigDecimal("10000.00"), "Kenya", 10.0);
+        CommissionService.CalculationResult wholesaleOrderRes = commissionService.calculate(smallSeller, new BigDecimal("10000.00"), "Kenya", 10.5);
+        assertEquals(0, new BigDecimal("300.00").compareTo(midOrderRes.commissionAmount()));
+        assertEquals(0, new BigDecimal("300.00").compareTo(tenKgRes.commissionAmount()));
+        assertEquals(0, new BigDecimal("350.00").compareTo(wholesaleOrderRes.commissionAmount()));
     }
 
     @Test

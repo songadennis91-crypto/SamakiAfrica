@@ -108,7 +108,8 @@
 
           <div class="form-group">
             <label class="form-label">Min Order Quantity (MOQ kg) <span class="req">*</span></label>
-            <input type="number" step="0.5" th:field="*{minOrderQuantityKg}" class="form-input" placeholder="e.g. 5.0" required>
+            <input type="number" step="0.25" min="0.25" th:field="*{minOrderQuantityKg}" class="form-input" placeholder="e.g. 0.5 or 1.0" required>
+            <div class="form-helper">Set 0.5 kg to serve lower customers (&lt;1 kg: 1.5%), middlemen (1&ndash;10 kg: 3.0%), and wholesalers (&gt;10 kg: 3.5%).</div>
           </div>
         </div>
 
@@ -256,24 +257,37 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Actual Catch Photograph (Upload Photo from Camera/Gallery or Paste URL)</label>
+          <label class="form-label">Actual Catch Photograph (Take Photo, Gallery on Phone, or File Explorer on PC)</label>
           <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
-            <input type="text" th:field="*{imageUrl}" id="imageUrlInput" class="form-input" style="flex: 1;" placeholder="Upload actual batch photo -> or paste verified photo URL">
+            <input type="text" th:field="*{imageUrl}" id="imageUrlInput" class="form-input" style="flex: 1; min-width: 180px;" placeholder="Upload batch photo -> or paste verified photo URL">
+            <label class="btn btn-orange btn-sm mobile-camera-trigger" style="cursor: pointer; display: none;">
+              📷 Take Photo (Camera)
+              <input type="file" accept="image/*" capture="environment" style="display: none;" onchange="uploadListingMedia(this, 'imageUrlInput', 'imgUploadStatus', 'photoPreviewWrap', 'photoPreviewImg')">
+            </label>
             <label class="btn btn-blue btn-sm" style="cursor: pointer;">
-              📷 Upload Batch Photo
-              <input type="file" accept="image/*" capture="environment" style="display: none;" onchange="uploadListingMedia(this, 'imageUrlInput', 'imgUploadStatus')">
+              <span class="desktop-picker-label">📁 Choose Photo</span>
+              <span class="mobile-picker-label" style="display: none;">🖼️ Gallery / Files</span>
+              <input type="file" accept="image/*" style="display: none;" onchange="uploadListingMedia(this, 'imageUrlInput', 'imgUploadStatus', 'photoPreviewWrap', 'photoPreviewImg')">
             </label>
           </div>
-          <div id="imgUploadStatus" class="form-helper">Please upload an actual photograph of your fish batch (no stock/AI photos).</div>
+          <div id="imgUploadStatus" class="form-helper">On phones: take a live photo or choose from Gallery. On PC/laptop: pick an image from File Explorer.</div>
+          <div id="photoPreviewWrap" th:style="${listing.hasRealPhoto() ? 'margin-top:0.75rem;' : 'display:none; margin-top:0.75rem;'}">
+            <img id="photoPreviewImg" th:src="${listing.hasRealPhoto() ? listing.getEffectiveImageUrl() : ''}" alt="Fish batch preview" style="max-width: 240px; max-height: 170px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); object-fit: cover;">
+          </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Catch / Cage Video (Upload File or Paste Link)</label>
+          <label class="form-label">Catch / Cage Video (Record on Phone or Choose File on PC)</label>
           <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
-            <input type="text" th:field="*{videoUrl}" id="videoUrlInput" class="form-input" style="flex: 1;" placeholder="Upload mp4/webm -> or paste video link">
-            <label class="btn btn-glass btn-sm" style="cursor: pointer;">
-              🎥 Upload Video
+            <input type="text" th:field="*{videoUrl}" id="videoUrlInput" class="form-input" style="flex: 1; min-width: 180px;" placeholder="Upload mp4/webm -> or paste video link">
+            <label class="btn btn-orange btn-sm mobile-camera-trigger" style="cursor: pointer; display: none;">
+              🎥 Record Video
               <input type="file" accept="video/*" capture="camcorder" style="display: none;" onchange="uploadListingMedia(this, 'videoUrlInput', 'vidUploadStatus')">
+            </label>
+            <label class="btn btn-glass btn-sm" style="cursor: pointer;">
+              <span class="desktop-picker-label">📁 Choose Video</span>
+              <span class="mobile-picker-label" style="display: none;">🎞️ Video Gallery</span>
+              <input type="file" accept="video/*" style="display: none;" onchange="uploadListingMedia(this, 'videoUrlInput', 'vidUploadStatus')">
             </label>
           </div>
           <div id="vidUploadStatus" class="form-helper">Provide live video proof of your pond, cage nets or deck haul to attract wholesale buyers.</div>
@@ -374,7 +388,7 @@
       }
     }
 
-    async function uploadListingMedia(fileInput, targetInputId, statusId) {
+    async function uploadListingMedia(fileInput, targetInputId, statusId, previewWrapId, previewImgId) {
       const file = fileInput.files[0];
       if (!file) return;
       const statusEl = document.getElementById(statusId);
@@ -389,11 +403,25 @@
         if (res.ok && data.url) {
           document.getElementById(targetInputId).value = data.url;
           statusEl.innerText = 'Uploaded successfully: ' + file.name;
+          if (previewWrapId && previewImgId) {
+            document.getElementById(previewImgId).src = data.url;
+            document.getElementById(previewWrapId).style.display = 'block';
+          }
         } else {
           statusEl.innerText = 'Upload failed: ' + (data.error || 'Unknown error');
         }
       } catch (e) {
         statusEl.innerText = 'Upload error: ' + e.message;
+      }
+    }
+
+    function configureDeviceMediaButtons() {
+      const isPhoneOrTablet = window.matchMedia('(pointer: coarse)').matches
+        || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      if (isPhoneOrTablet) {
+        document.querySelectorAll('.mobile-camera-trigger').forEach(el => { el.style.display = 'inline-flex'; });
+        document.querySelectorAll('.mobile-picker-label').forEach(el => { el.style.display = 'inline'; });
+        document.querySelectorAll('.desktop-picker-label').forEach(el => { el.style.display = 'none'; });
       }
     }
 
@@ -418,6 +446,7 @@
     }
 
     // Initial run
+    configureDeviceMediaButtons();
     calculateTotal();
     onCountryChange();
   </script>
