@@ -357,4 +357,75 @@ class MarketplaceUpgradeTests {
                 .andReturn().getResponse().getContentAsString();
         assertTrue(allHtml.contains("Lagos Atlantic Croaker"));
     }
+
+    @Test
+    @DisplayName("Should expose seller catches across all regions and calculate distance from selling location")
+    void testCrossRegionVisibilityAndDistanceCalculation() throws Exception {
+        User coastSeller = createUser("CoastSeller", Role.FISHER, SellerTier.SMALL_SCALE);
+        User nyanzaSeller = createUser("NyanzaSeller", Role.FISHER, SellerTier.SMALL_SCALE);
+
+        mockMvc.perform(post("/listings").with(csrf())
+                        .with(user(coastSeller.getEmail()).roles("FISHER"))
+                        .param("fishType", "Malindi Reef Red Snapper")
+                        .param("quality", "Fresh")
+                        .param("quantityKg", "120")
+                        .param("minOrderQuantityKg", "5")
+                        .param("pricePerKg", "680")
+                        .param("currency", "KES")
+                        .param("country", "Kenya")
+                        .param("region", "Coast Region")
+                        .param("county", "Kilifi")
+                        .param("sellingLocation", "Malindi Old Port Jetty")
+                        .param("fishingGround", "Indian Ocean")
+                        .param("landingSite", "Malindi Old Port")
+                        .param("status", "READY"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(post("/listings").with(csrf())
+                        .with(user(nyanzaSeller.getEmail()).roles("FISHER"))
+                        .param("fishType", "Dunga Beach Nile Tilapia")
+                        .param("quality", "Fresh")
+                        .param("quantityKg", "200")
+                        .param("minOrderQuantityKg", "5")
+                        .param("pricePerKg", "390")
+                        .param("currency", "KES")
+                        .param("country", "Kenya")
+                        .param("county", "Kisumu")
+                        .param("fishingGround", "Lake Victoria")
+                        .param("landingSite", "Dunga Beach (Kisumu)")
+                        .param("status", "READY"))
+                .andExpect(status().is3xxRedirection());
+
+        // Both regions visible on /listings across all regions + distance calculated from Mombasa
+        String mombasaViewHtml = mockMvc.perform(get("/listings")
+                        .param("buyerHub", "Mombasa Old Port")
+                        .param("sortBy", "distanceAsc"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(mombasaViewHtml.contains("Malindi Reef Red Snapper"));
+        assertTrue(mombasaViewHtml.contains("Dunga Beach Nile Tilapia"));
+        assertTrue(mombasaViewHtml.contains("from Mombasa Old Port"));
+        assertTrue(mombasaViewHtml.contains("Malindi Old Port Jetty"));
+        // Malindi (~105 km from Mombasa) must appear before Kisumu (~670 km from Mombasa) when sorted nearest-first
+        assertTrue(mombasaViewHtml.indexOf("Malindi Reef Red Snapper") < mombasaViewHtml.indexOf("Dunga Beach Nile Tilapia"));
+
+        // Region filter narrows cleanly to Coast Region
+        String coastOnlyHtml = mockMvc.perform(get("/listings").param("region", "Coast Region"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(coastOnlyHtml.contains("Malindi Reef Red Snapper"));
+        assertFalse(coastOnlyHtml.contains("Dunga Beach Nile Tilapia"));
+
+        // Detail page displays seller place of selling, region, and distance
+        Listing coastListing = listingRepository.findByFisherOrderByCreatedAtDesc(coastSeller).get(0);
+        assertNotNull(coastListing.getLatitude());
+        assertNotNull(coastListing.getLongitude());
+        String detailHtml = mockMvc.perform(get("/listings/" + coastListing.getId())
+                        .param("buyerHub", "Mombasa Old Port"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(detailHtml.contains("Malindi Old Port Jetty"));
+        assertTrue(detailHtml.contains("Coast Region"));
+        assertTrue(detailHtml.contains("Distance from Mombasa Old Port"));
+    }
 }

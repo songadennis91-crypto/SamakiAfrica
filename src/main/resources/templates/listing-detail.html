@@ -117,18 +117,40 @@
               <div style="font-size: 1.15rem; font-weight: 700; color: #38bdf8; margin-top: 0.2rem;" th:text="${listing.cageDetails}">Cage #4</div>
             </div>
             <div class="glass-card-flat">
-              <span class="spec-label">Landing Site Pier</span>
-              <div style="font-size: 1.25rem; font-weight: 700; color: var(--text-white); margin-top: 0.2rem;" th:text="${listing.landingSite != null ? listing.landingSite : 'Direct Dock'}">Mbita Point</div>
+              <span class="spec-label">Place of Selling / Landing Site</span>
+              <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-white); margin-top: 0.2rem;" th:text="${listing.getEffectiveSellingPlace()}">Mbita Point</div>
+            </div>
+            <div class="glass-card-flat">
+              <span class="spec-label">Region &amp; County</span>
+              <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-white); margin-top: 0.2rem;" th:text="${listing.getEffectiveRegion() + (listing.county != null ? ' · ' + listing.county : '')}">Nyanza &amp; Lake Victoria</div>
+            </div>
+            <div class="glass-card-flat" th:if="${listing.getFormattedDistance() != null}">
+              <span class="spec-label" th:text="'Distance from ' + ${buyerLocationLabel}">Distance from Nairobi</span>
+              <div style="font-size: 1.25rem; font-weight: 800; color: var(--accent-orange); margin-top: 0.2rem;" th:text="${listing.getFormattedDistance()}">280 km</div>
             </div>
             <div class="glass-card-flat">
               <span class="spec-label">Water Basin / Grounds</span>
-              <div style="font-size: 1.25rem; font-weight: 700; color: var(--text-white); margin-top: 0.2rem;" th:text="${listing.fishingGround}">Lake Victoria</div>
+              <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-white); margin-top: 0.2rem;" th:text="${listing.fishingGround}">Lake Victoria</div>
             </div>
             <div class="glass-card-flat">
-              <span class="spec-label">Jurisdiction / Country</span>
-              <div style="font-size: 1.25rem; font-weight: 700; color: var(--text-white); margin-top: 0.2rem;" th:text="${listing.country}">Kenya</div>
+              <span class="spec-label">Country</span>
+              <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-white); margin-top: 0.2rem;" th:text="${listing.country}">Kenya</div>
             </div>
           </div>
+
+          <!-- Distance Check & Map Strip -->
+          <form th:action="@{/listings/{id}(id=${listing.id})}" method="get" style="margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--glass-border); display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+            <span style="font-size: 0.85rem; color: var(--text-secondary);">Check distance from your town:</span>
+            <select name="buyerHub" class="form-select" style="flex: 1; min-width: 160px;" onchange="this.form.submit()">
+              <option value="" th:if="${buyerLocationLabel == 'Your GPS Location'}" selected>📍 Your GPS Location</option>
+              <option th:each="h : ${kenyaGeoHubs}" th:value="${h.name}" th:text="${h.name + ' (' + h.county + ')'}" th:selected="${buyerLocationLabel == h.name}"></option>
+            </select>
+            <a th:if="${listing.latitude != null && listing.longitude != null}"
+               th:href="'https://www.google.com/maps?q=' + ${listing.latitude} + ',' + ${listing.longitude}"
+               target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-sm">
+              📍 View Selling Spot on Map
+            </a>
+          </form>
         </div>
 
         <!-- Description & Harvest Details -->

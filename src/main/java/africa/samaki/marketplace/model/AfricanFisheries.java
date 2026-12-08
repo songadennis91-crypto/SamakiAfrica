@@ -503,4 +503,185 @@ public class AfricanFisheries {
             default -> List.of("PAYSTACK", "SANDBOX_SIMULATOR");
         };
     }
+
+    public static class GeoHub {
+        private final String name;
+        private final String region;
+        private final String county;
+        private final double latitude;
+        private final double longitude;
+
+        public GeoHub(String name, String region, String county, double latitude, double longitude) {
+            this.name = name;
+            this.region = region;
+            this.county = county;
+            this.latitude = latitude;
+            this.longitude = longitude;
+        }
+
+        public String getName() { return name; }
+        public String getRegion() { return region; }
+        public String getCounty() { return county; }
+        public double getLatitude() { return latitude; }
+        public double getLongitude() { return longitude; }
+    }
+
+    private static final List<GeoHub> KENYA_GEO_HUBS = List.of(
+            new GeoHub("Nairobi", "Nairobi Metro", "Nairobi", -1.2864, 36.8172),
+            new GeoHub("Kisumu / Dunga Beach", "Nyanza & Lake Victoria", "Kisumu", -0.1450, 34.7380),
+            new GeoHub("Mbita Point", "Nyanza & Lake Victoria", "Homa Bay", -0.4310, 34.2050),
+            new GeoHub("Homa Bay", "Nyanza & Lake Victoria", "Homa Bay", -0.5273, 34.4571),
+            new GeoHub("Sindo", "Nyanza & Lake Victoria", "Homa Bay", -0.5411, 34.1656),
+            new GeoHub("Usenge / Siaya", "Nyanza & Lake Victoria", "Siaya", -0.0717, 34.0411),
+            new GeoHub("Luanda Kotieno", "Nyanza & Lake Victoria", "Siaya", -0.1819, 34.2944),
+            new GeoHub("Muhuru Bay / Migori", "Nyanza & Lake Victoria", "Migori", -0.9853, 34.0919),
+            new GeoHub("Port Victoria / Busia", "Western Kenya", "Busia", 0.0972, 33.9722),
+            new GeoHub("Kakamega", "Western Kenya", "Kakamega", 0.2827, 34.7519),
+            new GeoHub("Bungoma", "Western Kenya", "Bungoma", 0.5635, 34.5606),
+            new GeoHub("Mombasa Old Port", "Coast Region", "Mombasa", -4.0583, 39.6789),
+            new GeoHub("Malindi Old Port", "Coast Region", "Kilifi", -3.2192, 40.1169),
+            new GeoHub("Kilifi Creek", "Coast Region", "Kilifi", -3.6305, 39.8499),
+            new GeoHub("Watamu", "Coast Region", "Kilifi", -3.3526, 40.0176),
+            new GeoHub("Shimoni / Kwale", "Coast Region", "Kwale", -4.6475, 39.3811),
+            new GeoHub("Lamu Jetty", "Coast Region", "Lamu", -2.2717, 40.9020),
+            new GeoHub("Kipini / Tana River", "Coast Region", "Tana River", -2.5250, 40.5269),
+            new GeoHub("Kalokol / Lake Turkana", "Rift Valley", "Turkana", 3.5186, 35.8511),
+            new GeoHub("Loiyangalani", "Rift Valley", "Marsabit", 2.7486, 36.7167),
+            new GeoHub("Naivasha / Kamere", "Rift Valley", "Nakuru", -0.7836, 36.3536),
+            new GeoHub("Kampi ya Samaki / Baringo", "Rift Valley", "Baringo", 0.6258, 36.0267),
+            new GeoHub("Nakuru", "Rift Valley", "Nakuru", -0.3031, 36.0800),
+            new GeoHub("Eldoret", "Rift Valley", "Uasin Gishu", 0.5143, 35.2698),
+            new GeoHub("Kitale", "Rift Valley", "Trans Nzoia", 1.0157, 35.0062),
+            new GeoHub("Sagana / Kirinyaga", "Central & Mt. Kenya", "Kirinyaga", -0.6680, 37.2067),
+            new GeoHub("Nyeri", "Central & Mt. Kenya", "Nyeri", -0.4167, 36.9500),
+            new GeoHub("Kiambu / Thika", "Central & Mt. Kenya", "Kiambu", -1.0332, 37.0693),
+            new GeoHub("Masinga Dam / Embu", "Eastern & Lower Tana", "Embu", -0.8920, 37.5900),
+            new GeoHub("Machakos", "Eastern & Lower Tana", "Machakos", -1.5177, 37.2634),
+            new GeoHub("Meru", "Eastern & Lower Tana", "Meru", 0.0463, 37.6559),
+            new GeoHub("Garissa", "North Eastern", "Garissa", -0.4532, 39.6461)
+    );
+
+    public static List<String> getKenyanRegions() {
+        return List.of(
+                "Nyanza & Lake Victoria",
+                "Coast Region",
+                "Rift Valley",
+                "Central & Mt. Kenya",
+                "Western Kenya",
+                "Nairobi Metro",
+                "Eastern & Lower Tana",
+                "North Eastern"
+        );
+    }
+
+    public static List<GeoHub> getKenyaGeoHubs() {
+        return KENYA_GEO_HUBS;
+    }
+
+    public static GeoHub findGeoHub(String text) {
+        if (text == null || text.isBlank()) return null;
+        String q = text.trim().toLowerCase(Locale.ROOT);
+        for (GeoHub hub : KENYA_GEO_HUBS) {
+            String hName = hub.getName().toLowerCase(Locale.ROOT);
+            String hCounty = hub.getCounty().toLowerCase(Locale.ROOT);
+            if (hName.equals(q) || hCounty.equals(q) || q.contains(hCounty) || hName.contains(q)) {
+                return hub;
+            }
+            for (String token : hName.split("[/,()]")) {
+                String t = token.trim();
+                if (t.length() >= 4 && q.contains(t)) {
+                    return hub;
+                }
+            }
+        }
+        return null;
+    }
+
+    public static String inferRegion(String landingSite, String county, String fishingGround, String country) {
+        GeoHub hub = findGeoHub(county);
+        if (hub == null) hub = findGeoHub(landingSite);
+        if (hub != null) return hub.getRegion();
+        if (fishingGround != null) {
+            String fg = fishingGround.toLowerCase(Locale.ROOT);
+            if (fg.contains("victoria")) return "Nyanza & Lake Victoria";
+            if (fg.contains("indian") || fg.contains("coast")) return "Coast Region";
+            if (fg.contains("turkana") || fg.contains("naivasha") || fg.contains("baringo")) return "Rift Valley";
+            if (fg.contains("tana") || fg.contains("masinga")) return "Eastern & Lower Tana";
+            if (fg.contains("aquaculture") || fg.contains("cage") || fg.contains("pond")) return "Central & Mt. Kenya";
+        }
+        if (country != null && !country.equalsIgnoreCase("Kenya")) {
+            CountryData cd = getCountry(country);
+            return cd != null ? cd.getRegion() : country;
+        }
+        return "Kenya";
+    }
+
+    public static String inferCounty(String landingSite, String fishingGround) {
+        GeoHub hub = findGeoHub(landingSite);
+        if (hub != null) return hub.getCounty();
+        if (fishingGround != null) {
+            String fg = fishingGround.toLowerCase(Locale.ROOT);
+            if (fg.contains("victoria")) return "Kisumu";
+            if (fg.contains("indian")) return "Mombasa";
+            if (fg.contains("turkana")) return "Turkana";
+            if (fg.contains("naivasha")) return "Nakuru";
+            if (fg.contains("baringo")) return "Baringo";
+        }
+        return null;
+    }
+
+    public static double[] resolveCoordinates(String sellingLocation, String landingSite, String county, String fishingGround, String country) {
+        for (String candidate : new String[]{sellingLocation, landingSite, county, fishingGround}) {
+            GeoHub hub = findGeoHub(candidate);
+            if (hub != null) {
+                return new double[]{hub.getLatitude(), hub.getLongitude()};
+            }
+        }
+        if (country != null) {
+            String c = country.trim().toLowerCase(Locale.ROOT);
+            return switch (c) {
+                case "tanzania" -> new double[]{-4.8769, 29.6267}; // Kigoma / Lake Tanganyika
+                case "uganda" -> new double[]{0.2474, 32.6331};    // Ggaba / Kampala
+                case "rwanda" -> new double[]{-1.7028, 29.2564};   // Gisenyi
+                case "nigeria" -> new double[]{6.4281, 3.4219};    // Lagos
+                case "senegal" -> new double[]{14.6774, -17.4480}; // Dakar
+                case "egypt" -> new double[]{31.2116, 29.8825};    // Alexandria
+                case "south africa" -> new double[]{-33.9036, 18.4209}; // Cape Town
+                default -> new double[]{-1.2864, 36.8172};         // Nairobi fallback
+            };
+        }
+        return new double[]{-1.2864, 36.8172};
+    }
+
+    /** Haversine great-circle distance in kilometers. */
+    public static double calculateDistanceKm(double lat1, double lon1, double lat2, double lon2) {
+        final double R = 6371.0;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    }
+
+    public static void populateListingLocationAndDistance(Listing l, Double buyerLat, Double buyerLng) {
+        if (l == null) return;
+        if (l.getRegion() == null || l.getRegion().isBlank()) {
+            l.setRegion(inferRegion(l.getLandingSite(), l.getCounty(), l.getFishingGround(), l.getCountry()));
+        }
+        if (l.getCounty() == null || l.getCounty().isBlank()) {
+            l.setCounty(inferCounty(l.getLandingSite(), l.getFishingGround()));
+        }
+        if (l.getLatitude() == null || l.getLongitude() == null) {
+            double[] coords = resolveCoordinates(l.getSellingLocation(), l.getLandingSite(), l.getCounty(), l.getFishingGround(), l.getCountry());
+            l.setLatitude(coords[0]);
+            l.setLongitude(coords[1]);
+        }
+        if (buyerLat != null && buyerLng != null && l.getLatitude() != null && l.getLongitude() != null) {
+            l.setDistanceKm(calculateDistanceKm(buyerLat, buyerLng, l.getLatitude(), l.getLongitude()));
+        } else {
+            l.setDistanceKm(null);
+        }
+    }
 }

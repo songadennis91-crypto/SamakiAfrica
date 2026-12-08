@@ -168,19 +168,43 @@
           <span id="calculatedTotal" style="font-size: 1.25rem; font-weight: 800; font-family: 'Outfit', sans-serif; color: var(--accent-orange);">0.00 KES</span>
         </div>
 
-        <!-- Section 3: Kenyan Fishing Grounds & Location -->
+        <!-- Section 3: Region, Place of Selling & GPS Coordinates -->
         <h3 style="margin: 2rem 0 1.25rem; color: var(--text-cyan); display: flex; align-items: center; gap: 0.5rem;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-          3. Location, Fishing Ground &amp; Landing Beach
+          3. Region, Place of Selling &amp; Location
         </h3>
 
-        <!-- Country Select (Kenya Primary) -->
-        <div class="form-group">
-          <label class="form-label">Country / Market <span class="req">*</span></label>
-          <select th:field="*{country}" id="countrySelect" class="form-select" onchange="onCountryChange()" required>
-            <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name + (c.name == 'Kenya' ? ' (Primary Market)' : ' (' + c.region + ')')}" th:selected="${c.name == listing.country}"></option>
-          </select>
-          <div class="form-helper">Defaults to Kenya (KES). Select your Kenyan fishing ground &amp; landing beach/county below, or switch for regional trade.</div>
+        <div class="form-grid-2">
+          <!-- Country Select (Kenya Primary) -->
+          <div class="form-group">
+            <label class="form-label">Country / Market <span class="req">*</span></label>
+            <select th:field="*{country}" id="countrySelect" class="form-select" onchange="onCountryChange()" required>
+              <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name + (c.name == 'Kenya' ? ' (Primary · KES)' : '')}" th:selected="${c.name == listing.country}"></option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Region (Visible Across All Regions)</label>
+            <select th:field="*{region}" id="regionSelect" class="form-select">
+              <option value="">Auto-detect from County / Pier</option>
+              <option th:each="reg : ${kenyanRegions}" th:value="${reg}" th:text="${reg}"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">County / Town</label>
+            <input type="text" th:field="*{county}" id="countyInput" list="kenyaCountiesList" class="form-input" placeholder="e.g. Kisumu, Homa Bay, Mombasa, Nairobi, Nakuru...">
+            <datalist id="kenyaCountiesList">
+              <option th:each="h : ${kenyaGeoHubs}" th:value="${h.county}" th:text="${h.name + ' (' + h.region + ')'}"></option>
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Place of Selling (Market / Pier / Farm)</label>
+            <input type="text" th:field="*{sellingLocation}" id="sellingLocationInput" class="form-input" placeholder="e.g. Dunga Beach Stall #4, Burma Market, Old Port Mombasa">
+          </div>
         </div>
 
         <div class="form-grid-2">
@@ -198,6 +222,20 @@
             <datalist id="landingSitesList">
               <!-- Populated dynamically via JS -->
             </datalist>
+          </div>
+        </div>
+
+        <div class="form-group" style="background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: var(--radius-md); padding: 1rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-white);">Exact Selling Coordinates (For Buyer Distance Calculation)</div>
+              <div id="gpsStatus" style="font-size: 0.8rem; color: var(--text-secondary);">Customers in any region will see exact distance (km) from your selling spot.</div>
+            </div>
+            <button type="button" onclick="captureSellerGps()" class="btn btn-blue btn-sm">📍 Use My Current GPS</button>
+          </div>
+          <div class="form-grid-2" style="margin-top: 0.75rem;">
+            <input type="number" step="0.000001" th:field="*{latitude}" id="latInput" class="form-input" placeholder="Latitude (auto-filled if blank)">
+            <input type="number" step="0.000001" th:field="*{longitude}" id="lngInput" class="form-input" placeholder="Longitude (auto-filled if blank)">
           </div>
         </div>
 
@@ -357,6 +395,26 @@
       } catch (e) {
         statusEl.innerText = 'Upload error: ' + e.message;
       }
+    }
+
+    function captureSellerGps() {
+      const statusEl = document.getElementById('gpsStatus');
+      if (!navigator.geolocation) {
+        statusEl.innerText = 'GPS not supported on this device; your county/landing site coordinates will be used automatically.';
+        return;
+      }
+      statusEl.innerText = 'Detecting your selling GPS coordinates...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById('latInput').value = pos.coords.latitude.toFixed(6);
+          document.getElementById('lngInput').value = pos.coords.longitude.toFixed(6);
+          statusEl.innerText = 'GPS captured: ' + pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4);
+        },
+        () => {
+          statusEl.innerText = 'Could not read device GPS; leave coordinates blank and FishQuest will use your landing site/county automatically.';
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
     }
 
     // Initial run

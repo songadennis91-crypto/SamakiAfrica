@@ -73,11 +73,29 @@
 
     <!-- Multi-Criteria Search & Filter Toolbar -->
     <div class="filter-card">
-      <form th:action="@{/listings}" method="get" class="filter-grid">
+      <form id="listingsFilterForm" th:action="@{/listings}" method="get" class="filter-grid">
+        <input type="hidden" name="buyerLat" id="buyerLatInput" th:value="${buyerLat}">
+        <input type="hidden" name="buyerLng" id="buyerLngInput" th:value="${buyerLng}">
         
         <div class="filter-group">
           <label class="filter-label">Keyword / County / Beach</label>
           <input type="text" name="q" class="form-input" th:value="${q}" placeholder="e.g. Tilapia, Mbuta, Omena, Kisumu, Mbita, Mombasa...">
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Region (All Regions Visible)</label>
+          <select name="region" class="form-select">
+            <option value="ALL" th:selected="${selectedRegion == null or selectedRegion == 'ALL'}">All Regions (Nationwide)</option>
+            <option th:each="reg : ${kenyanRegions}" th:value="${reg}" th:text="${reg}" th:selected="${selectedRegion == reg}"></option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Your Location (For Distance)</label>
+          <select name="buyerHub" id="buyerHubSelect" class="form-select" onchange="clearManualGpsAndSubmit()">
+            <option value="" th:if="${buyerLocationLabel == 'Your GPS Location'}" selected>📍 Your GPS Location</option>
+            <option th:each="h : ${kenyaGeoHubs}" th:value="${h.name}" th:text="${h.name + ' (' + h.county + ')'}" th:selected="${buyerLocationLabel == h.name}"></option>
+          </select>
         </div>
 
         <div class="filter-group">
@@ -111,13 +129,8 @@
         </div>
 
         <div class="filter-group">
-          <label class="filter-label">Status</label>
-          <select name="status" class="form-select">
-            <option value="" th:selected="${selectedStatus == null or selectedStatus == ''}">All Statuses</option>
-            <option value="READY" th:selected="${selectedStatus == 'READY'}">Ready for Pickup</option>
-            <option value="CAUGHT" th:selected="${selectedStatus == 'CAUGHT'}">Caught / Landed</option>
-            <option value="GOING_FISHING" th:selected="${selectedStatus == 'GOING_FISHING'}">Going Fishing (Pre-order)</option>
-          </select>
+          <label class="filter-label">Max Distance (km)</label>
+          <input type="number" step="10" name="maxDistanceKm" class="form-input" th:value="${maxDistanceKm}" placeholder="e.g. 150">
         </div>
 
         <div class="filter-group">
@@ -126,30 +139,36 @@
         </div>
 
         <div class="filter-group">
-          <label class="filter-label">Min Qty (kg)</label>
-          <input type="number" step="5" name="minQty" class="form-input" th:value="${minQty}" placeholder="e.g. 20">
-        </div>
-
-        <div class="filter-group">
           <label class="filter-label">Compare / Sort</label>
           <select name="sortBy" class="form-select">
-            <option value="featured" th:selected="${sortBy == null or sortBy == 'featured'}">Featured & Newest</option>
+            <option value="featured" th:selected="${sortBy == null or sortBy == 'featured'}">Featured &amp; Newest</option>
+            <option value="distanceAsc" th:selected="${sortBy == 'distanceAsc'}">Nearest to Me First (km)</option>
             <option value="priceAsc" th:selected="${sortBy == 'priceAsc'}">Lowest Price / Kg</option>
             <option value="priceDesc" th:selected="${sortBy == 'priceDesc'}">Highest Price / Kg</option>
             <option value="qtyDesc" th:selected="${sortBy == 'qtyDesc'}">Largest Harvest Volume</option>
           </select>
         </div>
 
-        <div class="filter-group" style="display: flex; gap: 0.5rem;">
+        <div class="filter-group" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
           <button type="submit" class="btn btn-blue" style="height: 48px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             Filter
+          </button>
+          <button type="button" onclick="useMyGpsOnListings()" class="btn btn-orange" style="height: 48px;" title="Use my current GPS for distance">
+            📍 My GPS
           </button>
           <a th:href="@{/listings}" class="btn btn-glass" style="height: 48px;" title="Reset filters">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
           </a>
         </div>
       </form>
+
+      <!-- All Regions Quick Filter Pills -->
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.25rem; flex-wrap: wrap;">
+        <span style="font-size: 0.775rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Regions:</span>
+        <a th:href="@{/listings(country='Kenya', region='ALL')}" class="badge badge-ready">All Regions</a>
+        <a th:each="reg : ${kenyanRegions}" th:href="@{/listings(country='Kenya', region=${reg})}" class="badge badge-default" th:text="${reg}">Nyanza</a>
+      </div>
 
       <!-- Kenyan Waters & Species Quick Filter Pills -->
       <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.25rem; flex-wrap: wrap;">
@@ -177,11 +196,12 @@
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 0.5rem;">
       <p style="font-size: 0.95rem; color: var(--text-secondary);">
         Found <b style="color: var(--accent-cyan);" th:text="${totalCount}">0</b> verified
-        <span th:text="${isKenyaSelected ? 'Kenyan catches' : 'batches'}">Kenyan catches</span> ready for procurement
+        <span th:text="${isKenyaSelected ? 'catches across Kenya' : 'catches'}">catches</span>
+        &bull; Distances shown from <b style="color: var(--accent-orange);" th:text="${buyerLocationLabel}">Nairobi</b>
       </p>
-      <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <span style="font-size: 0.8rem; color: var(--text-muted);">Sort by:</span>
-        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Newest Landings First</span>
+      <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+        <a th:href="@{/listings(country='ALL', region='ALL')}" class="badge badge-default">Show All Countries</a>
+        <a th:href="@{/listings(country=${selectedCountry}, sortBy='distanceAsc', buyerHub=${selectedBuyerHub})}" class="badge badge-caught">Sort: Nearest First</a>
       </div>
     </div>
 
@@ -219,7 +239,10 @@
           <h3 class="fish-card-title" th:text="${l.fishType}">Nile Tilapia</h3>
           <div class="fish-card-location">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            <span th:text="${(l.landingSite != null ? l.landingSite + ' · ' : '') + l.fishingGround + ' · ' + l.country}">Mbita, Lake Victoria · Kenya</span>
+            <span th:text="${l.getEffectiveSellingPlace() + ' · ' + l.getEffectiveRegion()}">Mbita · Nyanza</span>
+          </div>
+          <div th:if="${l.getFormattedDistance() != null}" style="margin-bottom: 0.75rem;">
+            <span class="badge badge-caught" th:text="'📏 ' + ${l.getFormattedDistance()} + ' away from ' + ${buyerLocationLabel}">📏 280 km away from Nairobi</span>
           </div>
 
           <div class="fish-specs-grid">
@@ -278,5 +301,31 @@
     </div>
   </footer>
 
+  <script>
+    function clearManualGpsAndSubmit() {
+      document.getElementById('buyerLatInput').value = '';
+      document.getElementById('buyerLngInput').value = '';
+      document.getElementById('listingsFilterForm').submit();
+    }
+
+    function useMyGpsOnListings() {
+      if (!navigator.geolocation) {
+        alert('Device GPS is unavailable. Select your nearest town in the "Your Location" dropdown instead.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById('buyerLatInput').value = pos.coords.latitude.toFixed(6);
+          document.getElementById('buyerLngInput').value = pos.coords.longitude.toFixed(6);
+          document.getElementById('buyerHubSelect').value = '';
+          document.getElementById('listingsFilterForm').submit();
+        },
+        () => {
+          alert('Location permission was denied. Please pick your town from the "Your Location" dropdown.');
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+  </script>
 </body>
 </html>

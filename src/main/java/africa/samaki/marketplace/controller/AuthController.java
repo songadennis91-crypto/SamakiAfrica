@@ -5,6 +5,7 @@ import africa.samaki.marketplace.repository.*;
 import africa.samaki.marketplace.service.ChatService;
 import africa.samaki.marketplace.service.DeliveryService;
 import africa.samaki.marketplace.service.WalletService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -43,25 +44,85 @@ public class AuthController {
     }
 
     @GetMapping("/")
-    public String home(Principal principal, Model model) {
+    public String home(
+            @RequestParam(required = false) String buyerHub,
+            @RequestParam(required = false) Double buyerLat,
+            @RequestParam(required = false) Double buyerLng,
+            HttpSession session,
+            Principal principal,
+            Model model) {
+        User currentUser = principal != null ? userRepository.findByEmail(principal.getName()).orElse(null) : null;
+        if (currentUser != null) {
+            model.addAttribute("currentUser", currentUser);
+        }
+
+        double[] buyerCoords = resolveBuyerCoordinates(buyerHub, buyerLat, buyerLng, session, currentUser, model);
+
         List<Listing> recentListings = listingRepository.findTop6ByCountryIgnoreCaseAndStatusNotOrderByCreatedAtDesc("Kenya", ListingStatus.SOLD);
         if (recentListings.isEmpty()) {
             recentListings = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
         }
+        recentListings.forEach(l -> AfricanFisheries.populateListingLocationAndDistance(l, buyerCoords[0], buyerCoords[1]));
+
         model.addAttribute("recentListings", recentListings);
         model.addAttribute("totalListings", listingRepository.countByCountryIgnoreCaseAndStatusNot("Kenya", ListingStatus.SOLD));
         model.addAttribute("kenyaBasins", AfricanFisheries.getKenyaBasins());
         model.addAttribute("kenyaLandingHubs", AfricanFisheries.getKenyaLandingHubs());
+        model.addAttribute("kenyanRegions", AfricanFisheries.getKenyanRegions());
+        model.addAttribute("kenyaGeoHubs", AfricanFisheries.getKenyaGeoHubs());
         model.addAttribute("kenyaCatalogue", AfricanFisheries.getKenyaFishCatalogue());
         model.addAttribute("majorBasins", AfricanFisheries.getMajorBasins());
         model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
-
-        if (principal != null) {
-            userRepository.findByEmail(principal.getName()).ifPresent(user -> {
-                model.addAttribute("currentUser", user);
-            });
-        }
         return "index";
+    }
+
+    static double[] resolveBuyerCoordinates(String buyerHub, Double buyerLat, Double buyerLng,
+                                            HttpSession session, User currentUser, Model model) {
+        Double resolvedLat = null;
+        Double resolvedLng = null;
+        String label = null;
+
+        if (buyerLat != null && buyerLng != null) {
+            resolvedLat = buyerLat;
+            resolvedLng = buyerLng;
+            label = (buyerHub != null && !buyerHub.isBlank()) ? buyerHub.trim() : "Your GPS Location";
+        } else if (buyerHub != null && !buyerHub.isBlank()) {
+            AfricanFisheries.GeoHub hub = AfricanFisheries.findGeoHub(buyerHub);
+            if (hub != null) {
+                resolvedLat = hub.getLatitude();
+                resolvedLng = hub.getLongitude();
+                label = hub.getName();
+            }
+        }
+
+        if (resolvedLat != null && resolvedLng != null) {
+            if (session != null) {
+                session.setAttribute("buyerLat", resolvedLat);
+                session.setAttribute("buyerLng", resolvedLng);
+                session.setAttribute("buyerLocationLabel", label);
+            }
+        } else if (session != null && session.getAttribute("buyerLat") instanceof Double sLat
+                && session.getAttribute("buyerLng") instanceof Double sLng) {
+            resolvedLat = sLat;
+            resolvedLng = sLng;
+            Object sLabel = session.getAttribute("buyerLocationLabel");
+            label = sLabel != null ? sLabel.toString() : "Your Location";
+        } else if (currentUser != null && currentUser.getLatitude() != null && currentUser.getLongitude() != null) {
+            resolvedLat = currentUser.getLatitude();
+            resolvedLng = currentUser.getLongitude();
+            label = currentUser.getCounty() != null ? currentUser.getCounty() : "Your Saved Location";
+        } else {
+            resolvedLat = -1.2864; // Default Kenya central reference (Nairobi)
+            resolvedLng = 36.8172;
+            label = "Nairobi";
+        }
+
+        if (model != null) {
+            model.addAttribute("buyerLat", resolvedLat);
+            model.addAttribute("buyerLng", resolvedLng);
+            model.addAttribute("buyerLocationLabel", label);
+        }
+        return new double[]{resolvedLat, resolvedLng};
     }
 
     @GetMapping("/privacy-policy")
@@ -77,6 +138,13 @@ public class AuthController {
         return "login";
     }
 
+    private void populateSignupModel(Model model) {
+        model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
+        model.addAttribute("sellerTiers", SellerTier.values());
+        model.addAttribute("kenyaGeoHubs", AfricanFisheries.getKenyaGeoHubs());
+        model.addAttribute("kenyanRegions", AfricanFisheries.getKenyanRegions());
+    }
+
     @GetMapping("/signup")
     public String signupForm(Principal principal, Model model) {
         if (principal != null) {
@@ -85,8 +153,7 @@ public class AuthController {
         User user = new User();
         user.setCountry("Kenya");
         model.addAttribute("user", user);
-        model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
-        model.addAttribute("sellerTiers", SellerTier.values());
+        populateSignupModel(model);
         return "signup";
     }
 
@@ -96,26 +163,35 @@ public class AuthController {
                          Model model) {
         if (user.getRole() == null || user.getRole() == Role.ADMIN || user.getRole() == Role.OWNER || user.getRole() == Role.SYSTEM_DEVELOPER) {
             model.addAttribute("error", "Please select whether you are a Fish Seller, Buyer, Middleman or Delivery Personnel.");
-            model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
-            model.addAttribute("sellerTiers", SellerTier.values());
+            populateSignupModel(model);
             return "signup";
         }
         if (userRepository.existsByPhone(user.getPhone())) {
             model.addAttribute("error", "This phone number is already registered.");
-            model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
-            model.addAttribute("sellerTiers", SellerTier.values());
+            populateSignupModel(model);
             return "signup";
         }
         if (userRepository.existsByEmail(user.getEmail())) {
             model.addAttribute("error", "This email is already registered.");
-            model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
-            model.addAttribute("sellerTiers", SellerTier.values());
+            populateSignupModel(model);
             return "signup";
         }
 
         if (user.getRole() == Role.FISHER) {
             user.setSellerTier(sellerTier != null ? sellerTier : SellerTier.SMALL_SCALE);
             user.setFreeIntroTradesLeft(3); // 3 introductory free transactions
+        }
+        if (user.getCounty() != null && !user.getCounty().isBlank()) {
+            AfricanFisheries.GeoHub hub = AfricanFisheries.findGeoHub(user.getCounty());
+            if (hub != null) {
+                if (user.getRegion() == null || user.getRegion().isBlank()) {
+                    user.setRegion(hub.getRegion());
+                }
+                if (user.getLatitude() == null || user.getLongitude() == null) {
+                    user.setLatitude(hub.getLatitude());
+                    user.setLongitude(hub.getLongitude());
+                }
+            }
         }
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -124,7 +200,7 @@ public class AuthController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(Principal principal, Model model) {
+    public String dashboard(HttpSession session, Principal principal, Model model) {
         User user = userRepository.findByEmail(principal.getName()).orElseThrow();
         model.addAttribute("currentUser", user);
         model.addAttribute("name", user.getFullName());
@@ -202,6 +278,8 @@ public class AuthController {
             if (availableCatches.isEmpty()) {
                 availableCatches = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
             }
+            double[] buyerCoords = resolveBuyerCoordinates(null, null, null, session, user, model);
+            availableCatches.forEach(l -> AfricanFisheries.populateListingLocationAndDistance(l, buyerCoords[0], buyerCoords[1]));
             model.addAttribute("availableCatches", availableCatches);
             model.addAttribute("walletSummary", walletService.getWalletSummary(user));
         } else if (user.getRole() == Role.RIDER) {
@@ -236,6 +314,8 @@ public class AuthController {
             if (availableCatches.isEmpty()) {
                 availableCatches = listingRepository.findTop6ByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD);
             }
+            double[] buyerCoords = resolveBuyerCoordinates(null, null, null, session, user, model);
+            availableCatches.forEach(l -> AfricanFisheries.populateListingLocationAndDistance(l, buyerCoords[0], buyerCoords[1]));
             long myOrdersCount = orderRepository.countByBuyer(user);
 
             model.addAttribute("availableCatches", availableCatches);

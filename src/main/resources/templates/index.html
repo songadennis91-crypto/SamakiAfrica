@@ -188,7 +188,10 @@
           <h3 class="fish-card-title" th:text="${l.fishType}">Nile Tilapia</h3>
           <div class="fish-card-location">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            <span th:text="${(l.landingSite != null ? l.landingSite + ' · ' : '') + l.fishingGround + ' · ' + l.country}">Mbita, Lake Victoria · Kenya</span>
+            <span th:text="${l.getEffectiveSellingPlace() + ' · ' + l.getEffectiveRegion()}">Mbita · Nyanza</span>
+          </div>
+          <div th:if="${l.getFormattedDistance() != null}" style="margin-bottom: 0.65rem;">
+            <span class="badge badge-caught" th:text="'📏 ' + ${l.getFormattedDistance()} + ' from ' + ${buyerLocationLabel}">📏 280 km from Nairobi</span>
           </div>
 
           <div class="fish-specs-grid">

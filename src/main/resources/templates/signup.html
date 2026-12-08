@@ -101,6 +101,14 @@
         </div>
 
         <div class="form-group">
+          <label class="form-label">County / Town (For Local Visibility &amp; Distance)</label>
+          <input type="text" th:field="*{county}" list="signupCountyList" class="form-input" placeholder="e.g. Kisumu, Mombasa, Nairobi, Nakuru, Homa Bay...">
+          <datalist id="signupCountyList">
+            <option th:each="h : ${kenyaGeoHubs}" th:value="${h.county}" th:text="${h.name + ' (' + h.region + ')'}"></option>
+          </datalist>
+        </div>
+
+        <div class="form-group">
           <label class="form-label">Email Address <span class="req">*</span></label>
           <input type="email" th:field="*{email}" class="form-input" placeholder="e.g. you@email.com" required>
         </div>

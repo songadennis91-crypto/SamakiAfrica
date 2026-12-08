@@ -31,7 +31,10 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
     @Query("SELECT l FROM Listing l WHERE l.status <> :sold AND (" +
            "LOWER(l.fishType) LIKE LOWER(CONCAT('%', :q, '%')) OR " +
            "LOWER(l.fishingGround) LIKE LOWER(CONCAT('%', :q, '%')) OR " +
-           "LOWER(l.landingSite) LIKE LOWER(CONCAT('%', :q, '%')) OR " +
+           "LOWER(COALESCE(l.landingSite, '')) LIKE LOWER(CONCAT('%', :q, '%')) OR " +
+           "LOWER(COALESCE(l.sellingLocation, '')) LIKE LOWER(CONCAT('%', :q, '%')) OR " +
+           "LOWER(COALESCE(l.county, '')) LIKE LOWER(CONCAT('%', :q, '%')) OR " +
+           "LOWER(COALESCE(l.region, '')) LIKE LOWER(CONCAT('%', :q, '%')) OR " +
            "LOWER(l.country) LIKE LOWER(CONCAT('%', :q, '%'))) " +
            "ORDER BY l.createdAt DESC")
     List<Listing> search(@Param("q") String q, @Param("sold") ListingStatus sold);

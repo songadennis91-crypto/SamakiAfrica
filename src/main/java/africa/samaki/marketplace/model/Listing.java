@@ -39,6 +39,22 @@ public class Listing {
 
     private String landingSite;
 
+    @Column(length = 100)
+    private String region;
+
+    @Column(length = 100)
+    private String county;
+
+    @Column(length = 180)
+    private String sellingLocation;
+
+    private Double latitude;
+
+    private Double longitude;
+
+    @Transient
+    private Double distanceKm;
+
     @Column(length = 1000)
     private String terms;
 
@@ -104,6 +120,42 @@ public class Listing {
     
     public String getLandingSite() { return landingSite; }
     public void setLandingSite(String landingSite) { this.landingSite = landingSite; }
+
+    public String getRegion() { return region; }
+    public void setRegion(String region) { this.region = region; }
+
+    public String getCounty() { return county; }
+    public void setCounty(String county) { this.county = county; }
+
+    public String getSellingLocation() { return sellingLocation; }
+    public void setSellingLocation(String sellingLocation) { this.sellingLocation = sellingLocation; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
+
+    public Double getDistanceKm() { return distanceKm; }
+    public void setDistanceKm(Double distanceKm) { this.distanceKm = distanceKm; }
+
+    public String getEffectiveSellingPlace() {
+        if (sellingLocation != null && !sellingLocation.isBlank()) return sellingLocation;
+        if (landingSite != null && !landingSite.isBlank()) return landingSite;
+        return fishingGround;
+    }
+
+    public String getEffectiveRegion() {
+        if (region != null && !region.isBlank()) return region;
+        return AfricanFisheries.inferRegion(landingSite, county, fishingGround, country);
+    }
+
+    public String getFormattedDistance() {
+        if (distanceKm == null) return null;
+        if (distanceKm < 1.0) return "< 1 km";
+        if (distanceKm < 10.0) return String.format(java.util.Locale.US, "%.1f km", distanceKm);
+        return Math.round(distanceKm) + " km";
+    }
     
     public String getTerms() { return terms; }
     public void setTerms(String terms) { this.terms = terms; }
