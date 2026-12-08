@@ -1,0 +1,37 @@
+/* ===== RESPONSIVE / PHONE FIX (loads after style.css) ===== */
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+*, *::before, *::after { box-sizing: border-box; }
+img, svg, video, iframe, canvas, input, select, textarea { max-width: 100%; }
+img, video { height: auto; }
+pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 768px) {
+  body * { max-width: 100%; }
+  h1, h2, h3, h4, p, a, span, label, li, td, th { overflow-wrap: anywhere; }
+  .container { padding-left: 1rem; padding-right: 1rem; }
+
+  /* top bar */
+  .nav-container { flex-direction: column; align-items: center; gap: 0.6rem; }
+  .brand-logo { justify-content: center; }
+  .nav-links, .nav-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1rem; padding: 0; margin: 0; width: 100%; }
+  .nav-actions .btn { width: auto; padding: 8px 14px; font-size: 0.85rem; }
+
+  /* grids become one column, rows wrap */
+  [class*="grid"], [style*="grid-template-columns"] { grid-template-columns: 1fr !important; justify-items: center; }
+  [style*="display: flex"], [style*="display:flex"], .dashboard-header, .filter-card, .auth-footer { flex-wrap: wrap !important; justify-content: center; }
+  [style*="min-width"] { min-width: 0 !important; }
+
+  /* cards */
+  .glass-card, .filter-card { width: 100%; max-width: 440px; margin-left: auto; margin-right: auto; }
+
+  /* login and signup */
+  .auth-wrapper { display: flex; justify-content: center; width: 100%; padding: 1rem; }
+  .auth-card { width: 100%; max-width: 420px; margin: 0 auto; }
+  .auth-footer { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; }
+
+  /* text and forms */
+  h1, h2, h3, h4, p { text-align: center; }
+  table { width: 100%; table-layout: fixed; }
+  .btn, button { white-space: normal; }
+  form input, form select, form textarea, form button { width: 100%; }
+}

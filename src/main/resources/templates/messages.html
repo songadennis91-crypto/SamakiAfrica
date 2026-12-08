@@ -110,7 +110,7 @@
       <div style="display: flex; flex-direction: column; height: 100%; background: rgba(10, 19, 41, 0.5);">
         
         <!-- Header -->
-        <div th:if="${partner != null}" style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+        <div th:if="${partner != null}" style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
           <div style="display: flex; align-items: center; gap: 0.75rem;">
             <div class="user-avatar" style="width: 44px; height: 44px; font-size: 1.1rem;" th:text="${#strings.substring(partner.fullName, 0, 1)}">U</div>
             <div>
@@ -169,8 +169,8 @@
           <form th:action="@{/messages/{partnerId}/send(partnerId=${partner.id})}" method="post">
             <input type="hidden" name="listingId" th:if="${contextListing != null}" th:value="${contextListing.id}">
             
-            <div style="display: flex; gap: 0.6rem; align-items: center;">
-              <input type="text" name="content" class="form-input" placeholder="Type a message or negotiation note..." style="flex: 1;" required>
+            <div class="chat-compose-row">
+              <input type="text" name="content" class="form-input" placeholder="Type a message or negotiation note..." style="flex: 1; min-width: 180px;" required>
 
               <button type="button" onclick="toggleOfferModal()" class="btn btn-glass" title="Propose Counter Offer">
                 💰 Offer
@@ -189,7 +189,7 @@
             <!-- Inline Hidden Media Attachment Fields -->
             <div id="mediaBox" style="display: none; margin-top: 0.75rem; background: rgba(14,25,52,0.8); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
               <label class="form-label" style="font-size: 0.8rem;">Upload Photo / Video or Paste URL (Catch proof, pond video, inspection)</label>
-              <div style="display: grid; grid-template-columns: 1fr 130px auto; gap: 0.6rem; align-items: center;">
+              <div class="chat-media-grid">
                 <input type="text" name="mediaUrl" id="chatMediaUrl" class="form-input" placeholder="Paste URL or upload file ->" style="font-size: 0.85rem;">
                 <select name="mediaType" id="chatMediaType" class="form-select" style="font-size: 0.85rem;">
                   <option value="IMAGE">Photo / Image</option>

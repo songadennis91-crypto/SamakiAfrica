@@ -73,7 +73,7 @@
 
     <!-- Multi-Criteria Search & Filter Toolbar -->
     <div class="filter-card">
-      <form th:action="@{/listings}" method="get" class="filter-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end;">
+      <form th:action="@{/listings}" method="get" class="filter-grid">
         
         <div class="filter-group">
           <label class="filter-label">Keyword / County / Beach</label>
@@ -174,7 +174,7 @@
     </div>
 
     <!-- Active Results Meta -->
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 0.5rem;">
       <p style="font-size: 0.95rem; color: var(--text-secondary);">
         Found <b style="color: var(--accent-cyan);" th:text="${totalCount}">0</b> verified
         <span th:text="${isKenyaSelected ? 'Kenyan catches' : 'batches'}">Kenyan catches</span> ready for procurement

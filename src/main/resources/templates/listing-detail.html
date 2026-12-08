@@ -95,7 +95,7 @@
             Technical Batch Specifications
           </h3>
 
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+          <div class="specs-grid-2">
             <div class="glass-card-flat">
               <span class="spec-label">Total Batch Weight</span>
               <div style="font-size: 1.25rem; font-weight: 700; color: var(--text-white); margin-top: 0.2rem;" th:text="${listing.quantityKg + ' kg'}">450 kg</div>
@@ -251,15 +251,15 @@
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.85rem; color: var(--text-secondary);">
-            <div style="display: flex; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.35rem;">
               <span>Email:</span>
               <span style="color: var(--text-primary);" th:text="${listing.fisher.email}">fisher@samaki.africa</span>
             </div>
-            <div style="display: flex; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.35rem;">
               <span>Phone / WhatsApp:</span>
               <span style="color: var(--text-cyan);" th:text="${listing.fisher.phone}">+254712345678</span>
             </div>
-            <div style="display: flex; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.35rem;">
               <span>Base Landing Site:</span>
               <span style="color: var(--text-primary);" th:text="${listing.landingSite != null ? listing.landingSite : 'Lake Victoria Coast'}">Mbita Pier</span>
             </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard – FishQuest | Kenya's Live Fish Marketplace</title>
+  <title>Dashboard – SamakiAfrica</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
   
 </head>
@@ -21,7 +21,7 @@
             <path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/>
           </svg>
         </div>
-        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
         <span class="brand-badge">Hub</span>
       </a>
 
@@ -77,12 +77,12 @@
           <span th:if="${currentUser.isMiddleman()}" class="badge badge-caught">Seafood Middleman & Broker</span>
           <span th:if="${currentUser.isRider()}" class="badge badge-dev">Cold-Chain Carrier Fleet</span>
           <span th:if="${currentUser.freeIntroTradesLeft > 0 && currentUser.isSeller()}" class="badge badge-ready" th:text="${currentUser.freeIntroTradesLeft} + ' Free Intro Trades Left'">3 Free Trades</span>
-          <span style="font-size: 0.85rem; color: var(--text-muted);" th:text="${currentUser.country != null ? currentUser.country : 'Kenya'}">Kenya</span>
+          <span style="font-size: 0.85rem; color: var(--text-muted);" th:text="${currentUser.country != null ? currentUser.country : 'Pan-African'}">Kenya</span>
         </div>
         <h1>Welcome, <span class="text-gradient-blue" th:text="${currentUser.fullName}">Dennis</span></h1>
-        <p th:if="${isAdminView}">Kenya Fisheries Marketplace Master Control Console &mdash; Full system visibility, security diagnostics, and operational governance.</p>
+        <p th:if="${isAdminView}">Pan-African Marketplace Master Control Console &mdash; Full system visibility, security diagnostics, and operational governance.</p>
         <p th:if="${isFisherView}">Manage your live catches, review incoming buyer purchase orders, inspect commission calculations, and track net earnings.</p>
-        <p th:if="${isMiddlemanView}">Broker and aggregate fresh catches between Kenyan landing beaches, farms, and commercial wholesale buyers.</p>
+        <p th:if="${isMiddlemanView}">Broker and aggregate seafood catches between fishing ports and commercial seafood buyers across Africa.</p>
         <p th:if="${isRiderView}">Cold-chain logistics carrier console &mdash; manage seafood dispatch pickups and route deliveries.</p>
         <p th:if="${isBuyerView}">Source fresh artisanal and commercial fish, track dock landings, inspect order receipts, and place bulk procurement orders.</p>
       </div>
@@ -128,12 +128,12 @@
         <div class="stat-box">
           <div class="stat-num" th:text="${#numbers.formatDecimal(totalPlatformWeightKg, 0, 'COMMA', 1, 'POINT') + ' kg'}">12,500 kg</div>
           <div class="stat-label">Active Harvest Volume on Platform</div>
-          <div style="font-size: 0.78rem; color: var(--accent-cyan); margin-top: 0.25rem;">Live Kenya &amp; Regional Inventory</div>
+          <div style="font-size: 0.78rem; color: var(--accent-cyan); margin-top: 0.25rem;">Live Pan-African Inventory</div>
         </div>
         <div class="stat-box">
           <div class="stat-num highlight" th:text="${activeListings + ' / ' + totalListings}">8 / 10</div>
           <div class="stat-label">Active / Total Catches</div>
-          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Moderated Across Kenyan Waters</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Moderated Across 54 Nations</div>
         </div>
         <div class="stat-box">
           <div class="stat-num" style="color: #22c55e;" th:text="${activeSessionsCount}">3</div>
@@ -171,8 +171,8 @@
       <div class="glass-card" style="margin-bottom: 2.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <h3>Marketplace Catches Oversight &amp; Moderation</h3>
-            <p>Full real-time visibility over listings posted by Kenyan fishers, aquaculture farmers, and regional suppliers</p>
+            <h3>Pan-African Catches Oversight & Moderation</h3>
+            <p>Full real-time visibility over all listings posted by fishers across Africa</p>
           </div>
           <span class="badge badge-ready" th:text="${recentGlobalListings.size()} + ' Recent Catches'">12 Catches</span>
         </div>
@@ -198,8 +198,7 @@
               <tr th:each="l : ${recentGlobalListings}">
                 <td>
                   <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <img th:if="${l.hasRealPhoto()}" th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
-                    <div th:if="${!l.hasRealPhoto()}" style="width: 44px; height: 44px; border-radius: 8px; background: rgba(14, 165, 233, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🐟</div>
+                    <img th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
                     <div>
                       <b style="color: var(--text-white);" th:text="${l.fishType}">Tilapia</b>
                       <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${l.quality}">Fresh</div>
@@ -274,10 +273,9 @@
                   <span th:if="${u.role.name() == 'ADMIN'}" class="badge badge-ready">ADMIN</span>
                   <span th:if="${u.role.name() == 'FISHER'}" class="badge badge-role" style="background: rgba(249,115,22,0.15); color: #fb923c;">FISHER (SELLER)</span>
                   <span th:if="${u.role.name() == 'BUYER'}" class="badge badge-role" style="background: rgba(14,165,233,0.15); color: #38bdf8;">BUYER (WHOLESALE)</span>
-                  <span th:if="${u.role.name() == 'MIDDLEMAN'}" class="badge badge-role" style="background: rgba(16,185,129,0.15); color: #34d399;">MIDDLEMAN / BROKER</span>
                   <span th:if="${u.role.name() == 'RIDER'}" class="badge badge-role" style="background: rgba(168,85,247,0.15); color: #c084fc;">LOGISTICS RIDER</span>
                 </td>
-                <td th:text="${u.country != null ? u.country : 'Kenya'}">Kenya</td>
+                <td th:text="${u.country != null ? u.country : 'Pan-African'}">Kenya</td>
                 <td th:text="${u.email}">user@samaki.africa</td>
                 <td th:text="${u.phone}">+254...</td>
                 <td style="font-size: 0.8rem; color: var(--text-muted);" th:text="${#temporals.format(u.createdAt, 'dd MMM yyyy')}">24 Nov 2026</td>
@@ -371,8 +369,7 @@
               <tr th:each="l : ${myListings}">
                 <td>
                   <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <img th:if="${l.hasRealPhoto()}" th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
-                    <div th:if="${!l.hasRealPhoto()}" style="width: 44px; height: 44px; border-radius: 8px; background: rgba(14, 165, 233, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🐟</div>
+                    <img th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
                     <div>
                       <b style="color: var(--text-white);" th:text="${l.fishType}">Tilapia</b>
                       <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${l.quality}">Fresh</div>
@@ -422,8 +419,8 @@
           <div class="stat-label">Broker Matchmaking Status</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num highlight">47 Counties</div>
-          <div class="stat-label">Kenya Landing Pier Reach</div>
+          <div class="stat-num highlight">54 Nations</div>
+          <div class="stat-label">Pan-African Pier Reach</div>
         </div>
         <div class="stat-box">
           <div class="stat-num" style="color: var(--accent-orange);" th:text="'KES ' + ${#numbers.formatDecimal(walletSummary.totalInflows, 0, 'COMMA', 2, 'POINT')}">KES 0.00</div>
@@ -449,11 +446,7 @@
       <div class="grid grid-3">
         <div class="fish-card" th:each="c : ${availableCatches}">
           <div class="fish-card-media">
-            <img th:if="${c.hasRealPhoto()}" th:src="${c.getEffectiveImageUrl()}" th:alt="${c.fishType}" class="fish-card-img">
-            <div th:if="${!c.hasRealPhoto()}" class="photo-pending-box">
-              <span style="font-size: 2rem;">🐟</span>
-              <span style="font-size: 0.75rem; color: var(--text-cyan);">Actual Batch Photo Pending</span>
-            </div>
+            <img th:src="${c.getEffectiveImageUrl()}" th:alt="${c.fishType}" class="fish-card-img">
             <div class="fish-card-overlay"></div>
             <div class="fish-badge-status">
               <span class="badge" th:classappend="${c.getStatusBadgeClass()}" th:text="${c.getStatusLabel()}">Ready</span>
@@ -500,7 +493,7 @@
           <div class="stat-label">Active Assigned Deliveries</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num" style="color: #22c55e;" th:text="${completedDeliveriesCount}">14</div>
+          <div class="stat-num" style="color: #00d44e;" th:text="${completedDeliveriesCount}">14</div>
           <div class="stat-label">Verified Deliveries Done</div>
         </div>
         <div class="stat-box">
@@ -540,8 +533,8 @@
           <div class="stat-label">Live Catches Ready Near You</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">Lakes &amp; Coast</div>
-          <div class="stat-label">Victoria · Coast · Turkana · Cages</div>
+          <div class="stat-num">84+</div>
+          <div class="stat-label">Active Landing Sites</div>
         </div>
         <div class="stat-box">
           <div class="stat-num highlight">Direct</div>
@@ -590,11 +583,7 @@
       <div class="grid grid-3">
         <div class="fish-card" th:each="c : ${availableCatches}">
           <div class="fish-card-media">
-            <img th:if="${c.hasRealPhoto()}" th:src="${c.getEffectiveImageUrl()}" th:alt="${c.fishType}" class="fish-card-img">
-            <div th:if="${!c.hasRealPhoto()}" class="photo-pending-box">
-              <span style="font-size: 2rem;">🐟</span>
-              <span style="font-size: 0.75rem; color: var(--text-cyan);">Actual Batch Photo Pending</span>
-            </div>
+            <img th:src="${c.getEffectiveImageUrl()}" th:alt="${c.fishType}" class="fish-card-img">
             <div class="fish-card-overlay"></div>
             <div class="fish-badge-status">
               <span class="badge" th:classappend="${c.getStatusBadgeClass()}" th:text="${c.getStatusLabel()}">Ready</span>
@@ -633,7 +622,7 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-bottom" style="border-top: 0; padding-top: 0;">
-        <div>&copy; 2026 FishQuest Kenya. Kenya Fish Network.</div>
+        <div>&copy; 2026 SamakiAfrica Technologies Ltd.</div>
         <div style="display: flex; gap: 1.5rem;">
           <a th:href="@{/listings}">Marketplace</a>
           <a th:href="@{/}">Home</a>

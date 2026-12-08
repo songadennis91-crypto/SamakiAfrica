@@ -137,7 +137,7 @@
                     <option value="RESOLVED_RELEASE">RESOLVED_RELEASE</option>
                     <option value="CLOSED">CLOSED</option>
                   </select>
-                  <input type="text" name="resolutionNotes" class="form-input" placeholder="Resolution note" style="width: 160px; font-size: 0.8rem;" required>
+                  <input type="text" name="resolutionNotes" class="form-input" placeholder="Resolution note" style="width: 100%; max-width: 160px; font-size: 0.8rem;" required>
                   <button type="submit" class="btn btn-orange btn-sm">Update</button>
                 </form>
               </td>
@@ -186,7 +186,7 @@
                     <button type="submit" class="btn btn-blue btn-sm">Reconcile</button>
                   </form>
                   <form th:if="${p.status.name() == 'SUCCESSFUL'}" th:action="@{/payments/admin/{id}/refund(id=${p.id})}" method="post" style="display: flex; gap: 0.25rem;">
-                    <input type="text" name="reason" placeholder="Refund reason" class="form-input" style="width: 120px; font-size: 0.75rem; padding: 0.25rem 0.4rem;" required>
+                    <input type="text" name="reason" placeholder="Refund reason" class="form-input" style="width: 100%; max-width: 120px; font-size: 0.75rem; padding: 0.25rem 0.4rem;" required>
                     <button type="submit" class="btn btn-danger btn-sm">Refund</button>
                   </form>
                 </div>

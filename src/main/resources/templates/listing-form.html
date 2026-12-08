@@ -69,7 +69,7 @@
           </select>
         </div>
 
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+        <div class="form-grid-2-wide">
           <div class="form-group">
             <label class="form-label">Fish Species / Product Name <span class="req">*</span></label>
             <input type="text" th:field="*{fishType}" id="fishTypeInput" list="speciesList" class="form-input" placeholder="e.g. Nile Tilapia (Ngege), Nile Perch (Mbuta), Omena, Red Snapper, Kingfish..." required>
@@ -100,7 +100,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label">Total Quantity (kg) <span class="req">*</span></label>
             <input type="number" step="0.1" th:field="*{quantityKg}" id="inputQuantity" class="form-input" placeholder="e.g. 450.0" oninput="calculateTotal()" required>
@@ -112,7 +112,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label">Farming / Harvest Method</label>
             <select th:field="*{farmingMethod}" class="form-select">
@@ -137,7 +137,7 @@
           2. Pricing & Currency
         </h3>
 
-        <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem;">
+        <div class="form-grid-2-wide">
           <div class="form-group">
             <label class="form-label">Price per Kg <span class="req">*</span></label>
             <input type="number" step="0.01" th:field="*{pricePerKg}" id="inputPrice" class="form-input" placeholder="e.g. 380.00" oninput="calculateTotal()" required>
@@ -183,7 +183,7 @@
           <div class="form-helper">Defaults to Kenya (KES). Select your Kenyan fishing ground &amp; landing beach/county below, or switch for regional trade.</div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label">Fishing Ground / Water Body <span class="req">*</span></label>
             <input type="text" th:field="*{fishingGround}" id="fishingGroundInput" list="groundsList" class="form-input" placeholder="Select or type lake, ocean, river..." required>
@@ -251,7 +251,7 @@
           <textarea th:field="*{description}" class="form-textarea" placeholder="Detail the fishing method (gillnet, longline, traditional trap), ice preservation, and minimum purchase quantities..."></textarea>
         </div>
 
-        <div style="display: flex; gap: 1rem; margin-top: 2.5rem;">
+        <div style="display: flex; gap: 1rem; margin-top: 2.5rem; flex-wrap: wrap;">
           <button type="submit" class="btn btn-orange btn-lg" style="flex: 2;" th:text="${isEdit ? 'Save Catch Changes' : 'Publish Catch to Kenya Marketplace'}">
             Publish Catch to Kenya Marketplace
           </button>

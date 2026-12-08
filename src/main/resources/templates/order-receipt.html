@@ -49,7 +49,7 @@
       </div>
 
       <!-- Parties Grid -->
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+      <div class="form-grid-2" style="gap: 1.5rem; margin-bottom: 2rem;">
         <div>
           <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.35rem;">SELLER / SUPPLIER</div>
           <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-white);" th:text="${order.listing.fisher.fullName}">Captain Dennis Omondi</div>
@@ -92,7 +92,7 @@
 
       <!-- Totals & Commission Breakdown -->
       <div style="display: flex; justify-content: flex-end; margin-bottom: 2rem;">
-        <div style="width: 320px; background: rgba(7, 13, 30, 0.75); border-radius: var(--radius-sm); padding: 1.25rem; border: 1px solid var(--glass-border);">
+        <div class="receipt-summary-box">
           <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
             <span style="color: var(--text-muted);">Gross Order Value:</span>
             <b style="color: var(--text-white);" th:text="${order.totalPrice + ' ' + order.listing.currency}">15,200 KES</b>

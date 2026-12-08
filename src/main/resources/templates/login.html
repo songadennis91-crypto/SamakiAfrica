@@ -64,7 +64,7 @@
         </div>
 
         <div class="form-group">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 0.45rem;">
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.45rem;">
             <label class="form-label" style="margin-bottom: 0;">Password</label>
             <a th:href="@{/forgot-password}" style="font-size: 0.775rem; color: var(--text-cyan);">Forgot password?</a>
           </div>
@@ -77,27 +77,15 @@
         </button>
       </form>
 
-      <!-- Demo Accounts Helper (Commented out to hide it) -->
-<!--
-<div class="auth-helper">
-    <p style="font-size: 0.875rem; color: var(--text-gray); margin-bottom: 0.5rem;">Demo Credentials:</p>
-    <ul style="list-style: none; padding-left: 0; font-size: 0.875rem; color: var(--text-gray);">
-        <li><strong>Fisher:</strong> fisher@samaki.africa / password123</li>
-        <!-- You can add other roles here if needed later -->
-    </ul>
-</div>
--->
+      <div class="auth-footer" style="margin-top: 20px; display: flex; flex-direction: column; gap: 15px; align-items: stretch;">
+        <a th:href="@{/listings(country='Kenya')}" class="btn btn-glass btn-block" style="border-color: var(--accent-cyan); color: var(--accent-cyan) !important;">Explore Kenya Fish Market</a>
 
-<div class="auth-footer" style="margin-top: 20px; display: flex; flex-direction: column; gap: 15px; align-items: center;">
-    
-    <!-- PASTE YOUR EXPLORE FISH BUTTON HERE -->
-    <a th:href="@{/listings(country='Kenya')}" class="btn" style="width: 100%; text-align: center; padding: 10px; border: 1px solid var(--accent-cyan); border-radius: 8px; color: var(--accent-cyan); text-decoration: none;">Explore Kenya Fish Market</a>
-    
-    <div>
-        Don't have an account yet? 
-        <a th:href="@{/signup}" style="font-weight: 600; color: var(--accent-orange);">Create free account</a>
+        <div style="text-align: center;">
+          Don't have an account yet?
+          <a th:href="@{/signup}" style="font-weight: 600; color: var(--accent-orange);">Create free account</a>
+        </div>
+      </div>
     </div>
-</div>
   </main>
 
 </body>

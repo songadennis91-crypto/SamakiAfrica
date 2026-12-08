@@ -87,19 +87,17 @@
           <input type="text" th:field="*{fullName}" class="form-input" placeholder="e.g. Captain Juma Omondi or Lakeview Bistro" required>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
-          <div class="form-group">
-            <label class="form-label">Phone (WhatsApp, +254) <span class="req">*</span></label>
-            <input type="text" th:field="*{phone}" class="form-input" placeholder="+254712345678" required>
-            <div class="form-helper">Kenya default: +254 · Pricing in KES</div>
-          </div>
+        <div class="form-group">
+          <label class="form-label">Phone (WhatsApp, +254) <span class="req">*</span></label>
+          <input type="text" th:field="*{phone}" class="form-input" placeholder="+254712345678" required>
+          <div class="form-helper">Kenya default: +254 · Pricing in KES</div>
+        </div>
 
-          <div class="form-group">
-            <label class="form-label">Country <span class="req">*</span></label>
-            <select th:field="*{country}" class="form-select" required>
-              <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name + (c.name == 'Kenya' ? ' (Primary · KES)' : '')}" th:selected="${c.name == 'Kenya'}"></option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label class="form-label">Country <span class="req">*</span></label>
+          <select th:field="*{country}" class="form-select" required>
+            <option th:each="c : ${africanCountries}" th:value="${c.name}" th:text="${c.flag + ' ' + c.name + (c.name == 'Kenya' ? ' (Primary · KES)' : '')}" th:selected="${c.name == 'Kenya'}"></option>
+          </select>
         </div>
 
         <div class="form-group">

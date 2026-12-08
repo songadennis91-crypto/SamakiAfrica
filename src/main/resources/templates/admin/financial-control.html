@@ -8,7 +8,7 @@
   <style>
     .grid-pricing {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
       gap: 1.5rem;
       margin-bottom: 2rem;
     }
@@ -392,7 +392,7 @@
               <input type="text" name="expenseTitle" class="form-input" placeholder="e.g. Monthly System Server & Cloud Maintenance" required>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-grid-2">
               <div class="form-group">
                 <label class="form-label">Category <span class="req">*</span></label>
                 <select name="category" class="form-select" required>
@@ -781,7 +781,7 @@
         </div>
         <form th:action="@{/admin/financial-control}" method="get" style="display: flex; gap: 0.5rem;">
           <input type="hidden" name="tab" value="audit" />
-          <input type="text" name="q" th:value="${auditQuery}" placeholder="Search audit logs..." class="form-input" style="padding: 0.5rem 0.85rem; width: 240px; font-size: 0.85rem;">
+          <input type="text" name="q" th:value="${auditQuery}" placeholder="Search audit logs..." class="form-input" style="padding: 0.5rem 0.85rem; width: 100%; max-width: 240px; font-size: 0.85rem;">
           <button type="submit" class="btn btn-blue btn-sm">Search</button>
           <a th:if="${auditQuery != null && !auditQuery.isBlank()}" th:href="@{/admin/financial-control(tab='audit')}" class="btn btn-glass btn-sm">Clear</a>
         </form>
@@ -858,7 +858,7 @@
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
         <input type="hidden" id="pkgId" name="id" />
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label">Package Code <span class="req">*</span></label>
             <input type="text" id="pkgCode" name="code" class="form-input" required placeholder="e.g. PRO_FISHER">
@@ -874,7 +874,7 @@
           <input type="text" id="pkgTarget" name="tierTarget" class="form-input" placeholder="e.g. Master Fishers & Boat Owners">
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr 100px; gap: 1rem;">
+        <div class="form-grid-3">
           <div class="form-group">
             <label class="form-label">Monthly Price <span class="req">*</span></label>
             <input type="number" step="0.01" id="pkgMonthly" name="monthlyPrice" class="form-input" required placeholder="1500.00">
@@ -889,7 +889,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+        <div class="form-grid-3">
           <div class="form-group">
             <label class="form-label">Promo Price</label>
             <input type="number" step="0.01" id="pkgPromo" name="promoPrice" class="form-input" placeholder="1200.00">
@@ -958,7 +958,7 @@
           <input type="text" id="commCountry" name="countryCode" class="form-input" readonly style="opacity: 0.8;">
         </div>
 
-        <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 1rem;">
+        <div class="form-grid-3">
           <div class="form-group">
             <label class="form-label">Commission Rate (%) <span class="req">*</span></label>
             <input type="number" step="0.01" min="0" max="100" id="commRate" name="ratePercentage" class="form-input" required placeholder="3.50">
@@ -1030,7 +1030,7 @@
           <input type="hidden" id="countryCatLabelHidden" name="categoryLabel" value="Fish Catch Marketplace" />
         </div>
 
-        <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 1rem;">
+        <div class="form-grid-3">
           <div class="form-group">
             <label class="form-label">Rate (%) <span class="req">*</span></label>
             <input type="number" step="0.01" min="0" max="100" name="ratePercentage" class="form-input" required placeholder="3.00">
@@ -1097,7 +1097,7 @@
           <input type="text" id="feeName" name="name" class="form-input" required placeholder="e.g. Featured Catch Listing (7 Days)">
         </div>
 
-        <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 1rem;">
+        <div class="form-grid-3">
           <div class="form-group">
             <label class="form-label">Amount <span class="req">*</span></label>
             <input type="number" step="0.01" id="feeAmount" name="amount" class="form-input" required placeholder="350.00">
@@ -1163,7 +1163,7 @@
         </select>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem;">
+      <div class="form-grid-2-wide">
         <div class="form-group">
           <label class="form-label">Gross Transaction Value (KES)</label>
           <input type="number" id="simAmount" class="form-input" value="45000" step="100" oninput="runSimulation()">
@@ -1191,7 +1191,7 @@
           <span id="simRuleApplied" class="badge badge-ready">Country Override</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+        <div class="form-grid-2" style="margin-bottom: 1rem;">
           <div>
             <div style="font-size: 0.75rem; color: var(--text-muted);">Effective Commission Rate</div>
             <div id="simRate" style="font-size: 1.35rem; font-weight: 800; color: var(--accent-orange);">3.00%</div>

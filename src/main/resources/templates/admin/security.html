@@ -8,7 +8,7 @@
   <style>
     .security-stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
       gap: 1.25rem;
       margin-bottom: 2rem;
     }
@@ -181,7 +181,7 @@
     <!-- TAB 1: PASSWORD SECURITY                                       -->
     <!-- ============================================================== -->
     <div th:if="${activeTab == 'password'}">
-      <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem;">
+      <div class="detail-grid-2">
         
         <!-- Change Password Form -->
         <div class="glass-card">
@@ -268,7 +268,7 @@
     <!-- TAB 2: TWO-FACTOR AUTHENTICATION                               -->
     <!-- ============================================================== -->
     <div th:if="${activeTab == '2fa'}">
-      <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem;">
+      <div class="detail-grid-2">
         
         <!-- 2FA Status & Activation -->
         <div class="glass-card">
@@ -326,7 +326,7 @@
               <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
               <div class="form-group">
                 <label class="form-label">Step 3: Enter 6-Digit Code from App to Confirm <span class="req">*</span></label>
-                <input type="text" name="verificationCode" class="form-input" placeholder="e.g. 583920" maxlength="6" style="letter-spacing: 0.25em; font-size: 1.35rem; font-weight: 700; width: 220px;" required autofocus>
+                <input type="text" name="verificationCode" class="form-input" placeholder="e.g. 583920" maxlength="6" style="letter-spacing: 0.25em; font-size: 1.35rem; font-weight: 700; width: 100%; max-width: 220px;" required autofocus>
               </div>
               <button type="submit" class="btn btn-orange">Verify & Activate 2FA</button>
             </form>
@@ -564,7 +564,7 @@
         </div>
         <form th:action="@{/admin/security}" method="get" style="display: flex; gap: 0.5rem;">
           <input type="hidden" name="tab" value="user-resets" />
-          <input type="text" name="userQuery" th:value="${userSearchQuery}" placeholder="Search name, email, phone..." class="form-input" style="padding: 0.5rem 0.85rem; width: 260px; font-size: 0.85rem;">
+          <input type="text" name="userQuery" th:value="${userSearchQuery}" placeholder="Search name, email, phone..." class="form-input" style="padding: 0.5rem 0.85rem; width: 100%; max-width: 260px; font-size: 0.85rem;">
           <button type="submit" class="btn btn-blue btn-sm">Search</button>
           <a th:if="${userSearchQuery != null && !userSearchQuery.isBlank()}" th:href="@{/admin/security(tab='user-resets')}" class="btn btn-glass btn-sm">Clear</a>
         </form>
@@ -632,7 +632,7 @@
         </div>
         <form th:action="@{/admin/security}" method="get" style="display: flex; gap: 0.5rem;">
           <input type="hidden" name="tab" value="audit" />
-          <input type="text" name="q" th:value="${auditQuery}" placeholder="Search security audit logs..." class="form-input" style="padding: 0.5rem 0.85rem; width: 250px; font-size: 0.85rem;">
+          <input type="text" name="q" th:value="${auditQuery}" placeholder="Search security audit logs..." class="form-input" style="padding: 0.5rem 0.85rem; width: 100%; max-width: 250px; font-size: 0.85rem;">
           <button type="submit" class="btn btn-blue btn-sm">Search</button>
           <a th:if="${auditQuery != null && !auditQuery.isBlank()}" th:href="@{/admin/security(tab='audit')}" class="btn btn-glass btn-sm">Clear</a>
         </form>
@@ -708,7 +708,7 @@
           <input type="text" name="fullName" class="form-input" required placeholder="e.g. Eng. Sarah Mwangi">
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label">Email Address <span class="req">*</span></label>
             <input type="email" name="email" class="form-input" required placeholder="admin@samaki.africa">
@@ -719,7 +719,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label">Administrative Role <span class="req">*</span></label>
             <select name="role" class="form-select" required>

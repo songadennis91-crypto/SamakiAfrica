@@ -41,23 +41,23 @@
       </div>
 
       <div class="stat-box" style="margin-bottom: 1.5rem; background: rgba(8, 15, 32, 0.7);">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem;">
           <span style="color: var(--text-muted);">Transaction Reference:</span>
           <code style="color: var(--accent-cyan);" th:text="${payment.transactionReference}">PAY-ORD-101</code>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem;">
           <span style="color: var(--text-muted);">Payment Type:</span>
           <b th:text="${payment.paymentType}">ORDER_PAYMENT</b>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem;">
           <span style="color: var(--text-muted);">Payment Provider:</span>
           <b th:text="${payment.provider.displayName}">Safaricom M-PESA Daraja</b>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem;">
           <span style="color: var(--text-muted);">Phone (Masked):</span>
           <span th:text="${payment.maskedPhone}">+254****678</span>
         </div>
-        <div style="display: flex; justify-content: space-between; padding-top: 0.75rem; border-top: 1px solid var(--glass-border); font-size: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.75rem; border-top: 1px solid var(--glass-border); font-size: 1.25rem;">
           <span style="font-weight: 700;">Total Amount:</span>
           <b style="color: var(--accent-orange);" th:text="${payment.currency + ' ' + #numbers.formatDecimal(payment.amount, 0, 'COMMA', 2, 'POINT')}">KES 1,500.00</b>
         </div>
