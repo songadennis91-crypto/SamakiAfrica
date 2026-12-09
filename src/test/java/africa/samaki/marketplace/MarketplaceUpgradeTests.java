@@ -8,11 +8,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -43,6 +46,34 @@ class MarketplaceUpgradeTests {
     @Autowired private PaymentService paymentService;
     @Autowired private ChatService chatService;
     @Autowired private PlatformRevenueService platformRevenueService;
+    @Autowired private MediaAssetRepository mediaAssetRepository;
+    @Autowired private DisputeRepository disputeRepository;
+    @Autowired private SupportInquiryRepository supportInquiryRepository;
+
+    private static final byte[] MINIMAL_VALID_PNG = new byte[]{
+            (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+            0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+            0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+            0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, (byte) 0xC4, (byte) 0x89,
+            0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41, 0x54,
+            0x78, (byte) 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01,
+            0x0D, 0x0A, 0x2D, (byte) 0xB4,
+            0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44,
+            (byte) 0xAE, 0x42, 0x60, (byte) 0x82
+    };
+
+    private String uploadTestPhoto(User seller, String filename) throws Exception {
+        MockMultipartFile file = new MockMultipartFile("file", filename, "image/png", MINIMAL_VALID_PNG);
+        String json = mockMvc.perform(multipart("/media/upload").file(file).with(csrf())
+                        .with(user(seller.getEmail()).roles("FISHER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.storage").value("persistent-db"))
+                .andReturn().getResponse().getContentAsString();
+        int idx = json.indexOf("/uploads/");
+        assertTrue(idx > 0, "Expected permanent /uploads/ URL in response: " + json);
+        int end = json.indexOf('"', idx);
+        return json.substring(idx, end);
+    }
 
     private User createUser(String prefix, Role role, SellerTier tier) {
         String uniq = UUID.randomUUID().toString().substring(0, 8);
@@ -363,6 +394,8 @@ class MarketplaceUpgradeTests {
     void testCrossRegionVisibilityAndDistanceCalculation() throws Exception {
         User coastSeller = createUser("CoastSeller", Role.FISHER, SellerTier.SMALL_SCALE);
         User nyanzaSeller = createUser("NyanzaSeller", Role.FISHER, SellerTier.SMALL_SCALE);
+        String coastPhotoUrl = uploadTestPhoto(coastSeller, "snapper.png");
+        String nyanzaPhotoUrl = uploadTestPhoto(nyanzaSeller, "tilapia.png");
 
         mockMvc.perform(post("/listings").with(csrf())
                         .with(user(coastSeller.getEmail()).roles("FISHER"))
@@ -378,6 +411,7 @@ class MarketplaceUpgradeTests {
                         .param("sellingLocation", "Malindi Old Port Jetty")
                         .param("fishingGround", "Indian Ocean")
                         .param("landingSite", "Malindi Old Port")
+                        .param("imageUrl", coastPhotoUrl)
                         .param("status", "READY"))
                 .andExpect(status().is3xxRedirection());
 
@@ -393,6 +427,7 @@ class MarketplaceUpgradeTests {
                         .param("county", "Kisumu")
                         .param("fishingGround", "Lake Victoria")
                         .param("landingSite", "Dunga Beach (Kisumu)")
+                        .param("imageUrl", nyanzaPhotoUrl)
                         .param("status", "READY"))
                 .andExpect(status().is3xxRedirection());
 
@@ -427,5 +462,169 @@ class MarketplaceUpgradeTests {
         assertTrue(detailHtml.contains("Malindi Old Port Jetty"));
         assertTrue(detailHtml.contains("Coast Region"));
         assertTrue(detailHtml.contains("Distance from Mombasa Old Port"));
+    }
+
+    @Test
+    @DisplayName("Section 4E: Permanent multi-photo upload, validation, and cross-account buyer visibility")
+    void testEndToEndPhotoUploadAndCrossAccountPersistence() throws Exception {
+        User seller = createUser("PhotoSeller", Role.FISHER, SellerTier.SMALL_SCALE);
+        User buyer = createUser("PhotoBuyer", Role.BUYER, null);
+
+        // 1. Reject fake/corrupted image upload (plain text disguised as .png)
+        MockMultipartFile badFile = new MockMultipartFile("file", "fake.png", "image/png",
+                "not-a-real-png".getBytes(StandardCharsets.UTF_8));
+        mockMvc.perform(multipart("/media/upload").file(badFile).with(csrf())
+                        .with(user(seller.getEmail()).roles("FISHER")))
+                .andExpect(status().isBadRequest());
+
+        // 2. Reject publishing READY listing without real uploaded photo or with blob: URL
+        mockMvc.perform(post("/listings").with(csrf())
+                        .with(user(seller.getEmail()).roles("FISHER"))
+                        .param("fishType", "Unphotographed Tilapia")
+                        .param("quality", "Fresh")
+                        .param("quantityKg", "50")
+                        .param("pricePerKg", "400")
+                        .param("currency", "KES")
+                        .param("country", "Kenya")
+                        .param("fishingGround", "Lake Victoria")
+                        .param("imageUrl", "blob:https://fishquest.co.ke/temp-123")
+                        .param("status", "READY"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("errorMessage"));
+
+        // 3. Upload 2 valid fish photos (camera/gallery) permanently into PostgreSQL MediaAsset
+        String photo1 = uploadTestPhoto(seller, "camera_tilapia_1.png");
+        String photo2 = uploadTestPhoto(seller, "gallery_tilapia_2.png");
+        assertTrue(mediaAssetRepository.findByFileName(photo1.replace("/uploads/", "")).isPresent());
+        assertTrue(mediaAssetRepository.findByFileName(photo2.replace("/uploads/", "")).isPresent());
+
+        // 4. Publish listing with multiple photos
+        mockMvc.perform(post("/listings").with(csrf())
+                        .with(user(seller.getEmail()).roles("FISHER"))
+                        .param("fishType", "Mbita Dawn Tilapia Batch")
+                        .param("quality", "Fresh")
+                        .param("quantityKg", "160")
+                        .param("minOrderQuantityKg", "5")
+                        .param("pricePerKg", "410")
+                        .param("currency", "KES")
+                        .param("country", "Kenya")
+                        .param("county", "Homa Bay")
+                        .param("fishingGround", "Lake Victoria")
+                        .param("landingSite", "Mbita Point")
+                        .param("imageUrl", photo1)
+                        .param("galleryImageUrls", photo1 + "\n" + photo2)
+                        .param("status", "READY"))
+                .andExpect(status().is3xxRedirection());
+
+        Listing saved = listingRepository.findByFisherOrderByCreatedAtDesc(seller).get(0);
+        assertEquals(2, saved.getPhotoCount());
+        assertEquals(photo1, saved.getEffectiveImageUrl());
+
+        // 5. Separate Buyer account opens listing & fetches both photos (simulating another device + page refresh)
+        String buyerDetailHtml = mockMvc.perform(get("/listings/" + saved.getId())
+                        .with(user(buyer.getEmail()).roles("BUYER")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(buyerDetailHtml.contains(photo1));
+        assertTrue(buyerDetailHtml.contains(photo2));
+        assertTrue(buyerDetailHtml.contains("photoLightboxModal"));
+
+        byte[] served1 = mockMvc.perform(get(photo1).with(user(buyer.getEmail()).roles("BUYER")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertArrayEquals(MINIMAL_VALID_PNG, served1);
+
+        byte[] served2 = mockMvc.perform(get(photo2))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertArrayEquals(MINIMAL_VALID_PNG, served2);
+    }
+
+    @Test
+    @DisplayName("Section 5, 9, 12: Verification workflow, buyer reviews, seller reports, rider signup & support pages")
+    void testVerificationReviewsReportsRiderSignupAndCredibilityPages() throws Exception {
+        User seller = createUser("VerSeller", Role.FISHER, SellerTier.SMALL_SCALE);
+        User buyer = createUser("VerBuyer", Role.BUYER, null);
+        User owner = userRepository.findByEmail("owner@samaki.africa").orElseThrow();
+
+        // 1. Seller submits verification doc -> MUST stay PENDING_REVIEW (never auto-verified)
+        mockMvc.perform(post("/account/verification/submit").with(csrf())
+                        .with(user(seller.getEmail()).roles("FISHER"))
+                        .param("businessName", "Dunga Beach Co-op")
+                        .param("verificationDocType", "BMU Membership Card")
+                        .param("verificationIdLast4", "4821"))
+                .andExpect(status().is3xxRedirection());
+        User afterSubmit = userRepository.findById(seller.getId()).orElseThrow();
+        assertFalse(afterSubmit.isVerifiedSupplier());
+        assertEquals(UserVerificationStatus.PENDING_REVIEW, afterSubmit.getVerificationStatus());
+
+        // 2. Only Admin/Owner approves verification -> verifiedSupplier becomes true
+        mockMvc.perform(post("/admin/operations/users/" + seller.getId() + "/tier").with(csrf())
+                        .with(user(owner.getEmail()).roles("OWNER"))
+                        .param("sellerTier", "SMALL_SCALE")
+                        .param("verifiedSupplier", "true")
+                        .param("verificationNotes", "BMU card confirmed"))
+                .andExpect(status().is3xxRedirection());
+        User afterApprove = userRepository.findById(seller.getId()).orElseThrow();
+        assertTrue(afterApprove.isVerifiedSupplier());
+        assertEquals(UserVerificationStatus.VERIFIED, afterApprove.getVerificationStatus());
+
+        // 3. Buyer leaves review and reports suspicious seller -> Admin disputes tab renders cleanly without NPE
+        Listing l = createListing(afterApprove, new BigDecimal("450.00"), 90.0);
+        mockMvc.perform(post("/sellers/" + afterApprove.getId() + "/review").with(csrf())
+                        .with(user(buyer.getEmail()).roles("BUYER"))
+                        .param("listingId", String.valueOf(l.getId()))
+                        .param("rating", "5")
+                        .param("comment", "Fresh tilapia delivered with ice."))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(post("/sellers/" + afterApprove.getId() + "/report").with(csrf())
+                        .with(user(buyer.getEmail()).roles("BUYER"))
+                        .param("listingId", String.valueOf(l.getId()))
+                        .param("subject", "Suspicious batch claim")
+                        .param("description", "Checking report handling"))
+                .andExpect(status().is3xxRedirection());
+        assertFalse(disputeRepository.findAll().isEmpty());
+
+        mockMvc.perform(get("/admin/operations").param("tab", "disputes")
+                        .with(user(owner.getEmail()).roles("OWNER")))
+                .andExpect(status().isOk());
+
+        // 4. Rider signup with payoutAccount & preferredCurrency + preselected ?role=RIDER
+        mockMvc.perform(get("/signup").param("role", "RIDER"))
+                .andExpect(status().isOk());
+        String uniq = UUID.randomUUID().toString().substring(0, 6);
+        int phoneSuffix = 100000 + Math.abs(uniq.hashCode()) % 899999;
+        mockMvc.perform(post("/signup").with(csrf())
+                        .param("role", "RIDER")
+                        .param("fullName", "Rider " + uniq)
+                        .param("phone", "+254777" + phoneSuffix)
+                        .param("country", "Kenya")
+                        .param("county", "Kisumu")
+                        .param("payoutAccount", "+254777" + phoneSuffix)
+                        .param("preferredCurrency", "KES")
+                        .param("email", "rider." + uniq + "@fishquest.test")
+                        .param("password", "password123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?registered"));
+
+        // 5. Public credibility pages & contact form persistence
+        for (String path : List.of("/about", "/faq", "/contact", "/terms", "/policies", "/privacy-policy")) {
+            mockMvc.perform(get(path)).andExpect(status().isOk());
+        }
+        mockMvc.perform(post("/contact").with(csrf())
+                        .param("name", "Hotel Buyer")
+                        .param("email", "hotel@fishquest.test")
+                        .param("phone", "+254711000111")
+                        .param("topic", "Wholesale Onboarding")
+                        .param("message", "We need weekly tilapia supplies in Nairobi."))
+                .andExpect(status().is3xxRedirection());
+        assertFalse(supportInquiryRepository.findAll().isEmpty());
+
+        mockMvc.perform(get("/admin/operations").param("tab", "support")
+                        .with(user(owner.getEmail()).roles("OWNER")))
+                .andExpect(status().isOk());
     }
 }

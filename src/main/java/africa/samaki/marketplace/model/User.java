@@ -103,6 +103,12 @@ public class User {
     @Column(length = 60)
     private String activeSubscriptionPlan;
 
+    @Column(length = 120)
+    private String payoutAccount;
+
+    @Column(length = 10)
+    private String preferredCurrency = "KES";
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public User() {}
@@ -228,6 +234,12 @@ public class User {
 
     public String getActiveSubscriptionPlan() { return activeSubscriptionPlan; }
     public void setActiveSubscriptionPlan(String activeSubscriptionPlan) { this.activeSubscriptionPlan = activeSubscriptionPlan; }
+
+    public String getPayoutAccount() { return payoutAccount; }
+    public void setPayoutAccount(String payoutAccount) { this.payoutAccount = payoutAccount; }
+
+    public String getPreferredCurrency() { return preferredCurrency != null ? preferredCurrency : "KES"; }
+    public void setPreferredCurrency(String preferredCurrency) { this.preferredCurrency = preferredCurrency; }
 
     public boolean isSubscriptionActive() {
         if (isExemptFromFees()) return true;

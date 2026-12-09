@@ -38,3 +38,4 @@ local.properties
 
 # Logs and temporary files
 *.log
+uploads/

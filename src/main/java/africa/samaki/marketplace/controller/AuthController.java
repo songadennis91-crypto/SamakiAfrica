@@ -26,6 +26,7 @@ public class AuthController {
     private final ChatService chatService;
     private final WalletService walletService;
     private final NotificationService notificationService;
+    private final SellerReviewRepository sellerReviewRepository;
 
     public AuthController(UserRepository userRepository,
                           ListingRepository listingRepository,
@@ -35,7 +36,8 @@ public class AuthController {
                           DeliveryService deliveryService,
                           ChatService chatService,
                           WalletService walletService,
-                          NotificationService notificationService) {
+                          NotificationService notificationService,
+                          SellerReviewRepository sellerReviewRepository) {
         this.userRepository = userRepository;
         this.listingRepository = listingRepository;
         this.passwordEncoder = passwordEncoder;
@@ -45,6 +47,7 @@ public class AuthController {
         this.chatService = chatService;
         this.walletService = walletService;
         this.notificationService = notificationService;
+        this.sellerReviewRepository = sellerReviewRepository;
     }
 
     @GetMapping("/")
@@ -150,12 +153,16 @@ public class AuthController {
     }
 
     @GetMapping("/signup")
-    public String signupForm(Principal principal, Model model) {
+    public String signupForm(@RequestParam(required = false) Role role, Principal principal, Model model) {
         if (principal != null) {
             return "redirect:/dashboard";
         }
         User user = new User();
         user.setCountry("Kenya");
+        user.setPreferredCurrency("KES");
+        if (role == Role.FISHER || role == Role.BUYER || role == Role.MIDDLEMAN || role == Role.RIDER) {
+            user.setRole(role);
+        }
         model.addAttribute("user", user);
         populateSignupModel(model);
         return "signup";
@@ -184,6 +191,10 @@ public class AuthController {
         if (user.getRole() == Role.FISHER) {
             user.setSellerTier(sellerTier != null ? sellerTier : SellerTier.SMALL_SCALE);
             user.setFreeIntroTradesLeft(3); // 3 introductory free transactions
+        }
+        if (user.getPreferredCurrency() == null || user.getPreferredCurrency().isBlank()) {
+            user.setPreferredCurrency(AfricanFisheries.getCurrencyForCountry(
+                    user.getCountry() != null ? user.getCountry() : "Kenya"));
         }
         if (user.getCounty() != null && !user.getCounty().isBlank()) {
             AfricanFisheries.GeoHub hub = AfricanFisheries.findGeoHub(user.getCounty());
@@ -264,11 +275,17 @@ public class AuthController {
             long receivedOrdersCount = orderRepository.countByListing_Fisher(user);
             long pendingOrdersCount = orderRepository.findByListing_FisherAndStatusOrderByCreatedAtDesc(user, OrderStatus.PENDING).size();
 
+            List<SellerReview> sellerReviews = sellerReviewRepository.findBySellerOrderByCreatedAtDesc(user);
+            double avgRating = sellerReviews.isEmpty() ? 0.0
+                    : sellerReviews.stream().mapToInt(SellerReview::getRating).average().orElse(0.0);
+
             model.addAttribute("myListings", myListings);
             model.addAttribute("activeCatches", activeCatches);
             model.addAttribute("totalWeightKg", totalWeightKg);
             model.addAttribute("receivedOrdersCount", receivedOrdersCount);
             model.addAttribute("pendingOrdersCount", pendingOrdersCount);
+            model.addAttribute("sellerReviewCount", sellerReviews.size());
+            model.addAttribute("avgSellerRating", String.format(java.util.Locale.US, "%.1f", avgRating));
             model.addAttribute("statuses", ListingStatus.values());
             model.addAttribute("walletSummary", walletService.getWalletSummary(user));
         } else if (user.getRole() == Role.MIDDLEMAN) {
@@ -325,6 +342,7 @@ public class AuthController {
 
             model.addAttribute("availableCatches", availableCatches);
             model.addAttribute("myOrdersCount", myOrdersCount);
+            model.addAttribute("kenyaHubCount", AfricanFisheries.getKenyaGeoHubs().size());
             model.addAttribute("walletSummary", walletService.getWalletSummary(user));
         }
 

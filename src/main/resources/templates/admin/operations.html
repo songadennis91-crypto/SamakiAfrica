@@ -46,8 +46,10 @@
 
     <!-- Tabs -->
     <div style="display: flex; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap;">
-      <a th:href="@{/admin/operations(tab='users')}" class="btn" th:classappend="${activeTab == 'users' ? 'btn-orange' : 'btn-glass'}">👥 Users & Supplier Verification</a>
-      <a th:href="@{/admin/operations(tab='disputes')}" class="btn" th:classappend="${activeTab == 'disputes' ? 'btn-orange' : 'btn-glass'}">⚖️ Disputes</a>
+      <a th:href="@{/admin/operations(tab='users')}" class="btn" th:classappend="${activeTab == 'users' ? 'btn-orange' : 'btn-glass'}">👥 Users &amp; Seller Verification</a>
+      <a th:href="@{/admin/operations(tab='listings')}" class="btn" th:classappend="${activeTab == 'listings' ? 'btn-orange' : 'btn-glass'}">🐟 Listings Moderation</a>
+      <a th:href="@{/admin/operations(tab='disputes')}" class="btn" th:classappend="${activeTab == 'disputes' ? 'btn-orange' : 'btn-glass'}">⚖️ Disputes &amp; Reports</a>
+      <a th:href="@{/admin/operations(tab='support')}" class="btn" th:classappend="${activeTab == 'support' ? 'btn-orange' : 'btn-glass'}">📩 Support Inquiries</a>
       <a th:href="@{/admin/operations(tab='payments')}" class="btn" th:classappend="${activeTab == 'payments' ? 'btn-orange' : 'btn-glass'}">💳 Gateway Reconciliation</a>
       <a th:href="@{/admin/operations(tab='payouts')}" class="btn" th:classappend="${activeTab == 'payouts' ? 'btn-orange' : 'btn-glass'}">🏦 Supplier Payout Tracking</a>
     </div>
@@ -71,6 +73,14 @@
               <td>
                 <b style="color: var(--text-white);" th:text="${u.fullName}">Name</b>
                 <div style="font-size: 0.78rem; color: var(--text-muted);" th:text="${u.email + ' · ' + u.phone}">email</div>
+                <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.25rem;">
+                  <span class="badge" th:classappend="${u.phoneVerified ? 'badge-ready' : 'badge-default'}" style="font-size: 0.65rem;" th:text="${u.phoneVerified ? '📞 Phone OK' : 'Phone Unverified'}">Phone</span>
+                  <span class="badge" th:classappend="${u.verifiedSupplier ? 'badge-ready' : 'badge-caught'}" style="font-size: 0.65rem;" th:text="${u.verificationStatus.displayName}">Unverified</span>
+                </div>
+                <div th:if="${u.verificationDocType != null}" style="font-size: 0.74rem; color: var(--text-cyan); margin-top: 0.25rem;">
+                  <span th:text="${(u.businessName != null ? u.businessName + ' · ' : '') + u.verificationDocType + ' (' + u.verificationIdLast4 + ')'}">Doc</span>
+                  <a th:if="${u.verificationDocUrl != null && !u.verificationDocUrl.isBlank()}" th:href="${u.verificationDocUrl}" target="_blank" style="color: var(--accent-orange); margin-left: 0.35rem; text-decoration: underline;">View Doc</a>
+                </div>
               </td>
               <td>
                 <span class="badge badge-default" th:text="${u.role}">FISHER</span>
@@ -84,6 +94,7 @@
                   <label style="font-size: 0.78rem; display: flex; align-items: center; gap: 0.25rem;">
                     <input type="checkbox" name="verifiedSupplier" value="true" th:checked="${u.verifiedSupplier}"> Verified
                   </label>
+                  <input type="text" name="verificationNotes" class="form-input" th:value="${u.verificationNotes}" placeholder="Review note" style="width: 140px; font-size: 0.78rem; padding: 0.25rem 0.45rem;">
                   <button type="submit" class="btn btn-blue btn-sm">Save</button>
                 </form>
                 <span th:if="${u.role.name() != 'FISHER' || isReadOnlyDev}" style="font-size: 0.82rem; color: var(--text-muted);">
@@ -97,6 +108,85 @@
               <td style="text-align: right;">
                 <form th:if="${!isReadOnlyDev && !u.isOwner()}" th:action="@{/admin/operations/users/{id}/toggle-active(id=${u.id})}" method="post" style="display: inline;">
                   <button type="submit" class="btn btn-glass btn-sm" th:text="${u.active ? 'Suspend' : 'Activate'}">Suspend</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 1B: LISTINGS MODERATION -->
+    <div th:if="${activeTab == 'listings'}" class="glass-card">
+      <h3 style="margin-bottom: 1.25rem;">Marketplace Fish Listings Moderation</h3>
+      <div th:if="${#lists.isEmpty(allListings)}" style="padding: 2rem; text-align: center; color: var(--text-muted);">No listings posted yet.</div>
+      <div th:if="${!#lists.isEmpty(allListings)}" class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Species &amp; Photos</th>
+              <th>Seller</th>
+              <th>Qty &amp; Price</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="l : ${allListings}">
+              <td>
+                <b style="color: var(--text-white);" th:text="${l.fishType}">Tilapia</b>
+                <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${l.getPhotoCount() + ' photo(s) · ' + (l.quality != null ? l.quality : 'Fresh')}">1 photo</div>
+              </td>
+              <td th:text="${l.fisher != null ? l.fisher.fullName : 'Seller'}">Seller</td>
+              <td th:text="${l.quantityKg + ' kg @ ' + l.pricePerKg + ' ' + l.currency}">100 kg</td>
+              <td th:text="${l.getEffectiveSellingPlace() + ' · ' + l.country}">Mbita</td>
+              <td><span class="badge" th:classappend="${l.getStatusBadgeClass()}" th:text="${l.status}">READY</span></td>
+              <td style="text-align: right;">
+                <a th:href="@{/listings/{id}(id=${l.id})}" class="btn btn-glass btn-sm">View</a>
+                <form th:if="${!isReadOnlyDev}" th:action="@{/listings/{id}/delete(id=${l.id})}" method="post" style="display:inline;" onsubmit="return confirm('Delete this listing?');">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 1C: SUPPORT INQUIRIES -->
+    <div th:if="${activeTab == 'support'}" class="glass-card">
+      <h3 style="margin-bottom: 1.25rem;">Customer Support Inquiries</h3>
+      <div th:if="${#lists.isEmpty(supportInquiries)}" style="padding: 2rem; text-align: center; color: var(--text-muted);">No customer support messages yet.</div>
+      <div th:if="${!#lists.isEmpty(supportInquiries)}" class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>From</th>
+              <th>Topic &amp; Message</th>
+              <th>Status</th>
+              <th>Update</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="inq : ${supportInquiries}">
+              <td>
+                <b style="color: var(--text-white);" th:text="${inq.name}">Name</b>
+                <div style="font-size: 0.78rem; color: var(--text-muted);" th:text="${inq.email + (inq.phone != null ? ' · ' + inq.phone : '')}">Email</div>
+              </td>
+              <td>
+                <b style="color: var(--accent-cyan);" th:text="${inq.topic}">Topic</b>
+                <div style="font-size: 0.82rem; color: var(--text-secondary);" th:text="${inq.message}">Message</div>
+              </td>
+              <td><span class="badge badge-caught" th:text="${inq.status}">NEW</span></td>
+              <td>
+                <form th:if="${!isReadOnlyDev}" th:action="@{/admin/operations/support/{id}/update(id=${inq.id})}" method="post" style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                  <select name="status" class="form-select" style="width: auto; font-size: 0.8rem;">
+                    <option value="IN_PROGRESS" th:selected="${inq.status == 'IN_PROGRESS'}">IN_PROGRESS</option>
+                    <option value="RESOLVED" th:selected="${inq.status == 'RESOLVED'}">RESOLVED</option>
+                  </select>
+                  <input type="text" name="adminResponse" class="form-input" th:value="${inq.adminResponse}" placeholder="Response note" style="max-width: 160px; font-size: 0.8rem;">
+                  <button type="submit" class="btn btn-blue btn-sm">Save</button>
                 </form>
               </td>
             </tr>
@@ -126,7 +216,7 @@
                 <b th:text="${d.subject}">Subject</b>
                 <div style="font-size: 0.8rem; color: var(--text-muted);" th:text="${d.description}">Description</div>
               </td>
-              <td th:text="'#ORD-' + ${d.order.id}">#ORD-1</td>
+              <td th:text="${d.order != null ? '#ORD-' + d.order.id : (d.reportedUser != null ? 'Seller: ' + d.reportedUser.fullName : 'Account Report')}">#ORD-1</td>
               <td th:text="${d.raisedBy.fullName}">User</td>
               <td><span class="badge badge-caught" th:text="${d.status}">OPEN</span></td>
               <td>

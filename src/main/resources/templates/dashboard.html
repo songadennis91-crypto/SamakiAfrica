@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard – SamakiAfrica</title>
+  <title>Dashboard – FishQuest | Kenya's Live Fish Marketplace</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
   
 </head>
@@ -21,7 +21,7 @@
             <path d="M7 10.67C7 8 5.58 5.97 2.73 4 3.73 7 4 9 4 12s-.27 5-1.27 8C5.58 18.03 7 16 7 13.33v-2.66Z"/>
           </svg>
         </div>
-        <span>Samaki<span class="text-gradient-orange">Africa</span></span>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
         <span class="brand-badge">Hub</span>
       </a>
 
@@ -37,6 +37,12 @@
             Messages <span th:if="${unreadMessagesCount != null && unreadMessagesCount > 0}" class="badge badge-ready" style="font-size: 0.7rem; padding: 0.15rem 0.4rem;" th:text="${unreadMessagesCount}">1</span>
           </a>
         </li>
+        <li>
+          <a th:href="@{/notifications}" class="nav-link">
+            Alerts <span th:if="${unreadNotificationsCount != null && unreadNotificationsCount > 0}" class="badge badge-caught" style="font-size: 0.7rem; padding: 0.15rem 0.4rem;" th:text="${unreadNotificationsCount}">1</span>
+          </a>
+        </li>
+        <li><a th:href="@{/account/verification}" class="nav-link">Verification</a></li>
         <li th:if="${currentUser.isOwner() || currentUser.isAdmin() || currentUser.isSystemDeveloper()}">
           <a th:href="@{/admin/financial-control}" class="nav-link" style="color: var(--accent-orange); font-weight: 700;">Platform Financials</a>
         </li>
@@ -73,7 +79,9 @@
           <span th:if="${currentUser.isSystemDeveloper()}" class="badge badge-dev">System Developer Console</span>
           <span th:if="${currentUser.role.name() == 'ADMIN'}" class="badge badge-ready">Operations Administrator</span>
           <span th:if="${currentUser.isSeller()}" class="badge badge-ready" th:text="${currentUser.sellerTier != null ? currentUser.sellerTier.displayName : 'Fish Seller'}">Fish Seller</span>
-          <span th:if="${currentUser.isBuyer()}" class="badge badge-ready">Verified Buyer</span>
+          <span th:if="${currentUser.isSeller() && currentUser.verifiedSupplier}" class="badge badge-ready">✓ Verified Seller</span>
+          <span th:if="${currentUser.isSeller() && !currentUser.verifiedSupplier}" class="badge badge-default" th:text="${currentUser.verificationStatus.displayName}">Unverified</span>
+          <span th:if="${currentUser.isBuyer()}" class="badge badge-caught">Buyer Account</span>
           <span th:if="${currentUser.isMiddleman()}" class="badge badge-caught">Seafood Middleman & Broker</span>
           <span th:if="${currentUser.isRider()}" class="badge badge-dev">Cold-Chain Carrier Fleet</span>
           <span th:if="${currentUser.freeIntroTradesLeft > 0 && currentUser.isSeller()}" class="badge badge-ready" th:text="${currentUser.freeIntroTradesLeft} + ' Free Intro Trades Left'">3 Free Trades</span>
@@ -101,8 +109,14 @@
         <a th:if="${isRiderView}" th:href="@{/delivery}" class="btn btn-orange">
           Dispatch Requests <span th:if="${availableJobsCount != null && availableJobsCount > 0}" class="badge badge-ready" th:text="${availableJobsCount}">3</span>
         </a>
+        <a th:href="@{/notifications}" class="btn btn-glass">
+          🔔 Notifications <span th:if="${unreadNotificationsCount != null && unreadNotificationsCount > 0}" class="badge badge-caught" th:text="${unreadNotificationsCount}">0</span>
+        </a>
+        <a th:if="${!currentUser.verifiedSupplier && !currentUser.isAdmin()}" th:href="@{/account/verification}" class="btn btn-glass">
+          ✓ Account Verification
+        </a>
         <a th:href="@{/my-wallet}" class="btn btn-glass">
-          💰 My Wallet & Ledger
+          💰 My Wallet &amp; Ledger
         </a>
         <a th:if="${currentUser.isOwner() || currentUser.isAdmin() || currentUser.isSystemDeveloper()}" th:href="@{/admin/financial-control}" class="btn btn-orange">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -198,7 +212,8 @@
               <tr th:each="l : ${recentGlobalListings}">
                 <td>
                   <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <img th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
+                    <img th:if="${l.hasRealPhoto()}" th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
+                    <div th:if="${!l.hasRealPhoto()}" style="width: 44px; height: 44px; border-radius: 8px; background: rgba(14,165,233,0.15); display: flex; align-items: center; justify-content: center;">🐟</div>
                     <div>
                       <b style="color: var(--text-white);" th:text="${l.fishType}">Tilapia</b>
                       <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${l.quality}">Fresh</div>
@@ -303,12 +318,14 @@
           <div class="stat-label">Total Catch Harvest Volume</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num highlight">4.9 &#9733;</div>
-          <div class="stat-label">Fisher Dock Rating</div>
+          <div class="stat-num highlight" th:text="${sellerReviewCount != null && sellerReviewCount > 0 ? avgSellerRating + ' ★' : 'New'}">New</div>
+          <div class="stat-label" th:text="${sellerReviewCount != null && sellerReviewCount > 0 ? 'Buyer Rating (' + sellerReviewCount + ' reviews)' : 'Buyer Reviews (None yet)'}">Buyer Reviews</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">Verified</div>
-          <div class="stat-label">Direct Trade Status</div>
+          <div class="stat-num" th:text="${currentUser.verifiedSupplier ? 'Verified' : currentUser.verificationStatus.displayName}">Unverified</div>
+          <div class="stat-label">
+            <a th:href="@{/account/verification}" style="color: var(--accent-cyan);">Verification Status &rarr;</a>
+          </div>
         </div>
       </div>
 
@@ -369,7 +386,8 @@
               <tr th:each="l : ${myListings}">
                 <td>
                   <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <img th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
+                    <img th:if="${l.hasRealPhoto()}" th:src="${l.getEffectiveImageUrl()}" th:alt="${l.fishType}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
+                    <div th:if="${!l.hasRealPhoto()}" style="width: 44px; height: 44px; border-radius: 8px; background: rgba(14,165,233,0.15); display: flex; align-items: center; justify-content: center;">🐟</div>
                     <div>
                       <b style="color: var(--text-white);" th:text="${l.fishType}">Tilapia</b>
                       <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${l.quality}">Fresh</div>
@@ -446,7 +464,11 @@
       <div class="grid grid-3">
         <div class="fish-card" th:each="c : ${availableCatches}">
           <div class="fish-card-media">
-            <img th:src="${c.getEffectiveImageUrl()}" th:alt="${c.fishType}" class="fish-card-img">
+            <img th:if="${c.hasRealPhoto()}" th:src="${c.getEffectiveImageUrl()}" th:alt="${c.fishType}" class="fish-card-img">
+            <div th:if="${!c.hasRealPhoto()}" class="photo-pending-box">
+              <span style="font-size: 2rem;">🐟</span>
+              <span style="font-size: 0.75rem; color: var(--text-cyan);">Photo Pending</span>
+            </div>
             <div class="fish-card-overlay"></div>
             <div class="fish-badge-status">
               <span class="badge" th:classappend="${c.getStatusBadgeClass()}" th:text="${c.getStatusLabel()}">Ready</span>
@@ -536,16 +558,16 @@
           <div class="stat-label">Live Catches Ready Near You</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">84+</div>
-          <div class="stat-label">Active Landing Sites</div>
+          <div class="stat-num" th:text="${kenyaHubCount != null ? kenyaHubCount : 25}">25</div>
+          <div class="stat-label">Kenyan Landing &amp; County Hubs</div>
         </div>
         <div class="stat-box">
           <div class="stat-num highlight">Direct</div>
-          <div class="stat-label">No Broker Markup</div>
+          <div class="stat-label">Transparent KES Pier Pricing</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">Active</div>
-          <div class="stat-label">Buyer Verification Status</div>
+          <div class="stat-num" th:text="${currentUser.phoneVerified ? 'Phone Verified' : 'Unverified'}">Active</div>
+          <div class="stat-label"><a th:href="@{/account/verification}" style="color: var(--accent-cyan);">Account Trust &rarr;</a></div>
         </div>
       </div>
 
@@ -586,7 +608,11 @@
       <div class="grid grid-3">
         <div class="fish-card" th:each="c : ${availableCatches}">
           <div class="fish-card-media">
-            <img th:src="${c.getEffectiveImageUrl()}" th:alt="${c.fishType}" class="fish-card-img">
+            <img th:if="${c.hasRealPhoto()}" th:src="${c.getEffectiveImageUrl()}" th:alt="${c.fishType}" class="fish-card-img">
+            <div th:if="${!c.hasRealPhoto()}" class="photo-pending-box">
+              <span style="font-size: 2rem;">🐟</span>
+              <span style="font-size: 0.75rem; color: var(--text-cyan);">Photo Pending</span>
+            </div>
             <div class="fish-card-overlay"></div>
             <div class="fish-badge-status">
               <span class="badge" th:classappend="${c.getStatusBadgeClass()}" th:text="${c.getStatusLabel()}">Ready</span>
@@ -628,9 +654,11 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-bottom" style="border-top: 0; padding-top: 0;">
-        <div>&copy; 2026 SamakiAfrica Technologies Ltd.</div>
-        <div style="display: flex; gap: 1.5rem;">
+        <div>&copy; 2026 FishQuest Kenya (fishquest.co.ke). All rights reserved.</div>
+        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
           <a th:href="@{/listings}">Marketplace</a>
+          <a th:href="@{/faq}">FAQ</a>
+          <a th:href="@{/contact}">Support</a>
           <a th:href="@{/}">Home</a>
         </div>
       </div>

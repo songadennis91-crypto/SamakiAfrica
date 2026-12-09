@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="Lake Victoria Kenyan Fishers at Dawn">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1f3f"/>
+      <stop offset="55%" stop-color="#1e4d7b"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#06162d"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="65%" stop-color="#fb923c" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="300" fill="url(#sky)"/>
+  <circle cx="585" cy="210" r="95" fill="url(#sun)"/>
+  <circle cx="585" cy="210" r="36" fill="#fef08a"/>
+  <!-- Rusinga / Lake Victoria distant hills -->
+  <path d="M0,255 Q120,210 260,245 T520,235 T800,250 L800,290 L0,290 Z" fill="#0f2d4a"/>
+  <path d="M0,270 Q180,242 360,264 T720,252 L800,265 L800,295 L0,295 Z" fill="#092138"/>
+  <!-- Lake water -->
+  <rect y="280" width="800" height="200" fill="url(#water)"/>
+  <!-- Sun reflection -->
+  <ellipse cx="585" cy="315" rx="68" ry="8" fill="#fdba74" opacity="0.5"/>
+  <ellipse cx="585" cy="340" rx="46" ry="6" fill="#fb923c" opacity="0.4"/>
+  <ellipse cx="585" cy="365" rx="28" ry="4" fill="#fb923c" opacity="0.3"/>
+  <!-- Wooden Sesse Fishing Boat -->
+  <g transform="translate(170,275)">
+    <path d="M20,45 Q135,88 265,42 L295,18 Q155,34 0,18 Z" fill="#7c2d12" stroke="#c2410c" stroke-width="2"/>
+    <path d="M12,22 Q150,36 284,22" fill="none" stroke="#fdba74" stroke-width="2.5" opacity="0.7"/>
+    <!-- Mast & Lateen Sail -->
+    <line x1="130" y1="28" x2="145" y2="-115" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M145,-112 Q225,-55 215,12 L138,16 Z" fill="#f8fafc" opacity="0.9"/>
+    <path d="M145,-112 Q185,-50 178,14 L138,16 Z" fill="#e2e8f0" opacity="0.55"/>
+    <!-- Fishermen silhouettes -->
+    <circle cx="85" cy="2" r="10" fill="#0f172a"/>
+    <path d="M72,14 Q85,10 98,14 L102,38 L68,38 Z" fill="#ea580c"/>
+    <circle cx="195" cy="-2" r="10" fill="#0f172a"/>
+    <path d="M180,10 Q195,6 210,10 L214,36 L176,36 Z" fill="#0ea5e9"/>
+    <!-- Tilapia crate in boat -->
+    <rect x="115" y="18" width="48" height="22" rx="4" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5"/>
+    <ellipse cx="132" cy="24" rx="11" ry="4.5" fill="#cbd5e1"/>
+    <ellipse cx="148" cy="26" rx="10" ry="4" fill="#94a3b8"/>
+  </g>
+  <!-- Second distant boat -->
+  <g transform="translate(505,270) scale(0.55)">
+    <path d="M10,30 Q100,60 200,28 L220,12 Q115,24 0,12 Z" fill="#431407"/>
+    <line x1="100" y1="16" x2="108" y2="-85" stroke="#fde68a" stroke-width="4"/>
+    <path d="M108,-82 L175,4 L104,8 Z" fill="#f1f5f9" opacity="0.82"/>
+  </g>
+  <!-- Landing beach shoreline & woven baskets -->
+  <path d="M0,415 Q230,385 490,425 T800,405 L800,480 L0,480 Z" fill="#1e293b"/>
+  <path d="M0,432 Q250,405 520,440 T800,425 L800,480 L0,480 Z" fill="#0f172a"/>
+  <!-- Tilapia & Ice Basket -->
+  <g transform="translate(520,375)">
+    <path d="M10,20 L74,20 L66,58 L18,58 Z" fill="#92400e" stroke="#d97706" stroke-width="2"/>
+    <ellipse cx="32" cy="18" rx="16" ry="7" fill="#e2e8f0"/>
+    <ellipse cx="52" cy="16" rx="17" ry="7" fill="#cbd5e1"/>
+    <path d="M22,17 L14,13 L14,22 Z" fill="#94a3b8"/>
+    <path d="M64,15 L72,11 L72,20 Z" fill="#94a3b8"/>
+  </g>
+  <!-- Gentle wave lines -->
+  <path d="M40,340 Q90,334 140,340 T240,340" fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.35"/>
+  <path d="M350,388 Q410,382 470,388 T590,388" fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.3"/>
+</svg>

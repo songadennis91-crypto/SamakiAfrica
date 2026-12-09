@@ -24,7 +24,13 @@
         <span class="brand-badge">Kenya Market</span>
       </a>
 
-      
+      <ul class="nav-links">
+        <li><a th:href="@{/}" class="nav-link">Home</a></li>
+        <li><a th:href="@{/listings(country='Kenya')}" class="nav-link active">Marketplace</a></li>
+        <li><a th:href="@{/about}" class="nav-link">About</a></li>
+        <li><a th:href="@{/faq}" class="nav-link">FAQ</a></li>
+        <li><a th:href="@{/contact}" class="nav-link">Contact</a></li>
+      </ul>
 
       <div class="nav-actions">
         <th:block th:if="${currentUser != null}">
@@ -139,6 +145,11 @@
         </div>
 
         <div class="filter-group">
+          <label class="filter-label">Min Quantity (kg)</label>
+          <input type="number" step="1" name="minQty" class="form-input" th:value="${minQty}" placeholder="e.g. 10">
+        </div>
+
+        <div class="filter-group">
           <label class="filter-label">Compare / Sort</label>
           <select name="sortBy" class="form-select">
             <option value="featured" th:selected="${sortBy == null or sortBy == 'featured'}">Featured &amp; Newest</option>
@@ -241,8 +252,11 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
             <span th:text="${l.getEffectiveSellingPlace() + ' · ' + l.getEffectiveRegion()}">Mbita · Nyanza</span>
           </div>
-          <div th:if="${l.getFormattedDistance() != null}" style="margin-bottom: 0.75rem;">
-            <span class="badge badge-caught" th:text="'📏 ' + ${l.getFormattedDistance()} + ' away from ' + ${buyerLocationLabel}">📏 280 km away from Nairobi</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.75rem;">
+            <span th:if="${l.getFormattedDistance() != null}" class="badge badge-caught" th:text="'📏 ' + ${l.getFormattedDistance()} + ' from ' + ${buyerLocationLabel}">📏 280 km</span>
+            <span th:if="${l.fisher != null && l.fisher.verifiedSupplier}" class="badge badge-ready">✓ Verified Seller</span>
+            <span th:if="${l.fisher == null || !l.fisher.verifiedSupplier}" class="badge badge-default">Unverified Seller</span>
+            <span th:if="${l.createdAt != null}" style="font-size: 0.72rem; color: var(--text-muted);" th:text="${#temporals.format(l.createdAt, 'dd MMM HH:mm')}">09 Dec 12:00</span>
           </div>
 
           <div class="fish-specs-grid">
@@ -274,9 +288,24 @@
                 <span class="price-unit" th:text="${l.currency + '/kg'}">KES/kg</span>
               </div>
             </div>
-            <div style="display: flex; gap: 0.45rem;">
+            <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+              <button type="button"
+                      class="btn btn-glass btn-sm compare-toggle-btn"
+                      th:attr="data-id=${l.id},
+                               data-fish=${l.fishType},
+                               data-price=${l.pricePerKg + ' ' + l.currency + '/kg'},
+                               data-qty=${l.quantityKg + ' kg'},
+                               data-moq=${(l.minOrderQuantityKg != null ? l.minOrderQuantityKg : 1.0) + ' kg'},
+                               data-quality=${l.quality != null ? l.quality : 'Fresh'},
+                               data-place=${l.getEffectiveSellingPlace()},
+                               data-distance=${l.getFormattedDistance() != null ? l.getFormattedDistance() : 'N/A'},
+                               data-verified=${l.fisher != null && l.fisher.verifiedSupplier ? 'Verified Seller' : 'Unverified'},
+                               data-seller=${l.fisher != null ? l.fisher.fullName : 'Seller'}"
+                      onclick="toggleCompareListing(this)">
+                + Compare
+              </button>
               <a th:href="@{/listings/{id}(id=${l.id})}" class="btn btn-orange btn-sm">
-                View & Buy
+                View &amp; Buy
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
               </a>
             </div>
@@ -286,6 +315,24 @@
     </div>
 
   </main>
+
+  <!-- Compare Bar & Modal -->
+  <div id="compareBar" style="display: none; position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 950; background: rgba(9, 24, 48, 0.96); border: 1px solid var(--accent-cyan); border-radius: 14px; padding: 0.75rem 1.25rem; box-shadow: 0 18px 40px rgba(0,0,0,0.65); max-width: min(560px, 94vw); width: auto; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
+    <span style="font-size: 0.88rem; color: var(--text-white); font-weight: 600;">Compare Selected (<span id="compareCount">0</span>/3)</span>
+    <button type="button" onclick="openCompareModal()" class="btn btn-orange btn-sm">Compare Side-by-Side</button>
+    <button type="button" onclick="clearCompare()" class="btn btn-glass btn-sm">Clear</button>
+  </div>
+
+  <div id="compareModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: min(860px, 96vw); max-height: 90vh; overflow-y: auto;">
+      <button class="modal-close" onclick="closeCompareModal()">&times;</button>
+      <h3 style="margin-bottom: 0.5rem;">Compare Fish Listings</h3>
+      <p style="font-size: 0.85rem; margin-bottom: 1rem;">Side-by-side comparison of price, batch quantity, quality, distance, and seller verification.</p>
+      <div class="table-responsive">
+        <table class="data-table" id="compareTable"></table>
+      </div>
+    </div>
+  </div>
 
   <!-- Footer -->
   <footer class="footer">
@@ -302,6 +349,82 @@
   </footer>
 
   <script>
+    const compareItems = [];
+
+    function toggleCompareListing(btn) {
+      const id = btn.dataset.id;
+      const existingIdx = compareItems.findIndex(x => x.id === id);
+      if (existingIdx >= 0) {
+        compareItems.splice(existingIdx, 1);
+        btn.innerText = '+ Compare';
+        btn.classList.remove('btn-blue');
+        btn.classList.add('btn-glass');
+      } else {
+        if (compareItems.length >= 3) {
+          alert('You can compare up to 3 fish listings at once.');
+          return;
+        }
+        compareItems.push({ ...btn.dataset });
+        btn.innerText = '✓ Comparing';
+        btn.classList.remove('btn-glass');
+        btn.classList.add('btn-blue');
+      }
+      updateCompareBar();
+    }
+
+    function updateCompareBar() {
+      const bar = document.getElementById('compareBar');
+      document.getElementById('compareCount').innerText = compareItems.length;
+      bar.style.display = compareItems.length > 0 ? 'flex' : 'none';
+    }
+
+    function clearCompare() {
+      compareItems.length = 0;
+      document.querySelectorAll('.compare-toggle-btn').forEach(btn => {
+        btn.innerText = '+ Compare';
+        btn.classList.remove('btn-blue');
+        btn.classList.add('btn-glass');
+      });
+      updateCompareBar();
+      closeCompareModal();
+    }
+
+    function openCompareModal() {
+      if (compareItems.length < 1) return;
+      const tbl = document.getElementById('compareTable');
+      const rows = [
+        ['Species / Catch', x => '<b>' + escapeHtml(x.fish) + '</b>'],
+        ['Price per Kg', x => '<b style="color:var(--accent-orange);">' + escapeHtml(x.price) + '</b>'],
+        ['Available Qty', x => escapeHtml(x.qty)],
+        ['Min Order (MOQ)', x => escapeHtml(x.moq)],
+        ['Freshness / Quality', x => escapeHtml(x.quality)],
+        ['Landing Site / Place', x => escapeHtml(x.place)],
+        ['Distance', x => escapeHtml(x.distance)],
+        ['Seller', x => escapeHtml(x.seller)],
+        ['Verification', x => escapeHtml(x.verified)],
+        ['Action', x => '<a href="/listings/' + encodeURIComponent(x.id) + '" class="btn btn-orange btn-sm">Open &amp; Order</a>']
+      ];
+      let html = '<thead><tr><th>Attribute</th>';
+      compareItems.forEach(item => { html += '<th>' + escapeHtml(item.fish) + '</th>'; });
+      html += '</tr></thead><tbody>';
+      rows.forEach(([label, fn]) => {
+        html += '<tr><td><b>' + label + '</b></td>';
+        compareItems.forEach(item => { html += '<td>' + fn(item) + '</td>'; });
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      tbl.innerHTML = html;
+      document.getElementById('compareModal').classList.add('active');
+    }
+
+    function closeCompareModal() {
+      document.getElementById('compareModal').classList.remove('active');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
     function clearManualGpsAndSubmit() {
       document.getElementById('buyerLatInput').value = '';
       document.getElementById('buyerLngInput').value = '';

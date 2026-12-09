@@ -51,13 +51,13 @@
         
         <div class="form-group">
           <label class="form-label">I am joining as a <span class="req">*</span></label>
-          <select th:field="*{role}" id="roleSelect" class="form-select" onchange="toggleSellerTier()" required>
+          <select th:field="*{role}" id="roleSelect" class="form-select" onchange="toggleRoleFields()" required>
             <option value="FISHER">Fish Seller / Fish Farmer (I harvest, cage farm or supply seafood)</option>
             <option value="BUYER">Fish Buyer / Hotel / Restaurant / Wholesaler (I buy fish)</option>
             <option value="MIDDLEMAN">Fish Middleman / Seafood Broker (I source & connect deals)</option>
             <option value="RIDER">Delivery Personnel / Cold-Chain Carrier (I transport fish)</option>
           </select>
-          <div class="form-helper">Registration is 100% free for all roles. New sellers get 3 commission-free introductory trades.</div>
+          <div class="form-helper">Registration is 100% free for all roles. New sellers get 3 commission-free introductory trades; delivery providers have an optional KES 1,000/month fleet subscription.</div>
         </div>
 
         <div class="form-group" id="tierGroup">
@@ -70,16 +70,36 @@
           <div class="form-helper">Rates are transparently applied upon successful order completion only.</div>
         </div>
 
+        <div id="riderPayoutGroup" style="display: none;">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Payout Account (M-PESA Number or Bank Account)</label>
+              <input type="text" th:field="*{payoutAccount}" class="form-input" placeholder="e.g. +254712345678 or Equity Acc">
+              <div class="form-helper">Used for delivery fee settlements.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preferred Currency</label>
+              <select th:field="*{preferredCurrency}" class="form-select">
+                <option value="KES">KES (Kenyan Shilling)</option>
+                <option value="UGX">UGX (Ugandan Shilling)</option>
+                <option value="TZS">TZS (Tanzanian Shilling)</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <script>
-          function toggleSellerTier() {
-            var role = document.getElementById('roleSelect').value;
+          function toggleRoleFields() {
+            var roleEl = document.getElementById('roleSelect');
+            if (!roleEl) return;
+            var role = roleEl.value;
             var tierGroup = document.getElementById('tierGroup');
-            if (role === 'FISHER') {
-              tierGroup.style.display = 'block';
-            } else {
-              tierGroup.style.display = 'none';
-            }
+            var riderGroup = document.getElementById('riderPayoutGroup');
+            if (tierGroup) tierGroup.style.display = (role === 'FISHER') ? 'block' : 'none';
+            if (riderGroup) riderGroup.style.display = (role === 'RIDER' || role === 'FISHER' || role === 'MIDDLEMAN') ? 'block' : 'none';
           }
+          document.addEventListener('DOMContentLoaded', toggleRoleFields);
         </script>
 
         <div class="form-group">

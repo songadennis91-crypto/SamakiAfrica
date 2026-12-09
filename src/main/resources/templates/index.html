@@ -27,11 +27,12 @@
       </a>
 
       <ul class="nav-links">
-        <li><a th:href="@{/listings(country='Kenya')}" class="nav-link">Kenya Marketplace</a></li>
+        <li><a th:href="@{/listings(country='Kenya')}" class="nav-link">Marketplace</a></li>
         <li><a href="#kenya-catalogue" class="nav-link">Fish Catalogue</a></li>
-        <li><a href="#kenyan-waters" class="nav-link">Kenyan Waters</a></li>
-        <li><a th:href="@{/listings(quality='Fresh',country='Kenya')}" class="nav-link">Fresh Catch</a></li>
         <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+        <li><a th:href="@{/about}" class="nav-link">About</a></li>
+        <li><a th:href="@{/faq}" class="nav-link">FAQ</a></li>
+        <li><a th:href="@{/contact}" class="nav-link">Contact</a></li>
       </ul>
 
       <div class="nav-actions">
@@ -82,11 +83,17 @@
       <div class="hero-cta-group">
         <a th:href="@{/listings(country='Kenya')}" class="btn btn-orange btn-lg">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          Explore Kenya Fish Marketplace
+          Explore Fish Marketplace
         </a>
-        <a th:href="@{/listings/new}" class="btn btn-blue btn-lg">
+        <a th:href="@{/signup(role='FISHER')}" class="btn btn-blue btn-lg">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-          Post a Catch (Sellers)
+          Register as Fisherman / Seller
+        </a>
+        <a th:href="@{/signup(role='BUYER')}" class="btn btn-glass btn-lg">
+          Register as Buyer
+        </a>
+        <a th:href="@{/signup(role='RIDER')}" class="btn btn-glass btn-lg">
+          Register as Delivery Provider
         </a>
       </div>
 
@@ -152,6 +159,72 @@
       <path d="M0,62 C320,24 640,88 960,48 C1180,22 1340,56 1440,66 L1440,90 L0,90 Z" fill="rgba(6, 19, 38, 0.55)"/>
     </svg>
   </header>
+
+  <!-- Kenyan Fisheries Visual Showcase & Marketplace Roles -->
+  <section class="container" style="padding: 3.5rem 1.5rem 1.5rem;">
+    <div class="grid grid-3" style="gap: 1.25rem; margin-bottom: 3rem;">
+      <div class="glass-card" style="padding: 0; overflow: hidden;">
+        <img th:src="@{/images/kenya-lake-victoria-fishers.svg}" alt="Lake Victoria Kenyan fishing boats landing tilapia" style="width: 100%; height: 185px; object-fit: cover; display: block;">
+        <div style="padding: 1.15rem;">
+          <h4 style="color: var(--accent-cyan); margin-bottom: 0.3rem;">Lake Victoria Landing Beaches</h4>
+          <p style="font-size: 0.85rem;">Kisumu, Siaya, Homa Bay, Busia &amp; Migori fishermen posting fresh Tilapia, Nile Perch &amp; Omena straight from the boat.</p>
+        </div>
+      </div>
+      <div class="glass-card" style="padding: 0; overflow: hidden;">
+        <img th:src="@{/images/kenya-coastal-catch.svg}" alt="Kenyan Indian Ocean coastal red snapper and kingfish market" style="width: 100%; height: 185px; object-fit: cover; display: block;">
+        <div style="padding: 1.15rem;">
+          <h4 style="color: var(--accent-orange); margin-bottom: 0.3rem;">Indian Ocean Coastal Markets</h4>
+          <p style="font-size: 0.85rem;">Mombasa, Malindi, Kilifi, Lamu &amp; Shimoni coastal crews supplying ice-packed Red Snapper, Kingfish &amp; Tuna.</p>
+        </div>
+      </div>
+      <div class="glass-card" style="padding: 0; overflow: hidden;">
+        <img th:src="@{/images/kenya-aquaculture-market.svg}" alt="Kenyan aquaculture cages and cold-chain dispatch" style="width: 100%; height: 185px; object-fit: cover; display: block;">
+        <div style="padding: 1.15rem;">
+          <h4 style="color: var(--text-emerald); margin-bottom: 0.3rem;">Aquaculture &amp; Cold-Chain Riders</h4>
+          <p style="font-size: 0.85rem;">Lake cage &amp; pond farmers paired with cold-chain riders delivering directly to hotels, traders &amp; homes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align: center; max-width: 740px; margin: 0 auto 2.25rem;">
+      <div class="badge badge-ready" style="margin-bottom: 0.5rem;">Who FishQuest Serves</div>
+      <h2>Built for Every Link in Kenya's Fish Trade</h2>
+      <p>Starting in Kenya across Lake Victoria, Rift Valley, Turkana, and the Coast, and architected to connect regional African fish markets.</p>
+    </div>
+
+    <div class="grid grid-3" style="gap: 1.25rem;">
+      <div class="glass-card glass-glow-subtle">
+        <h3 style="color: var(--accent-orange); margin-bottom: 0.45rem;">Fishermen &amp; Cage Farmers</h3>
+        <p style="font-size: 0.88rem; margin-bottom: 1rem;">Publish catches directly from your phone camera or gallery, set your KES/kg price, and get 3 commission-free introductory trades.</p>
+        <a th:href="@{/signup(role='FISHER')}" class="btn btn-orange btn-sm">Sell Your Catch &rarr;</a>
+      </div>
+      <div class="glass-card glass-glow-subtle">
+        <h3 style="color: var(--accent-cyan); margin-bottom: 0.45rem;">Small Fish Traders &amp; Middlemen</h3>
+        <p style="font-size: 0.88rem; margin-bottom: 1rem;">Expand beyond a single beach: source from Kisumu, Mbita, Turkana or Malindi, negotiate in private chat, and grow repeat buyers.</p>
+        <a th:href="@{/signup(role='MIDDLEMAN')}" class="btn btn-blue btn-sm">Join as Trader / Broker &rarr;</a>
+      </div>
+      <div class="glass-card glass-glow-subtle">
+        <h3 style="color: var(--text-emerald); margin-bottom: 0.45rem;">Wholesalers</h3>
+        <p style="font-size: 0.88rem; margin-bottom: 1rem;">Filter large batches by weight (kg), compare prices per kg, inspect real batch photos, and secure supply across counties.</p>
+        <a th:href="@{/listings(country='Kenya', sortBy='qtyDesc')}" class="btn btn-glass btn-sm">Source Bulk Stock &rarr;</a>
+      </div>
+      <div class="glass-card glass-glow-subtle">
+        <h3 style="color: var(--accent-cyan); margin-bottom: 0.45rem;">Restaurants &amp; Hotels</h3>
+        <p style="font-size: 0.88rem; margin-bottom: 1rem;">Find dependable verified suppliers for graded Tilapia, Nile Perch fillet, Red Snapper &amp; Kingfish with downloadable order receipts.</p>
+        <a th:href="@{/signup(role='BUYER')}" class="btn btn-blue btn-sm">Register Hotel / Kitchen &rarr;</a>
+      </div>
+      <div class="glass-card glass-glow-subtle">
+        <h3 style="color: var(--accent-orange); margin-bottom: 0.45rem;">Everyday Fish Buyers</h3>
+        <p style="font-size: 0.88rem; margin-bottom: 1rem;">Buy fresh fish directly from landing sites near you, verify seller trust badges and ratings, and pay with M-PESA.</p>
+        <a th:href="@{/listings(country='Kenya')}" class="btn btn-orange btn-sm">Browse Fresh Fish &rarr;</a>
+      </div>
+      <div class="glass-card glass-glow-subtle">
+        <h3 style="color: var(--text-emerald); margin-bottom: 0.45rem;">Delivery Providers</h3>
+        <p style="font-size: 0.88rem; margin-bottom: 1rem;">Register free as a rider or cold-chain carrier, accept pickup dispatches, confirm handover via buyer PIN, and track earnings.</p>
+        <a th:href="@{/signup(role='RIDER')}" class="btn btn-glass btn-sm">Register as Rider &rarr;</a>
+      </div>
+    </div>
+  </section>
 
   <!-- Live Marketplace Catches -->
   <section class="container" style="padding: 4rem 1.5rem;">
@@ -383,6 +456,36 @@
     </div>
   </section>
 
+  <!-- Benefits & FAQ Preview -->
+  <section id="benefits-faq" class="container" style="padding: 2rem 1.5rem 3.5rem;">
+    <div class="grid grid-2" style="gap: 1.5rem;">
+      <div class="glass-card">
+        <div class="badge badge-ready" style="margin-bottom: 0.6rem;">Benefits of Joining FishQuest</div>
+        <h3 style="margin-bottom: 0.85rem;">Why Fishers, Traders &amp; Buyers Choose FishQuest</h3>
+        <ul style="padding-left: 1.2rem; color: var(--text-secondary); line-height: 1.85; font-size: 0.92rem;">
+          <li><b>Free Account Registration:</b> Join as a Fisherman, Buyer, Trader, or Delivery Rider at zero signup cost.</li>
+          <li><b>Permanent Batch Photos:</b> Upload directly from your phone camera or gallery — photos stay stored safely across devices.</li>
+          <li><b>Transparent Progressive Commissions:</b> New sellers enjoy 3 commission-free trades, then fair 1.5% / 3.0% / 3.5% brackets.</li>
+          <li><b>Verified Trust &amp; PIN Handover:</b> Admin-reviewed seller verification, real buyer reviews, and 4-digit delivery confirmation PINs.</li>
+        </ul>
+      </div>
+      <div class="glass-card">
+        <div class="badge badge-caught" style="margin-bottom: 0.6rem;">Quick Answers &amp; Support</div>
+        <h3 style="margin-bottom: 0.85rem;">Frequently Asked Questions</h3>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem; color: var(--text-secondary);">
+          <div><b style="color: var(--text-white);">Can I sell from any Kenyan county?</b> Yes — all 47 counties and major lakes/coastlines are supported with distance calculation.</div>
+          <div><b style="color: var(--text-white);">How do I become a Verified Seller?</b> Confirm your phone and submit your ID or BMU permit in Account Verification for admin review.</div>
+          <div><b style="color: var(--text-white);">Need help with an order or account?</b> Reach our customer support desk anytime.</div>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem;">
+          <a th:href="@{/faq}" class="btn btn-blue btn-sm">Read Full FAQ</a>
+          <a th:href="@{/contact}" class="btn btn-glass btn-sm">Contact Customer Support</a>
+          <a th:href="@{/about}" class="btn btn-glass btn-sm">About FishQuest</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- CTA Box -->
   <section class="container" style="padding: 2rem 1.5rem 5rem;">
     <div class="glass-card" style="background: linear-gradient(135deg, rgba(14, 28, 62, 0.9) 0%, rgba(20, 42, 90, 0.85) 100%); border: 1px solid rgba(56, 189, 248, 0.3); padding: 3.5rem 2rem; text-align: center;">
@@ -443,21 +546,24 @@
           <h4>Platform &amp; Account</h4>
           <ul class="footer-links">
             <li><a th:href="@{/login}">Sign In</a></li>
-            <li><a th:href="@{/signup}">Join as Fisher / Farmer</a></li>
-            <li><a th:href="@{/signup}">Join as Buyer / Hotel</a></li>
-            <li><a th:href="@{/signup}">Join as Rider / Middleman</a></li>
-            <li><a th:href="@{/dashboard}">Member Dashboard</a></li>
-            <li><a th:href="@{/listings/new}">Post a Catch</a></li>
+            <li><a th:href="@{/signup(role='FISHER')}">Register as Fisherman / Seller</a></li>
+            <li><a th:href="@{/signup(role='BUYER')}">Register as Buyer / Hotel</a></li>
+            <li><a th:href="@{/signup(role='RIDER')}">Register as Delivery Provider</a></li>
+            <li><a th:href="@{/about}">About FishQuest</a></li>
+            <li><a th:href="@{/faq}">Frequently Asked Questions</a></li>
+            <li><a th:href="@{/contact}">Contact Support</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <div>&copy; 2026 FishQuest Kenya. Kenya Fish Network. All rights reserved.</div>
-        <div style="display: flex; gap: 1.5rem;">
+        <div>&copy; 2026 FishQuest Kenya (fishquest.co.ke). All rights reserved.</div>
+        <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+          <a th:href="@{/terms}">Terms</a>
+          <a th:href="@{/policies}">Policies &amp; Guidelines</a>
           <a th:href="@{/privacy-policy}">Privacy Policy</a>
           <a th:href="@{/subscriptions}">Subscription Plans</a>
-          <a th:href="@{/listings(country='Kenya')}">Kenya Marketplace</a>
+          <a th:href="@{/contact}">Support</a>
         </div>
       </div>
     </div>

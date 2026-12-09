@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="Kenyan Aquaculture Cages and Cold-Chain Dispatch">
+  <defs>
+    <linearGradient id="farmSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#051937"/>
+      <stop offset="100%" stop-color="#0f766e" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="pondWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#06292e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="225" fill="url(#farmSky)"/>
+  <!-- Mt Kenya / Rift Valley hills -->
+  <path d="M0,195 L150,145 L290,185 L470,120 L650,180 L800,150 L800,235 L0,235 Z" fill="#0f2f3f"/>
+  <rect y="220" width="800" height="260" fill="url(#pondWater)"/>
+  <!-- Floating Aquaculture Cages -->
+  <g transform="translate(80,255)">
+    <polygon points="30,0 250,0 290,55 0,55" fill="none" stroke="#f97316" stroke-width="6" stroke-linejoin="round"/>
+    <polygon points="42,8 238,8 272,48 15,48" fill="#0284c7" opacity="0.45" stroke="#7dd3fc" stroke-width="1.5"/>
+    <line x1="95" y1="8" x2="85" y2="48" stroke="#7dd3fc" stroke-width="1.2" opacity="0.6"/>
+    <line x1="150" y1="8" x2="150" y2="48" stroke="#7dd3fc" stroke-width="1.2" opacity="0.6"/>
+    <line x1="205" y1="8" x2="215" y2="48" stroke="#7dd3fc" stroke-width="1.2" opacity="0.6"/>
+  </g>
+  <g transform="translate(390,245)">
+    <polygon points="30,0 250,0 290,55 0,55" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linejoin="round"/>
+    <polygon points="42,8 238,8 272,48 15,48" fill="#0284c7" opacity="0.45" stroke="#bae6fd" stroke-width="1.5"/>
+  </g>
+  <!-- Cold-Chain Insulated Dispatch Van / Crate Icon on Pier -->
+  <g transform="translate(0,355)">
+    <rect width="800" height="125" fill="#0f172a"/>
+    <line x1="0" y1="0" x2="800" y2="0" stroke="#334155" stroke-width="3"/>
+    <!-- Cooler crates -->
+    <rect x="95" y="25" width="95" height="62" rx="8" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+    <rect x="95" y="25" width="95" height="16" rx="4" fill="#e0f2fe"/>
+    <rect x="210" y="34" width="88" height="53" rx="8" fill="#f97316" stroke="#fed7aa" stroke-width="2"/>
+    <rect x="210" y="34" width="88" height="14" rx="4" fill="#ffedd5"/>
+    <!-- Delivery Van -->
+    <g transform="translate(410,12)">
+      <rect x="0" y="10" width="165" height="72" rx="10" fill="#f8fafc"/>
+      <path d="M165,24 L218,24 L240,50 L240,82 L165,82 Z" fill="#0ea5e9"/>
+      <polygon points="175,30 210,30 226,48 175,48" fill="#bae6fd"/>
+      <rect x="18" y="26" width="128" height="12" rx="6" fill="#0ea5e9"/>
+      <rect x="18" y="45" width="85" height="8" rx="4" fill="#f97316"/>
+      <circle cx="52" cy="84" r="16" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
+      <circle cx="200" cy="84" r="16" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

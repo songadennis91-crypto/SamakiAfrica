@@ -49,35 +49,34 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        if (seedPassword == null || seedPassword.isBlank()) {
-            return;
-        }
-        // 1. Seed Platform Owner account if not existing
-        if (userRepository.findByEmail("owner@samaki.africa").isEmpty()) {
-            User owner = new User();
-            owner.setFullName("Developer. Dennis Songah (Platform Owner)");
-            owner.setEmail("owner@samaki.africa");
-            owner.setPhone("+254796687221");
-            owner.setPassword(passwordEncoder.encode(seedPassword));
-            owner.setRole(Role.OWNER);
-            owner.setCountry("Kenya");
-            userRepository.save(owner);
-        }
+        // 1 & 2 & 3. Seed demo/admin users only when SEED_PASSWORD is explicitly provided
+        if (seedPassword != null && !seedPassword.isBlank()) {
+            // 1. Seed Platform Owner account if not existing
+            if (userRepository.findByEmail("owner@samaki.africa").isEmpty()) {
+                User owner = new User();
+                owner.setFullName("Developer. Dennis Songah (Platform Owner)");
+                owner.setEmail("owner@samaki.africa");
+                owner.setPhone("+254796687221");
+                owner.setPassword(passwordEncoder.encode(seedPassword));
+                owner.setRole(Role.OWNER);
+                owner.setCountry("Kenya");
+                userRepository.save(owner);
+            }
 
-        // 2. Seed System Developer account if not existing (Independent technical developer credentials)
-        if (userRepository.findByEmail("developer@samaki.africa").isEmpty()) {
-            User developer = new User();
-            developer.setFullName("Eng. Alex Kiprop (Lead System Developer)");
-            developer.setEmail("developer@samaki.africa");
-            developer.setPhone("+254700000099");
-            developer.setPassword(passwordEncoder.encode(seedPassword));
-            developer.setRole(Role.SYSTEM_DEVELOPER);
-            developer.setCountry("Kenya");
-            userRepository.save(developer);
-        }
+            // 2. Seed System Developer account if not existing (Independent technical developer credentials)
+            if (userRepository.findByEmail("developer@samaki.africa").isEmpty()) {
+                User developer = new User();
+                developer.setFullName("Eng. Alex Kiprop (Lead System Developer)");
+                developer.setEmail("developer@samaki.africa");
+                developer.setPhone("+254700000099");
+                developer.setPassword(passwordEncoder.encode(seedPassword));
+                developer.setRole(Role.SYSTEM_DEVELOPER);
+                developer.setCountry("Kenya");
+                userRepository.save(developer);
+            }
 
-        // 3. Seed Base Marketplace Users and Catch Listings if database empty
-        if (userRepository.count() <= 2) { // only owner/developer or empty
+            // 3. Seed Base Marketplace Users if database empty
+            if (userRepository.count() <= 2) { // only owner/developer or empty
             // Seed Fisher Kenya
             User fKenya = new User();
             fKenya.setFullName("Captain Ben Omondi");
@@ -212,6 +211,7 @@ public class DataInitializer implements CommandLineRunner {
                     "Moisture-sealed 25kg sacks. East African cross-border transit documents ready.",
                     "Clean, mesh-rack sun-dried Kapenta from Lake Tanganyika for regional East African wholesale buyers.",
                     null);
+            }
         }
 
         // 3. Seed Subscription Packages idempotently (preserves any existing production plans)
