@@ -248,7 +248,7 @@
 
         <div class="form-group">
           <label class="form-label">Harvest / Catch Status <span class="req">*</span></label>
-          <select th:field="*{status}" class="form-select" required>
+          <select th:field="*{status}" id="statusSelect" class="form-select" onchange="onStatusChanged()" required>
             <option value="GOING_FISHING">Going Fishing (Open for Pre-orders)</option>
             <option value="CAUGHT">Caught (In transit back to dock)</option>
             <option value="READY">Ready for Pickup (Ice-packed at landing site)</option>
@@ -256,24 +256,46 @@
           </select>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">Actual Catch Photograph (Take Photo, Gallery on Phone, or File Explorer on PC)</label>
-          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
-            <input type="text" th:field="*{imageUrl}" id="imageUrlInput" class="form-input" style="flex: 1; min-width: 180px;" placeholder="Upload batch photo -> or paste verified photo URL">
+        <div class="form-group" id="catchPhotoSection">
+          <label class="form-label">Fish Photographs (Camera or Gallery on Phone · File Explorer on PC) <span class="req" id="photoReqMark">*</span></label>
+          <input type="hidden" th:field="*{imageUrl}" id="imageUrlInput">
+          <textarea th:field="*{galleryImageUrls}" id="galleryUrlsInput" style="display: none;"></textarea>
+
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.65rem;">
             <label class="btn btn-orange btn-sm mobile-camera-trigger" style="cursor: pointer; display: none;">
               📷 Take Photo (Camera)
-              <input type="file" accept="image/*" capture="environment" style="display: none;" onchange="uploadListingMedia(this, 'imageUrlInput', 'imgUploadStatus', 'photoPreviewWrap', 'photoPreviewImg')">
+              <input type="file" accept="image/*" capture="environment" style="display: none;" onchange="handlePhotoFileSelect(this)">
             </label>
             <label class="btn btn-blue btn-sm" style="cursor: pointer;">
-              <span class="desktop-picker-label">📁 Choose Photo</span>
-              <span class="mobile-picker-label" style="display: none;">🖼️ Gallery / Files</span>
-              <input type="file" accept="image/*" style="display: none;" onchange="uploadListingMedia(this, 'imageUrlInput', 'imgUploadStatus', 'photoPreviewWrap', 'photoPreviewImg')">
+              <span class="desktop-picker-label">📁 Choose Photos (File Explorer)</span>
+              <span class="mobile-picker-label" style="display: none;">🖼️ Choose From Gallery</span>
+              <input type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/heic,image/*" multiple style="display: none;" onchange="handlePhotoFileSelect(this)">
+            </label>
+            <button type="button" class="btn btn-glass btn-sm" onclick="toggleManualPhotoUrl()">🔗 Paste Image URL</button>
+          </div>
+
+          <div id="manualPhotoUrlWrap" style="display: none; margin-bottom: 0.65rem; gap: 0.5rem; align-items: center;">
+            <input type="url" id="manualPhotoUrlInput" class="form-input" style="flex: 1;" placeholder="https://... (optional verified external image URL)">
+            <button type="button" class="btn btn-blue btn-sm" onclick="addManualPhotoUrl()">Add</button>
+          </div>
+
+          <div id="preorderNoPhotoWrap" style="display: none; margin-bottom: 0.65rem; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); background: rgba(14,165,233,0.1); border: 1px solid rgba(56,189,248,0.25);">
+            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--text-primary); cursor: pointer;">
+              <input type="checkbox" name="allowNoPhotoPreorder" id="allowNoPhotoPreorder" value="true">
+              Vessel still at sea (Going Fishing) — publish pre-order now and upload batch photo once landed
             </label>
           </div>
-          <div id="imgUploadStatus" class="form-helper">On phones: take a live photo or choose from Gallery. On PC/laptop: pick an image from File Explorer.</div>
-          <div id="photoPreviewWrap" th:style="${listing.hasRealPhoto() ? 'margin-top:0.75rem;' : 'display:none; margin-top:0.75rem;'}">
-            <img id="photoPreviewImg" th:src="${listing.hasRealPhoto() ? listing.getEffectiveImageUrl() : ''}" alt="Fish batch preview" style="max-width: 240px; max-height: 170px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); object-fit: cover;">
+
+          <!-- Upload Progress & Status -->
+          <div id="imgUploadProgressWrap" style="display: none; margin-bottom: 0.6rem;">
+            <div style="height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden;">
+              <div id="imgUploadProgressBar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #22c55e); transition: width 0.2s;"></div>
+            </div>
           </div>
+          <div id="imgUploadStatus" class="form-helper">Supported: JPEG, JPG, PNG, WebP (up to 6 photos per listing). Photos upload immediately and are saved permanently.</div>
+
+          <!-- Photo Thumbnails & Retry Gallery -->
+          <div id="photoGalleryGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 0.75rem; margin-top: 0.85rem;"></div>
         </div>
 
         <div class="form-group">
@@ -282,15 +304,20 @@
             <input type="text" th:field="*{videoUrl}" id="videoUrlInput" class="form-input" style="flex: 1; min-width: 180px;" placeholder="Upload mp4/webm -> or paste video link">
             <label class="btn btn-orange btn-sm mobile-camera-trigger" style="cursor: pointer; display: none;">
               🎥 Record Video
-              <input type="file" accept="video/*" capture="camcorder" style="display: none;" onchange="uploadListingMedia(this, 'videoUrlInput', 'vidUploadStatus')">
+              <input type="file" accept="video/*" capture="camcorder" style="display: none;" onchange="uploadListingVideo(this)">
             </label>
             <label class="btn btn-glass btn-sm" style="cursor: pointer;">
               <span class="desktop-picker-label">📁 Choose Video</span>
               <span class="mobile-picker-label" style="display: none;">🎞️ Video Gallery</span>
-              <input type="file" accept="video/*" style="display: none;" onchange="uploadListingMedia(this, 'videoUrlInput', 'vidUploadStatus')">
+              <input type="file" accept="video/*" style="display: none;" onchange="uploadListingVideo(this)">
             </label>
           </div>
-          <div id="vidUploadStatus" class="form-helper">Provide live video proof of your pond, cage nets or deck haul to attract wholesale buyers.</div>
+          <div id="vidUploadProgressWrap" style="display: none; margin-top: 0.45rem;">
+            <div style="height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden;">
+              <div id="vidUploadProgressBar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #f97316, #22c55e); transition: width 0.2s;"></div>
+            </div>
+          </div>
+          <div id="vidUploadStatus" class="form-helper">Provide live video proof of your pond, cage nets or deck haul to attract wholesale buyers (max 25 MB).</div>
         </div>
 
         <div class="form-group">
@@ -303,8 +330,10 @@
           <textarea th:field="*{description}" class="form-textarea" placeholder="Detail the fishing method (gillnet, longline, traditional trap), ice preservation, and minimum purchase quantities..."></textarea>
         </div>
 
-        <div style="display: flex; gap: 1rem; margin-top: 2.5rem; flex-wrap: wrap;">
-          <button type="submit" class="btn btn-orange btn-lg" style="flex: 2;" th:text="${isEdit ? 'Save Catch Changes' : 'Publish Catch to Kenya Marketplace'}">
+        <div id="submitBlockAlert" class="auth-alert error" style="display: none; margin-top: 1.5rem;"></div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.75rem; flex-wrap: wrap;">
+          <button type="submit" id="publishCatchBtn" class="btn btn-orange btn-lg" style="flex: 2;" th:text="${isEdit ? 'Save Catch Changes' : 'Publish Catch to Kenya Marketplace'}">
             Publish Catch to Kenya Marketplace
           </button>
           <a th:href="@{/my-listings}" class="btn btn-glass btn-lg" style="flex: 1;">Cancel</a>
@@ -388,32 +417,358 @@
       }
     }
 
-    async function uploadListingMedia(fileInput, targetInputId, statusId, previewWrapId, previewImgId) {
+    const photoItems = []; // { id, name, previewUrl, permanentUrl, file, status: 'uploading'|'done'|'error', progress, errorMsg }
+    let activeVideoUploads = 0;
+
+    function initExistingPhotos() {
+      const seen = new Set();
+      const rawGallery = (document.getElementById('galleryUrlsInput').value || '').split(/[\r\n,]+/);
+      const primary = (document.getElementById('imageUrlInput').value || '').trim();
+      [primary, ...rawGallery].forEach(u => {
+        const clean = (u || '').trim();
+        if (clean && !clean.includes('unsplash.com') && !seen.has(clean)) {
+          seen.add(clean);
+          photoItems.push({
+            id: 'existing-' + photoItems.length,
+            name: 'Saved Photo ' + (photoItems.length + 1),
+            previewUrl: clean,
+            permanentUrl: clean,
+            file: null,
+            status: 'done',
+            progress: 100
+          });
+        }
+      });
+      renderPhotoGallery();
+    }
+
+    function syncHiddenPhotoInputs() {
+      const doneUrls = photoItems.filter(p => p.status === 'done' && p.permanentUrl).map(p => p.permanentUrl);
+      document.getElementById('imageUrlInput').value = doneUrls.length > 0 ? doneUrls[0] : '';
+      document.getElementById('galleryUrlsInput').value = doneUrls.join('\n');
+    }
+
+    function toggleManualPhotoUrl() {
+      const wrap = document.getElementById('manualPhotoUrlWrap');
+      wrap.style.display = wrap.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function addManualPhotoUrl() {
+      const input = document.getElementById('manualPhotoUrlInput');
+      const url = (input.value || '').trim();
+      if (!url || !/^https?:\/\//i.test(url)) {
+        document.getElementById('imgUploadStatus').innerText = 'Please enter a valid https:// image URL.';
+        return;
+      }
+      if (photoItems.length >= 6) {
+        document.getElementById('imgUploadStatus').innerText = 'Maximum 6 photos per listing.';
+        return;
+      }
+      photoItems.push({
+        id: 'url-' + Date.now(),
+        name: 'External Photo',
+        previewUrl: url,
+        permanentUrl: url,
+        file: null,
+        status: 'done',
+        progress: 100
+      });
+      input.value = '';
+      syncHiddenPhotoInputs();
+      renderPhotoGallery();
+    }
+
+    async function compressImageIfNeeded(file) {
+      if (!file || !file.type || !file.type.startsWith('image/')) return file;
+      const lower = (file.name || '').toLowerCase();
+      if (lower.endsWith('.heic') || lower.endsWith('.heif') || file.type === 'image/gif') return file;
+      if (file.size <= 900 * 1024) return file;
+      try {
+        const bitmap = await createImageBitmap(file);
+        const maxDim = 1600;
+        let w = bitmap.width;
+        let h = bitmap.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, w, h);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.84));
+        if (blob && blob.size < file.size) {
+          const newName = (file.name ? file.name.replace(/\.[^.]+$/, '') : 'catch') + '.jpg';
+          return new File([blob], newName, { type: 'image/jpeg' });
+        }
+      } catch (e) {
+        console.warn('Skipping client compression:', e);
+      }
+      return file;
+    }
+
+    async function handlePhotoFileSelect(fileInput) {
+      const files = Array.from(fileInput.files || []);
+      fileInput.value = '';
+      if (!files.length) return;
+      for (const rawFile of files) {
+        if (photoItems.length >= 6) {
+          document.getElementById('imgUploadStatus').innerText = 'Maximum 6 photographs per listing reached.';
+          break;
+        }
+        const id = 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        const tempPreview = URL.createObjectURL(rawFile);
+        const item = {
+          id,
+          name: rawFile.name || 'Fish photo',
+          previewUrl: tempPreview,
+          permanentUrl: null,
+          file: rawFile,
+          status: 'uploading',
+          progress: 5,
+          errorMsg: ''
+        };
+        photoItems.push(item);
+        renderPhotoGallery();
+        await performPhotoUpload(item);
+      }
+    }
+
+    async function performPhotoUpload(item) {
+      const statusEl = document.getElementById('imgUploadStatus');
+      const progWrap = document.getElementById('imgUploadProgressWrap');
+      const progBar = document.getElementById('imgUploadProgressBar');
+      item.status = 'uploading';
+      item.progress = 10;
+      item.errorMsg = '';
+      progWrap.style.display = 'block';
+      progBar.style.width = '10%';
+      statusEl.innerText = 'Preparing & uploading ' + item.name + '...';
+      renderPhotoGallery();
+
+      const preparedFile = await compressImageIfNeeded(item.file);
+      const formData = new FormData();
+      formData.append('file', preparedFile);
+      const csrfInput = document.querySelector('input[name="_csrf"]');
+
+      return new Promise((resolve) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/media/upload', true);
+        if (csrfInput) xhr.setRequestHeader('X-CSRF-TOKEN', csrfInput.value);
+
+        xhr.upload.onprogress = (evt) => {
+          if (evt.lengthComputable) {
+            const pct = Math.min(95, Math.max(15, Math.round((evt.loaded / evt.total) * 100)));
+            item.progress = pct;
+            progBar.style.width = pct + '%';
+            statusEl.innerText = 'Uploading ' + item.name + ' (' + pct + '%)...';
+          }
+        };
+
+        xhr.onload = () => {
+          let data = {};
+          try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+          if (xhr.status >= 200 && xhr.status < 300 && data.url) {
+            item.status = 'done';
+            item.progress = 100;
+            item.permanentUrl = data.url;
+            if (item.previewUrl && item.previewUrl.startsWith('blob:')) {
+              URL.revokeObjectURL(item.previewUrl);
+            }
+            item.previewUrl = data.url;
+            progBar.style.width = '100%';
+            statusEl.innerHTML = '<span style="color:#4ade80;">✅ Uploaded & saved permanently: ' + item.name + '</span>';
+            syncHiddenPhotoInputs();
+          } else {
+            item.status = 'error';
+            item.errorMsg = data.error || ('Server error (' + xhr.status + '). Please retry.');
+            statusEl.innerHTML = '<span style="color:#f87171;">❌ Failed to upload ' + item.name + ': ' + item.errorMsg + '</span>';
+          }
+          renderPhotoGallery();
+          setTimeout(() => {
+            if (!photoItems.some(p => p.status === 'uploading')) progWrap.style.display = 'none';
+          }, 800);
+          resolve();
+        };
+
+        xhr.onerror = () => {
+          item.status = 'error';
+          item.errorMsg = 'Network interrupted. Tap Retry to upload again.';
+          statusEl.innerHTML = '<span style="color:#f87171;">❌ Network error uploading ' + item.name + '. Tap Retry below.</span>';
+          progWrap.style.display = 'none';
+          renderPhotoGallery();
+          resolve();
+        };
+
+        xhr.send(formData);
+      });
+    }
+
+    function retryPhotoUpload(id) {
+      const item = photoItems.find(p => p.id === id);
+      if (item && item.file) performPhotoUpload(item);
+    }
+
+    function setPrimaryPhoto(id) {
+      const idx = photoItems.findIndex(p => p.id === id);
+      if (idx > 0) {
+        const [item] = photoItems.splice(idx, 1);
+        photoItems.unshift(item);
+        syncHiddenPhotoInputs();
+        renderPhotoGallery();
+      }
+    }
+
+    function removePhotoItem(id) {
+      const idx = photoItems.findIndex(p => p.id === id);
+      if (idx >= 0) {
+        const [removed] = photoItems.splice(idx, 1);
+        if (removed.previewUrl && removed.previewUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(removed.previewUrl);
+        }
+        if (removed.permanentUrl && removed.permanentUrl.startsWith('/uploads/')) {
+          const csrfInput = document.querySelector('input[name="_csrf"]');
+          const body = new URLSearchParams({ url: removed.permanentUrl });
+          fetch('/media/delete', {
+            method: 'POST',
+            headers: csrfInput ? { 'X-CSRF-TOKEN': csrfInput.value, 'Content-Type': 'application/x-www-form-urlencoded' } : { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body
+          }).catch(() => {});
+        }
+        syncHiddenPhotoInputs();
+        renderPhotoGallery();
+      }
+    }
+
+    function renderPhotoGallery() {
+      const grid = document.getElementById('photoGalleryGrid');
+      grid.innerHTML = '';
+      photoItems.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.style.cssText = 'position:relative; border-radius:10px; border:1px solid ' + (p.status === 'error' ? 'rgba(248,113,113,0.7)' : 'var(--glass-border)') + '; background:rgba(8,15,32,0.85); overflow:hidden; padding:0.4rem;';
+        const img = document.createElement('img');
+        img.src = p.previewUrl;
+        img.alt = p.name;
+        img.style.cssText = 'width:100%; height:105px; object-fit:cover; border-radius:6px; display:block;';
+        card.appendChild(img);
+
+        const meta = document.createElement('div');
+        meta.style.cssText = 'font-size:0.72rem; margin-top:0.35rem; color:' + (p.status === 'done' ? '#4ade80' : p.status === 'error' ? '#f87171' : '#38bdf8') + ';';
+        meta.innerText = p.status === 'done' ? (idx === 0 ? '★ Cover · Saved' : 'Saved') : (p.status === 'error' ? ('Failed: ' + p.errorMsg) : ('Uploading ' + p.progress + '%'));
+        card.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex; gap:0.25rem; margin-top:0.35rem; flex-wrap:wrap;';
+        if (p.status === 'error' && p.file) {
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'btn btn-orange btn-sm';
+          retryBtn.style.cssText = 'padding:0.2rem 0.45rem; font-size:0.7rem;';
+          retryBtn.innerText = '↻ Retry';
+          retryBtn.onclick = () => retryPhotoUpload(p.id);
+          actions.appendChild(retryBtn);
+        }
+        if (p.status === 'done' && idx > 0) {
+          const coverBtn = document.createElement('button');
+          coverBtn.type = 'button';
+          coverBtn.className = 'btn btn-blue btn-sm';
+          coverBtn.style.cssText = 'padding:0.2rem 0.45rem; font-size:0.7rem;';
+          coverBtn.innerText = 'Set Cover';
+          coverBtn.onclick = () => setPrimaryPhoto(p.id);
+          actions.appendChild(coverBtn);
+        }
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn btn-danger btn-sm';
+        rmBtn.style.cssText = 'padding:0.2rem 0.45rem; font-size:0.7rem; margin-left:auto;';
+        rmBtn.innerText = 'Remove';
+        rmBtn.onclick = () => removePhotoItem(p.id);
+        actions.appendChild(rmBtn);
+        card.appendChild(actions);
+        grid.appendChild(card);
+      });
+    }
+
+    function uploadListingVideo(fileInput) {
       const file = fileInput.files[0];
+      fileInput.value = '';
       if (!file) return;
-      const statusEl = document.getElementById(statusId);
-      statusEl.innerText = 'Uploading ' + file.name + '...';
+      const statusEl = document.getElementById('vidUploadStatus');
+      const progWrap = document.getElementById('vidUploadProgressWrap');
+      const progBar = document.getElementById('vidUploadProgressBar');
+      activeVideoUploads++;
+      progWrap.style.display = 'block';
+      progBar.style.width = '10%';
+      statusEl.innerText = 'Uploading video ' + file.name + '...';
       const formData = new FormData();
       formData.append('file', file);
       const csrfInput = document.querySelector('input[name="_csrf"]');
-      const headers = csrfInput ? { 'X-CSRF-TOKEN': csrfInput.value } : {};
-      try {
-        const res = await fetch('/media/upload', { method: 'POST', body: formData, headers });
-        const data = await res.json();
-        if (res.ok && data.url) {
-          document.getElementById(targetInputId).value = data.url;
-          statusEl.innerText = 'Uploaded successfully: ' + file.name;
-          if (previewWrapId && previewImgId) {
-            document.getElementById(previewImgId).src = data.url;
-            document.getElementById(previewWrapId).style.display = 'block';
-          }
-        } else {
-          statusEl.innerText = 'Upload failed: ' + (data.error || 'Unknown error');
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/media/upload', true);
+      if (csrfInput) xhr.setRequestHeader('X-CSRF-TOKEN', csrfInput.value);
+      xhr.upload.onprogress = (evt) => {
+        if (evt.lengthComputable) {
+          const pct = Math.min(95, Math.max(10, Math.round((evt.loaded / evt.total) * 100)));
+          progBar.style.width = pct + '%';
+          statusEl.innerText = 'Uploading video (' + pct + '%)...';
         }
-      } catch (e) {
-        statusEl.innerText = 'Upload error: ' + e.message;
+      };
+      xhr.onload = () => {
+        activeVideoUploads = Math.max(0, activeVideoUploads - 1);
+        let data = {};
+        try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+        if (xhr.status >= 200 && xhr.status < 300 && data.url) {
+          document.getElementById('videoUrlInput').value = data.url;
+          progBar.style.width = '100%';
+          statusEl.innerHTML = '<span style="color:#4ade80;">✅ Video uploaded permanently: ' + file.name + '</span>';
+        } else {
+          statusEl.innerHTML = '<span style="color:#f87171;">❌ Video upload failed: ' + (data.error || 'Unknown error') + '</span>';
+        }
+        setTimeout(() => { progWrap.style.display = 'none'; }, 900);
+      };
+      xhr.onerror = () => {
+        activeVideoUploads = Math.max(0, activeVideoUploads - 1);
+        statusEl.innerHTML = '<span style="color:#f87171;">❌ Network error uploading video.</span>';
+        progWrap.style.display = 'none';
+      };
+      xhr.send(formData);
+    }
+
+    function onStatusChanged() {
+      const st = document.getElementById('statusSelect').value;
+      const preWrap = document.getElementById('preorderNoPhotoWrap');
+      preWrap.style.display = st === 'GOING_FISHING' ? 'block' : 'none';
+      if (st !== 'GOING_FISHING') {
+        document.getElementById('allowNoPhotoPreorder').checked = false;
       }
     }
+
+    document.querySelector('form').addEventListener('submit', function(e) {
+      const alertBox = document.getElementById('submitBlockAlert');
+      alertBox.style.display = 'none';
+      if (photoItems.some(p => p.status === 'uploading') || activeVideoUploads > 0) {
+        e.preventDefault();
+        alertBox.innerText = 'Please wait until your fish photo/video finishes uploading (100%) before publishing.';
+        alertBox.style.display = 'flex';
+        return;
+      }
+      if (photoItems.some(p => p.status === 'error')) {
+        e.preventDefault();
+        alertBox.innerText = 'One of your selected photographs failed to upload. Tap "Retry" or "Remove" that failed photo first.';
+        alertBox.style.display = 'flex';
+        return;
+      }
+      syncHiddenPhotoInputs();
+      const st = document.getElementById('statusSelect').value;
+      const allowPreorder = document.getElementById('allowNoPhotoPreorder').checked;
+      const hasDonePhoto = photoItems.some(p => p.status === 'done' && p.permanentUrl);
+      if ((st !== 'GOING_FISHING' || !allowPreorder) && st !== 'SOLD' && !hasDonePhoto) {
+        e.preventDefault();
+        alertBox.innerText = 'Please upload at least 1 real fish photograph (using Camera, Gallery, or File Explorer) before publishing.';
+        alertBox.style.display = 'flex';
+      }
+    });
 
     function configureDeviceMediaButtons() {
       const isPhoneOrTablet = window.matchMedia('(pointer: coarse)').matches
@@ -447,6 +802,8 @@
 
     // Initial run
     configureDeviceMediaButtons();
+    initExistingPhotos();
+    onStatusChanged();
     calculateTotal();
     onCountryChange();
   </script>

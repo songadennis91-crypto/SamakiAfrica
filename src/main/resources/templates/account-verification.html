@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification &amp; Trust – FishQuest | Kenya Fish Marketplace</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">🐟</div>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span class="brand-badge">Trust &amp; Verification</span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/dashboard}" class="nav-link">Dashboard</a></li>
+        <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
+        <li><a th:href="@{/notifications}" class="nav-link">Notifications</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/dashboard}" class="btn btn-glass btn-sm">&larr; Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow" style="padding: 2.5rem 1.5rem 5rem;">
+    <div style="margin-bottom: 1.75rem;">
+      <h1>Account Verification &amp; Seller Trust</h1>
+      <p>Verified badges are only awarded after confirming your active phone number and submitting identity or fisheries documentation for administrator approval.</p>
+    </div>
+
+    <div th:if="${successMessage}" class="auth-alert success" style="margin-bottom: 1.25rem;" th:text="${successMessage}">Success</div>
+    <div th:if="${errorMessage}" class="auth-alert error" style="margin-bottom: 1.25rem;" th:text="${errorMessage}">Error</div>
+    <div th:if="${phoneCodeIssued}" class="auth-alert info" style="margin-bottom: 1.25rem;">
+      <span>Confirmation Code (SMS gateway optional / dev display): <b style="font-size:1.1rem;" th:text="${phoneCodeIssued}">123456</b></span>
+    </div>
+
+    <!-- Current Status Overview -->
+    <div class="glass-card" style="margin-bottom: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <span class="spec-label">Current Verification Status</span>
+          <h2 style="margin-top: 0.25rem;" th:text="${currentUser.verificationStatus.displayName}">Unverified</h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;" th:if="${currentUser.verificationNotes != null}" th:text="'Review Note: ' + ${currentUser.verificationNotes}"></p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <span class="badge" th:classappend="${currentUser.phoneVerified ? 'badge-ready' : 'badge-sold'}"
+                th:text="${currentUser.phoneVerified ? '📞 Phone Verified' : '📞 Phone Unverified'}">Phone Unverified</span>
+          <span class="badge" th:classappend="${currentUser.verifiedSupplier ? 'badge-ready' : 'badge-caught'}"
+                th:text="${currentUser.verifiedSupplier ? '✅ Verified Supplier' : 'Pending / Unverified'}">Unverified</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1: Phone Number Confirmation -->
+    <div class="glass-card" style="margin-bottom: 1.5rem;">
+      <h3 style="margin-bottom: 0.75rem;">Step 1: Confirm Your Phone Number (<span th:text="${currentUser.phone}">+254...</span>)</h3>
+      <div th:if="${currentUser.phoneVerified}" style="color: #4ade80; font-weight: 600;">
+        ✅ Your registered phone number is verified.
+      </div>
+      <div th:if="${!currentUser.phoneVerified}">
+        <p style="font-size: 0.9rem; margin-bottom: 1rem;">Request a 6-digit confirmation code to verify that buyers and delivery riders can reach you on this line.</p>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+          <form th:action="@{/account/verification/phone-code}" method="post">
+            <button type="submit" class="btn btn-blue btn-sm">Generate 6-Digit Code</button>
+          </form>
+          <form th:action="@{/account/verification/phone-verify}" method="post" style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+            <input type="text" name="code" class="form-input" style="width: 150px;" placeholder="Enter 6-digit code" required>
+            <button type="submit" class="btn btn-orange btn-sm">Verify Phone</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Identity / Fisheries Permit Submission -->
+    <div class="glass-card">
+      <h3 style="margin-bottom: 0.75rem;">Step 2: Identity &amp; Fisheries Documentation</h3>
+      <p style="font-size: 0.9rem; margin-bottom: 1.25rem;">Submit your National ID, Beach Management Unit (BMU) card, County Fish Permit, or Business Registration document for authorized FishQuest administrator review.</p>
+
+      <form th:action="@{/account/verification/submit}" method="post">
+        <div class="form-group">
+          <label class="form-label">Business / Landing Beach / Boat Name <span class="req">*</span></label>
+          <input type="text" name="businessName" class="form-input" th:value="${currentUser.businessName}" placeholder="e.g. Dunga Lake Breeze Fisheries or Boat #KSM-14" required>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Document Type <span class="req">*</span></label>
+            <select name="verificationDocType" class="form-select" required>
+              <option value="National ID" th:selected="${currentUser.verificationDocType == 'National ID'}">Kenya National ID</option>
+              <option value="BMU Membership Card" th:selected="${currentUser.verificationDocType == 'BMU Membership Card'}">BMU (Beach Management Unit) Card</option>
+              <option value="County Fisheries Permit" th:selected="${currentUser.verificationDocType == 'County Fisheries Permit'}">County Fisheries / Aquaculture Permit</option>
+              <option value="Business Registration" th:selected="${currentUser.verificationDocType == 'Business Registration'}">Business Registration Certificate</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last 4 Characters / Document Ref <span class="req">*</span></label>
+            <input type="text" name="verificationIdLast4" class="form-input" maxlength="20" th:value="${currentUser.verificationIdLast4}" placeholder="e.g. 4821" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Upload Clear Photo of ID / BMU Card / Permit</label>
+          <input type="hidden" name="verificationDocUrl" id="verDocUrl" th:value="${currentUser.verificationDocUrl}">
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+            <label class="btn btn-blue btn-sm" style="cursor: pointer;">
+              📷 Camera / Gallery / File Explorer
+              <input type="file" accept="image/*" style="display: none;" onchange="uploadVerificationDoc(this)">
+            </label>
+            <span id="verDocStatus" class="form-helper" th:text="${currentUser.verificationDocUrl != null ? 'Document uploaded ✅' : 'Optional photo proof (JPEG/PNG/WebP saved privately)'}"></span>
+          </div>
+          <div th:if="${currentUser.verificationDocUrl != null}" style="margin-top: 0.75rem;">
+            <a th:href="${currentUser.verificationDocUrl}" target="_blank" class="btn btn-glass btn-sm">View Submitted Document</a>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Additional Details (Landing site, county, cooperative)</label>
+          <textarea name="verificationNotes" class="form-textarea" rows="3" th:text="${currentUser.verificationNotes}" placeholder="e.g. Operating at Mbita Point BMU, Homa Bay County"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-orange btn-lg btn-block">Submit for Administrator Review</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    async function uploadVerificationDoc(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const status = document.getElementById('verDocStatus');
+      status.innerText = 'Uploading ' + file.name + '...';
+      const fd = new FormData();
+      fd.append('file', file);
+      const csrf = document.querySelector('input[name="_csrf"]');
+      try {
+        const res = await fetch('/media/upload', {
+          method: 'POST',
+          body: fd,
+          headers: csrf ? { 'X-CSRF-TOKEN': csrf.value } : {}
+        });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          document.getElementById('verDocUrl').value = data.url;
+          status.innerHTML = '<span style="color:#4ade80;">✅ Uploaded permanently: ' + file.name + '</span>';
+        } else {
+          status.innerText = 'Upload failed: ' + (data.error || 'Error');
+        }
+      } catch (e) {
+        status.innerText = 'Upload error: ' + e.message;
+      }
+    }
+  </script>
+</body>
+</html>

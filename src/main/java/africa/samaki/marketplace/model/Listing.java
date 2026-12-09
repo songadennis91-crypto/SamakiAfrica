@@ -64,8 +64,13 @@ public class Listing {
     @Column(length = 500)
     private String imageUrl;
 
+    @Column(length = 4000)
+    private String galleryImageUrls;
+
     @Column(length = 500)
     private String videoUrl;
+
+    
 
     @Column(length = 100)
     private String cageDetails; // e.g. "Cage #3 - Deep Channel Aquaculture"
@@ -166,8 +171,13 @@ public class Listing {
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 
+    public String getGalleryImageUrls() { return galleryImageUrls; }
+    public void setGalleryImageUrls(String galleryImageUrls) { this.galleryImageUrls = galleryImageUrls; }
+
     public String getVideoUrl() { return videoUrl; }
     public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
+
+    
 
     public String getCageDetails() { return cageDetails; }
     public void setCageDetails(String cageDetails) { this.cageDetails = cageDetails; }
@@ -196,15 +206,32 @@ public class Listing {
         return pricePerKg.multiply(BigDecimal.valueOf(quantityKg));
     }
 
+    public java.util.List<String> getAllPhotoUrls() {
+        java.util.LinkedHashSet<String> urls = new java.util.LinkedHashSet<>();
+        if (imageUrl != null && !imageUrl.isBlank() && !imageUrl.contains("unsplash.com")) {
+            urls.add(imageUrl.trim());
+        }
+        if (galleryImageUrls != null && !galleryImageUrls.isBlank()) {
+            for (String raw : galleryImageUrls.split("[\\r\\n,]+")) {
+                if (raw != null && !raw.isBlank() && !raw.contains("unsplash.com")) {
+                    urls.add(raw.trim());
+                }
+            }
+        }
+        return new java.util.ArrayList<>(urls);
+    }
+
+    public int getPhotoCount() {
+        return getAllPhotoUrls().size();
+    }
+
     public boolean hasRealPhoto() {
-        return imageUrl != null && !imageUrl.isBlank() && !imageUrl.contains("unsplash.com");
+        return !getAllPhotoUrls().isEmpty();
     }
 
     public String getEffectiveImageUrl() {
-        if (hasRealPhoto()) {
-            return imageUrl;
-        }
-        return null;
+        java.util.List<String> photos = getAllPhotoUrls();
+        return photos.isEmpty() ? null : photos.get(0);
     }
 
     public String getStatusBadgeClass() {

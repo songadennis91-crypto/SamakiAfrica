@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About FishQuest – Kenya's Live Fish Marketplace</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">🐟</div>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span class="brand-badge">Kenya</span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/}" class="nav-link">Home</a></li>
+        <li><a th:href="@{/listings(country='Kenya')}" class="nav-link">Marketplace</a></li>
+        <li><a th:href="@{/faq}" class="nav-link">FAQ</a></li>
+        <li><a th:href="@{/contact}" class="nav-link">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/signup}" class="btn btn-orange btn-sm">Join Free</a>
+        <a th:href="@{/login}" class="btn btn-glass btn-sm">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow" style="padding: 2.5rem 1.5rem 5rem;">
+    <div class="glass-card" style="padding: 2rem;">
+      <div class="badge badge-caught" style="margin-bottom: 0.75rem;">About FishQuest (fishquest.co.ke)</div>
+      <h1 style="margin-bottom: 1rem;">Connecting Fishermen, Traders &amp; Buyers Directly</h1>
+      <p style="line-height: 1.75; margin-bottom: 1.5rem;">
+        FishQuest is a digital fish trading platform built first for Kenya's fishing communities — including Lake Victoria (Kisumu, Siaya, Homa Bay, Busia, Migori), the Indian Ocean coast (Mombasa, Malindi, Kilifi, Lamu, Shimoni), Lake Turkana, Rift Valley lakes (Naivasha and Baringo), and inland cage and pond fish farmers — with architecture ready to grow across Africa as local supply networks expand.
+      </p>
+
+      <h3 style="color: var(--accent-cyan); margin: 1.5rem 0 0.75rem;">Who Uses FishQuest</h3>
+      <ul style="line-height: 1.85; padding-left: 1.25rem; color: var(--text-secondary);">
+        <li><b>Fishermen &amp; Fish Farmers:</b> Post catches with real photographs, weights in kg, landing beach locations, and M-PESA-ready pricing.</li>
+        <li><b>Small Fish Traders &amp; Middlemen:</b> Source reliably across beaches, negotiate bulk deals in private chat, and expand reach nationwide.</li>
+        <li><b>Wholesalers, Hotels &amp; Restaurants:</b> Compare live listings by price, freshness, distance (km), and supplier verification status.</li>
+        <li><b>Households &amp; Everyday Buyers:</b> Order fresh fish starting from accessible minimum order weights with transparent pricing.</li>
+        <li><b>Delivery Providers:</b> Join free and manage dispatch pickups with 4-digit buyer PIN confirmation.</li>
+      </ul>
+
+      <h3 style="color: var(--accent-orange); margin: 1.5rem 0 0.75rem;">Transparent Platform Economics</h3>
+      <p style="line-height: 1.75; color: var(--text-secondary);">
+        Registration is free for buyers, sellers, middlemen, and delivery riders. New sellers receive 3 commission-free introductory trades. After introductory trades, seller commissions follow order weight brackets: 1.5% for small retail orders (&lt; 1 kg), 3.0% for middleman orders (1–10 kg), and 3.5% for wholesale orders (&gt; 10 kg). Delivery riders have a KES 1,000/month fleet subscription plan once active in dispatch operations.
+      </p>
+
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem;">
+        <a th:href="@{/listings}" class="btn btn-orange">Browse Live Marketplace</a>
+        <a th:href="@{/contact}" class="btn btn-blue">Contact Support</a>
+        <a th:href="@{/policies}" class="btn btn-glass">Marketplace Policies</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

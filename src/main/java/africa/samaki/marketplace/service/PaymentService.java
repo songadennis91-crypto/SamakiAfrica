@@ -26,6 +26,8 @@ public class PaymentService {
     private final PayoutRepository payoutRepository;
     private final WalletService walletService;
     private final FinancialControlService financialControlService;
+    private final DarajaMpesaService darajaMpesaService;
+    private final NotificationService notificationService;
     private final SecureRandom random = new SecureRandom();
 
     @Value("${payments.live-enabled:false}")
@@ -45,7 +47,9 @@ public class PaymentService {
                           RefundRepository refundRepository,
                           PayoutRepository payoutRepository,
                           WalletService walletService,
-                          FinancialControlService financialControlService) {
+                          FinancialControlService financialControlService,
+                          DarajaMpesaService darajaMpesaService,
+                          NotificationService notificationService) {
         this.paymentRepository = paymentRepository;
         this.orderRepository = orderRepository;
         this.subscriptionPackageRepository = subscriptionPackageRepository;
@@ -55,6 +59,8 @@ public class PaymentService {
         this.payoutRepository = payoutRepository;
         this.walletService = walletService;
         this.financialControlService = financialControlService;
+        this.darajaMpesaService = darajaMpesaService;
+        this.notificationService = notificationService;
     }
 
     public boolean isLivePaymentsEnabled() {
@@ -99,6 +105,8 @@ public class PaymentService {
         payment.setMaskedPhone(maskPhone(phone != null && !phone.isBlank() ? phone : buyer.getPhone()));
         payment.setCheckoutRequestId("ws_CO_" + System.currentTimeMillis() + "_" + (100 + random.nextInt(900)));
         payment.setStatusMessage("STK Push / Payment request initiated in " + darajaEnvironment.toUpperCase() + " mode.");
+
+        dispatchDarajaStkIfLive(payment, phone != null && !phone.isBlank() ? phone : buyer.getPhone());
 
         order.setStatus(OrderStatus.PAYMENT_PENDING);
         order.setPaymentReference(payment.getTransactionReference());
@@ -158,6 +166,8 @@ public class PaymentService {
         payment.setCheckoutRequestId("ws_SUB_" + System.currentTimeMillis() + "_" + (100 + random.nextInt(900)));
         payment.setStatusMessage("Awaiting user authorization for " + pkg.getName());
 
+        dispatchDarajaStkIfLive(payment, phone != null && !phone.isBlank() ? phone : user.getPhone());
+
         return paymentRepository.save(payment);
     }
 
@@ -192,6 +202,8 @@ public class PaymentService {
         payment.setCheckoutRequestId("ws_PRO_" + System.currentTimeMillis() + "_" + (100 + random.nextInt(900)));
         payment.setStatusMessage("Featured Catch Boost initiation (" + darajaEnvironment.toUpperCase() + ")");
 
+        dispatchDarajaStkIfLive(payment, phone != null && !phone.isBlank() ? phone : seller.getPhone());
+
         return paymentRepository.save(payment);
     }
 
@@ -214,7 +226,12 @@ public class PaymentService {
         if (!success) {
             payment.setStatus(PaymentStatus.FAILED);
             payment.setStatusMessage(failureReason != null && !failureReason.isBlank() ? failureReason : "Payment declined or timed out.");
-            return paymentRepository.save(payment);
+            Payment savedFailed = paymentRepository.save(payment);
+            notificationService.notify(payment.getPayer(), "PAYMENT",
+                    "Payment Failed (" + payment.getTransactionReference() + ")",
+                    savedFailed.getStatusMessage(),
+                    "/payments/checkout/" + payment.getTransactionReference());
+            return savedFailed;
         }
 
         payment.setStatus(PaymentStatus.SUCCESSFUL);
@@ -224,6 +241,11 @@ public class PaymentService {
         payment.setConfirmedAt(LocalDateTime.now());
         payment.setStatusMessage("Confirmed via " + payment.getProvider().getDisplayName());
         paymentRepository.save(payment);
+
+        notificationService.notify(payment.getPayer(), "PAYMENT",
+                "Payment Confirmed (" + payment.getProviderReceipt() + ")",
+                "Amount: " + payment.getAmount() + " " + payment.getCurrency() + " · Ref: " + payment.getTransactionReference(),
+                "/my-wallet");
 
         // Apply post-payment side effects once
         switch (payment.getPaymentType()) {
@@ -238,6 +260,10 @@ public class PaymentService {
                         order.setStatus(OrderStatus.PAYMENT_CONFIRMED);
                     }
                     orderRepository.save(order);
+                    notificationService.notify(order.getListing().getFisher(), "PAYMENT",
+                            "Order #" + order.getId() + " Payment Confirmed",
+                            "Buyer payment (" + payment.getAmount() + " " + payment.getCurrency() + ") confirmed. Prepare catch for handover.",
+                            "/fisher/orders");
                 }
             }
             case "SUBSCRIPTION" -> {
@@ -355,6 +381,51 @@ public class PaymentService {
 
     public List<Payment> getAllPayments() {
         return paymentRepository.findAllByOrderByInitiatedAtDesc();
+    }
+
+    private void dispatchDarajaStkIfLive(Payment payment, String rawPhone) {
+        if (!livePaymentsEnabled || payment.getProvider() != PaymentProvider.MPESA_DARAJA) {
+            return;
+        }
+        if (!darajaMpesaService.isDarajaConfigured()) {
+            throw new IllegalStateException("Live M-PESA payments are enabled, but Safaricom Daraja credentials are missing.");
+        }
+        DarajaMpesaService.StkPushResult stk = darajaMpesaService.initiateStkPush(payment, rawPhone);
+        payment.setCheckoutRequestId(stk.checkoutRequestId());
+        payment.setStatusMessage(stk.customerMessage());
+    }
+
+    @SuppressWarnings("unchecked")
+    @Transactional
+    public Payment processDarajaStkCallback(java.util.Map<String, Object> body) {
+        Object bodyObj = body.get("Body");
+        if (!(bodyObj instanceof java.util.Map<?, ?> bodyMap)) {
+            throw new IllegalArgumentException("Invalid Daraja callback payload: missing Body.");
+        }
+        Object stkObj = bodyMap.get("stkCallback");
+        if (!(stkObj instanceof java.util.Map<?, ?> stkMap)) {
+            throw new IllegalArgumentException("Invalid Daraja callback payload: missing stkCallback.");
+        }
+        String checkoutRequestId = stkMap.get("CheckoutRequestID") != null ? stkMap.get("CheckoutRequestID").toString() : null;
+        if (checkoutRequestId == null || checkoutRequestId.isBlank()) {
+            throw new IllegalArgumentException("Missing CheckoutRequestID in Daraja callback.");
+        }
+        Payment payment = paymentRepository.findByCheckoutRequestId(checkoutRequestId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown CheckoutRequestID: " + checkoutRequestId));
+
+        int resultCode = stkMap.get("ResultCode") instanceof Number n ? n.intValue() : -1;
+        String resultDesc = stkMap.get("ResultDesc") != null ? stkMap.get("ResultDesc").toString() : "M-PESA callback received";
+        String mpesaReceipt = null;
+        Object metaObj = stkMap.get("CallbackMetadata");
+        if (metaObj instanceof java.util.Map<?, ?> metaMap && metaMap.get("Item") instanceof java.util.List<?> items) {
+            for (Object itemObj : items) {
+                if (itemObj instanceof java.util.Map<?, ?> itemMap && "MpesaReceiptNumber".equals(itemMap.get("Name"))) {
+                    Object val = itemMap.get("Value");
+                    if (val != null) mpesaReceipt = val.toString();
+                }
+            }
+        }
+        return processPaymentCallback(payment.getTransactionReference(), resultCode == 0, mpesaReceipt, resultDesc);
     }
 
     private BigDecimal calculateProcessingFee(BigDecimal amount) {

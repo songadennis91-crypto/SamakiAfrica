@@ -31,6 +31,11 @@ public class DatabaseMigrationRunner implements ApplicationRunner {
             jdbcTemplate.execute("ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_status_check");
             jdbcTemplate.execute("ALTER TABLE orders ADD CONSTRAINT orders_status_check " +
                     "CHECK (status IN ('PENDING','ORDER_CREATED','ACCEPTED','PAYMENT_PENDING','PAYMENT_CONFIRMED','PROCESSING','DISPATCHED','DELIVERED','COMPLETED','DECLINED','CANCELLED','DISPUTED','REFUNDED'))");
+
+            jdbcTemplate.execute("ALTER TABLE disputes ALTER COLUMN order_id DROP NOT NULL");
+            jdbcTemplate.execute("UPDATE listings SET demo_listing = TRUE " +
+                    "WHERE demo_listing = FALSE AND fisher_id IN (" +
+                    "SELECT id FROM users WHERE email IN ('fisher@samaki.africa','fisher.kenya@samaki.africa','hassan@samaki.africa','emeka@samaki.africa','diop@samaki.africa','tarek@samaki.africa','pieter@samaki.africa'))");
         } catch (Exception ignored) {
             // Safe no-op if running on a non-PostgreSQL dialect or constraint already absent
         }

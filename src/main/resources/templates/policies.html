@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marketplace Policies &amp; Guidelines – FishQuest Kenya</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">🐟</div>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span class="brand-badge">Policies</span>
+      </a>
+      <div class="nav-actions">
+        <a th:href="@{/terms}" class="btn btn-glass btn-sm">Terms</a>
+        <a th:href="@{/privacy-policy}" class="btn btn-glass btn-sm">Privacy</a>
+        <a th:href="@{/}" class="btn btn-blue btn-sm">&larr; Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow" style="padding: 2.5rem 1.5rem 5rem;">
+    <h1 style="margin-bottom: 0.5rem;">FishQuest Marketplace Policies &amp; Guidelines</h1>
+    <p style="margin-bottom: 1.75rem;">Standards keeping Lake Victoria, Coastal Kenya, Rift Valley, and aquaculture fish trade safe, honest, and accountable.</p>
+
+    <div id="seller-guidelines" class="glass-card" style="margin-bottom: 1.25rem; line-height: 1.75;">
+      <h2 style="color: var(--accent-orange); margin-bottom: 0.6rem;">1. Seller Guidelines</h2>
+      <ul style="padding-left: 1.2rem; color: var(--text-secondary);">
+        <li>Upload real photographs of the actual fish catch being sold (fresh, frozen, smoked, or dried). Never use misleading stock photographs.</li>
+        <li>State honest weight in kg, grading size, harvest date/status, minimum order quantity (MOQ), and exact landing site or farm location.</li>
+        <li>Complete phone confirmation and submit your BMU, National ID, or permit in <a th:href="@{/account/verification}" style="color: var(--accent-cyan);">Account Verification</a> to earn the Verified Seller badge.</li>
+        <li>Keep ice/cold-chain handling clearly described before buyers place orders.</li>
+      </ul>
+    </div>
+
+    <div id="buyer-protection" class="glass-card" style="margin-bottom: 1.25rem; line-height: 1.75;">
+      <h2 style="color: var(--accent-cyan); margin-bottom: 0.6rem;">2. Buyer Protection</h2>
+      <ul style="padding-left: 1.2rem; color: var(--text-secondary);">
+        <li>Inspect seller verification status, landing beach provenance, uploaded batch photos, and existing buyer ratings before ordering.</li>
+        <li>Always communicate and record order terms inside FishQuest order records or Private Chat so transaction references are auditable.</li>
+        <li>Never mark delivery complete or share your 4-digit delivery PIN until you have inspected the fish quantity and freshness upon handover.</li>
+      </ul>
+    </div>
+
+    <div id="delivery-policy" class="glass-card" style="margin-bottom: 1.25rem; line-height: 1.75;">
+      <h2 style="color: var(--text-emerald); margin-bottom: 0.6rem;">3. Delivery Policy</h2>
+      <ul style="padding-left: 1.2rem; color: var(--text-secondary);">
+        <li>Riders collecting fish must transport consignments in clean, ice-insulated containers suitable for food handling.</li>
+        <li>Every delivery dispatch tracks acceptance, pier pickup timestamp, and final handover confirmed by the buyer's private 4-digit PIN.</li>
+        <li>Buyers who arrange self-pickup directly from a landing beach may uncheck rider dispatch during checkout.</li>
+      </ul>
+    </div>
+
+    <div id="refund-policy" class="glass-card" style="line-height: 1.75;">
+      <h2 style="color: #f87171; margin-bottom: 0.6rem;">4. Refund &amp; Dispute Policy</h2>
+      <ul style="padding-left: 1.2rem; color: var(--text-secondary);">
+        <li>Buyers may cancel pending or unfulfilled orders directly from <a th:href="@{/my-orders}" style="color: var(--accent-cyan);">My Orders</a> prior to dispatch.</li>
+        <li>If delivered weight, species, or quality differs materially from the agreed listing, raise an Order Dispute immediately from <a th:href="@{/my-orders}" style="color: var(--accent-cyan);">My Orders</a> or report the seller on the listing page.</li>
+        <li>Authorized Operations Administrators review order logs, photos, and chat references before processing refunds or payout releases.</li>
+      </ul>
+    </div>
+  </main>
+</body>
+</html>

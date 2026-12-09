@@ -2,7 +2,9 @@ package africa.samaki.marketplace.controller;
 
 import africa.samaki.marketplace.model.*;
 import africa.samaki.marketplace.repository.UserRepository;
+import africa.samaki.marketplace.service.DarajaMpesaService;
 import africa.samaki.marketplace.service.FinancialControlService;
+import africa.samaki.marketplace.service.PaymentService;
 import africa.samaki.marketplace.service.PlatformRevenueService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,13 +25,19 @@ public class FinancialControlController {
     private final FinancialControlService financialService;
     private final UserRepository userRepository;
     private final PlatformRevenueService platformRevenueService;
+    private final DarajaMpesaService darajaMpesaService;
+    private final PaymentService paymentService;
 
     public FinancialControlController(FinancialControlService financialService,
                                       UserRepository userRepository,
-                                      PlatformRevenueService platformRevenueService) {
+                                      PlatformRevenueService platformRevenueService,
+                                      DarajaMpesaService darajaMpesaService,
+                                      PaymentService paymentService) {
         this.financialService = financialService;
         this.userRepository = userRepository;
         this.platformRevenueService = platformRevenueService;
+        this.darajaMpesaService = darajaMpesaService;
+        this.paymentService = paymentService;
     }
 
     @GetMapping
@@ -73,6 +81,9 @@ public class FinancialControlController {
         model.addAttribute("platformFinancials", platformRevenueService.getPlatformFinancials());
         model.addAttribute("countryPerformance", platformRevenueService.getCountryPerformance());
         model.addAttribute("operatingExpenses", platformRevenueService.getAllExpenses());
+        model.addAttribute("livePaymentsEnabled", paymentService.isLivePaymentsEnabled());
+        model.addAttribute("darajaConfigured", darajaMpesaService.isDarajaConfigured());
+        model.addAttribute("darajaMissingConfig", darajaMpesaService.getMissingConfigItems());
         model.addAttribute("isReadOnlyDev", currentUser != null && currentUser.isSystemDeveloper());
 
         return "admin/financial-control";

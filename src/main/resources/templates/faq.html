@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frequently Asked Questions – FishQuest Kenya</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">🐟</div>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span class="brand-badge">FAQ</span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/}" class="nav-link">Home</a></li>
+        <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
+        <li><a th:href="@{/about}" class="nav-link">About</a></li>
+        <li><a th:href="@{/contact}" class="nav-link">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/signup}" class="btn btn-orange btn-sm">Join Free</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow" style="padding: 2.5rem 1.5rem 5rem;">
+    <h1 style="margin-bottom: 0.5rem;">Frequently Asked Questions</h1>
+    <p style="margin-bottom: 2rem;">Clear answers for buyers, fishermen, wholesalers, and delivery riders using FishQuest.</p>
+
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+      <div class="glass-card">
+        <h3>1. Is registration free?</h3>
+        <p style="margin-top: 0.4rem;">Yes. Buyers, fishermen, middlemen, and delivery providers can all create accounts for free.</p>
+      </div>
+      <div class="glass-card">
+        <h3>2. How do sellers upload real fish photos without them disappearing?</h3>
+        <p style="margin-top: 0.4rem;">On mobile phones you can either open your Camera directly or choose from your Gallery; on computers it opens File Explorer. Uploaded photos are stored permanently in FishQuest's PostgreSQL database and stay visible after refreshes, logouts, and across all buyer devices.</p>
+      </div>
+      <div class="glass-card">
+        <h3>3. How do commissions work on FishQuest?</h3>
+        <p style="margin-top: 0.4rem;">New sellers receive 3 introductory commission-free trades. Thereafter, commissions are calculated on completed orders by weight bracket: <b>1.5%</b> for small customer orders (&lt; 1 kg), <b>3.0%</b> for middlemen (1 kg – 10 kg), and <b>3.5%</b> for wholesalers (&gt; 10 kg). Buyers pay 0% extra surcharge.</p>
+      </div>
+      <div class="glass-card">
+        <h3>4. How does a seller get the Verified Seller badge?</h3>
+        <p style="margin-top: 0.4rem;">Badges are never issued automatically. Sellers confirm their phone number and upload their National ID, BMU card, County permit, or Business Registration in Account Verification. Only an authorized FishQuest administrator can approve verification.</p>
+      </div>
+      <div class="glass-card">
+        <h3>5. How do M-PESA payments work?</h3>
+        <p style="margin-top: 0.4rem;">Orders and subscriptions support Safaricom M-PESA Daraja STK Push. When live Safaricom Till/Paybill API credentials are active on the server, real STK prompts are pushed to your phone and confirmed only upon verified Safaricom callback. Otherwise, checkout clearly indicates Sandbox mode.</p>
+      </div>
+      <div class="glass-card">
+        <h3>6. How do delivery providers get paid and confirm handover?</h3>
+        <p style="margin-top: 0.4rem;">Delivery riders register free, pick up accepted dispatch requests, transport iced fish from the landing site, and complete handover by entering the buyer's 4-digit confirmation PIN. Fleet monthly plans (KES 1,000/month configurable by Owner) are available under Subscriptions.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 2rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <a th:href="@{/contact}" class="btn btn-blue">Still have questions? Contact Support</a>
+      <a th:href="@{/policies}" class="btn btn-glass">View Marketplace Policies</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -3,6 +3,7 @@ package africa.samaki.marketplace.controller;
 import africa.samaki.marketplace.model.*;
 import africa.samaki.marketplace.repository.PaymentRepository;
 import africa.samaki.marketplace.repository.UserRepository;
+import africa.samaki.marketplace.service.DarajaMpesaService;
 import africa.samaki.marketplace.service.PaymentService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,13 +22,16 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
+    private final DarajaMpesaService darajaMpesaService;
 
     public PaymentController(PaymentService paymentService,
                              PaymentRepository paymentRepository,
-                             UserRepository userRepository) {
+                             UserRepository userRepository,
+                             DarajaMpesaService darajaMpesaService) {
         this.paymentService = paymentService;
         this.paymentRepository = paymentRepository;
         this.userRepository = userRepository;
+        this.darajaMpesaService = darajaMpesaService;
     }
 
     @PostMapping("/order/{orderId}/initiate")
@@ -75,6 +79,7 @@ public class PaymentController {
         model.addAttribute("payment", payment);
         model.addAttribute("currentUser", currentUser);
         model.addAttribute("isSandbox", !paymentService.isLivePaymentsEnabled());
+        model.addAttribute("darajaConfigured", darajaMpesaService.isDarajaConfigured());
         model.addAttribute("darajaEnvironment", paymentService.getDarajaEnvironment());
         return "payment-checkout";
     }
@@ -128,6 +133,47 @@ public class PaymentController {
                 "transactionReference", result.getTransactionReference(),
                 "status", result.getStatus().name(),
                 "idempotent", true
+        ));
+    }
+
+    /**
+     * Official Safaricom Daraja STK Push JSON Callback Endpoint.
+     */
+    @PostMapping("/api/daraja-callback")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> darajaStkCallback(@RequestBody Map<String, Object> body) {
+        try {
+            Payment result = paymentService.processDarajaStkCallback(body);
+            return ResponseEntity.ok(Map.of(
+                    "ResultCode", 0,
+                    "ResultDesc", "Accepted",
+                    "transactionReference", result.getTransactionReference(),
+                    "status", result.getStatus().name()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of(
+                    "ResultCode", 1,
+                    "ResultDesc", e.getMessage() != null ? e.getMessage() : "Rejected"
+            ));
+        }
+    }
+
+    @GetMapping("/api/status/{reference}")
+    @ResponseBody
+    public ResponseEntity<?> paymentStatus(@PathVariable String reference, Principal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        User currentUser = userRepository.findByEmail(principal.getName()).orElseThrow();
+        Payment payment = paymentRepository.findByTransactionReference(reference).orElse(null);
+        if (payment == null || (!payment.getPayer().getId().equals(currentUser.getId()) && !currentUser.isAdmin())) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(Map.of(
+                "transactionReference", payment.getTransactionReference(),
+                "status", payment.getStatus().name(),
+                "providerReceipt", payment.getProviderReceipt() != null ? payment.getProviderReceipt() : "",
+                "statusMessage", payment.getStatusMessage() != null ? payment.getStatusMessage() : ""
         ));
     }
 

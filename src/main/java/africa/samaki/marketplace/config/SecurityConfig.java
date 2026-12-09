@@ -37,7 +37,18 @@ public class SecurityConfig {
                     "/subscriptions",
                     "/privacy-policy",
                     "/uploads/**",
+                    "/media/file/**",
+                    "/about",
+                    "/faq",
+                    "/contact",
+                    "/terms",
+                    "/policies",
+                    "/seller-guidelines",
+                    "/buyer-protection",
+                    "/delivery-policy",
+                    "/refund-policy",
                     "/payments/api/callback",
+                    "/payments/api/daraja-callback",
                     "/api/**",
                     "/css/**",
                     "/js/**",
@@ -55,7 +66,7 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
             .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/payments/api/callback")
+                .ignoringRequestMatchers("/payments/api/callback", "/payments/api/daraja-callback")
             )
             .formLogin(form -> form
                 .loginPage("/login")

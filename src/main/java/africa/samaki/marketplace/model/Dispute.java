@@ -11,13 +11,24 @@ public class Dispute {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "order_id", nullable = false)
+    @ManyToOne(optional = true)
+    @JoinColumn(name = "order_id", nullable = true)
     private Order order;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "raised_by_id", nullable = false)
     private User raisedBy;
+
+    @ManyToOne
+    @JoinColumn(name = "reported_user_id")
+    private User reportedUser;
+
+    @ManyToOne
+    @JoinColumn(name = "listing_id")
+    private Listing listing;
+
+    @Column(nullable = false, length = 40)
+    private String reportCategory = "ORDER_DISPUTE"; // ORDER_DISPUTE, SUSPICIOUS_SELLER, LISTING_ISSUE
 
     @Column(nullable = false, length = 150)
     private String subject;
@@ -46,6 +57,15 @@ public class Dispute {
 
     public User getRaisedBy() { return raisedBy; }
     public void setRaisedBy(User raisedBy) { this.raisedBy = raisedBy; }
+
+    public User getReportedUser() { return reportedUser; }
+    public void setReportedUser(User reportedUser) { this.reportedUser = reportedUser; }
+
+    public Listing getListing() { return listing; }
+    public void setListing(Listing listing) { this.listing = listing; }
+
+    public String getReportCategory() { return reportCategory != null ? reportCategory : "ORDER_DISPUTE"; }
+    public void setReportCategory(String reportCategory) { this.reportCategory = reportCategory; }
 
     public String getSubject() { return subject; }
     public void setSubject(String subject) { this.subject = subject; }

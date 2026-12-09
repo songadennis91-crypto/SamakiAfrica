@@ -21,15 +21,18 @@ public class ChatService {
     private final UserRepository userRepository;
     private final ListingRepository listingRepository;
     private final OrderRepository orderRepository;
+    private final NotificationService notificationService;
 
     public ChatService(ChatMessageRepository chatRepository,
                        UserRepository userRepository,
                        ListingRepository listingRepository,
-                       OrderRepository orderRepository) {
+                       OrderRepository orderRepository,
+                       NotificationService notificationService) {
         this.chatRepository = chatRepository;
         this.userRepository = userRepository;
         this.listingRepository = listingRepository;
         this.orderRepository = orderRepository;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -100,6 +103,12 @@ public class ChatService {
             msg.setMediaType("TEXT");
         }
 
-        return chatRepository.save(msg);
+        ChatMessage saved = chatRepository.save(msg);
+        String link = "/messages/" + sender.getId() + (listingId != null ? "?listingId=" + listingId : "");
+        notificationService.notify(recipient, "MESSAGE",
+                "New message from " + sender.getFullName(),
+                saved.getContent().length() > 120 ? saved.getContent().substring(0, 120) + "..." : saved.getContent(),
+                link);
+        return saved;
     }
 }

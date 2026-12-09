@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms &amp; Conditions – FishQuest Kenya</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">🐟</div>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span class="brand-badge">Legal</span>
+      </a>
+      <div class="nav-actions">
+        <a th:href="@{/policies}" class="btn btn-glass btn-sm">Marketplace Policies</a>
+        <a th:href="@{/}" class="btn btn-blue btn-sm">&larr; Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow" style="padding: 2.5rem 1.5rem 5rem;">
+    <div class="glass-card" style="padding: 2rem; line-height: 1.75;">
+      <h1>FishQuest Terms &amp; Conditions</h1>
+      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Applicable to all buyers, fishermen, fish farmers, middlemen, and delivery providers on https://fishquest.co.ke.</p>
+
+      <h3>1. Platform Role &amp; Truthful Listings</h3>
+      <p>FishQuest connects fish sellers and aquaculture producers with buyers and independent delivery riders. Sellers must post accurate species names, harvest quality, weights in kg, prices in KES (or applicable currency), landing site locations, and genuine batch photographs. Clearly labeled Sample / Demo listings exist solely for demonstration during platform onboarding and must never be mistaken for live seller stock.</p>
+
+      <h3>2. Seller Verification &amp; Prohibited Conduct</h3>
+      <p>Verified Seller badges are granted exclusively after administrator inspection of submitted documentation and phone confirmation. Impersonation, fake photographs, weight misrepresentation, or off-platform payment fraud may result in immediate account suspension.</p>
+
+      <h3>3. Pricing, Commissions &amp; Subscriptions</h3>
+      <p>Registration is free. New sellers receive 3 introductory commission-free completed orders. Thereafter, FishQuest applies weight-based commissions on completed seller sales (&lt; 1 kg: 1.5%, 1–10 kg: 3.0%, &gt; 10 kg: 3.5%, configurable by Platform Owner). Active delivery-fleet plans (KES 1,000/month configurable by Owner) and optional promotional boosts are billed only upon explicit user checkout.</p>
+
+      <h3>4. Order Cancellation &amp; Disputes</h3>
+      <p>Buyers and sellers may cancel before dispatch cleanly with automatic inventory restoration and zero commission charge. Completed delivery handovers require the buyer's 4-digit delivery confirmation PIN. Disputes are logged directly to authorized Operations Administrators for resolution.</p>
+
+      <h3>5. Support &amp; Inquiries</h3>
+      <p>Reach the FishQuest team anytime via <a th:href="@{/contact}" style="color: var(--accent-cyan);">Contact Support</a> or <a href="mailto:support@fishquest.co.ke" style="color: var(--accent-cyan);">support@fishquest.co.ke</a>.</p>
+    </div>
+  </main>
+</body>
+</html>

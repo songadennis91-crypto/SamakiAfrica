@@ -4,6 +4,7 @@ import africa.samaki.marketplace.model.*;
 import africa.samaki.marketplace.repository.*;
 import africa.samaki.marketplace.service.ChatService;
 import africa.samaki.marketplace.service.DeliveryService;
+import africa.samaki.marketplace.service.NotificationService;
 import africa.samaki.marketplace.service.WalletService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,6 +25,7 @@ public class AuthController {
     private final DeliveryService deliveryService;
     private final ChatService chatService;
     private final WalletService walletService;
+    private final NotificationService notificationService;
 
     public AuthController(UserRepository userRepository,
                           ListingRepository listingRepository,
@@ -32,7 +34,8 @@ public class AuthController {
                           OrderRepository orderRepository,
                           DeliveryService deliveryService,
                           ChatService chatService,
-                          WalletService walletService) {
+                          WalletService walletService,
+                          NotificationService notificationService) {
         this.userRepository = userRepository;
         this.listingRepository = listingRepository;
         this.passwordEncoder = passwordEncoder;
@@ -41,6 +44,7 @@ public class AuthController {
         this.deliveryService = deliveryService;
         this.chatService = chatService;
         this.walletService = walletService;
+        this.notificationService = notificationService;
     }
 
     @GetMapping("/")
@@ -207,6 +211,7 @@ public class AuthController {
         model.addAttribute("userRole", user.getRole());
         model.addAttribute("majorBasins", AfricanFisheries.getMajorBasins());
         model.addAttribute("unreadMessagesCount", chatService.getUnreadCount(user));
+        model.addAttribute("unreadNotificationsCount", notificationService.getUnreadCount(user));
 
         if (user.isAdmin()) {
             // ADMIN / OWNER / SYSTEM_DEVELOPER MASTER OVERVIEW

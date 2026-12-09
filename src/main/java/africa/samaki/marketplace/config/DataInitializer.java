@@ -9,10 +9,13 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import org.springframework.beans.factory.annotation.Value;
 
 @Component
 @Order(1)
 public class DataInitializer implements CommandLineRunner {
+        @Value("${seed.password:}")
+        private String seedPassword;
 
     private final UserRepository userRepository;
     private final ListingRepository listingRepository;
@@ -46,13 +49,16 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
+        if (seedPassword == null || seedPassword.isBlank()) {
+            return;
+        }
         // 1. Seed Platform Owner account if not existing
         if (userRepository.findByEmail("owner@samaki.africa").isEmpty()) {
             User owner = new User();
             owner.setFullName("Developer. Dennis Songah (Platform Owner)");
             owner.setEmail("owner@samaki.africa");
             owner.setPhone("+254796687221");
-            owner.setPassword(passwordEncoder.encode("password123"));
+            owner.setPassword(passwordEncoder.encode(seedPassword));
             owner.setRole(Role.OWNER);
             owner.setCountry("Kenya");
             userRepository.save(owner);
@@ -64,7 +70,7 @@ public class DataInitializer implements CommandLineRunner {
             developer.setFullName("Eng. Alex Kiprop (Lead System Developer)");
             developer.setEmail("developer@samaki.africa");
             developer.setPhone("+254700000099");
-            developer.setPassword(passwordEncoder.encode("password123"));
+            developer.setPassword(passwordEncoder.encode(seedPassword));
             developer.setRole(Role.SYSTEM_DEVELOPER);
             developer.setCountry("Kenya");
             userRepository.save(developer);
@@ -77,7 +83,7 @@ public class DataInitializer implements CommandLineRunner {
             fKenya.setFullName("Captain Ben Omondi");
             fKenya.setEmail("fisher.kenya@samaki.africa");
             fKenya.setPhone("+254712345678");
-            fKenya.setPassword(passwordEncoder.encode("password123"));
+            fKenya.setPassword(passwordEncoder.encode(seedPassword));
             fKenya.setRole(Role.FISHER);
             fKenya.setCountry("Kenya");
             userRepository.save(fKenya);
@@ -87,7 +93,7 @@ public class DataInitializer implements CommandLineRunner {
             fTanzania.setFullName(" Hassan Ali");
             fTanzania.setEmail("hassan@samaki.africa");
             fTanzania.setPhone("+255784112233");
-            fTanzania.setPassword(passwordEncoder.encode("password123"));
+            fTanzania.setPassword(passwordEncoder.encode(seedPassword));
             fTanzania.setRole(Role.FISHER);
             fTanzania.setCountry("Tanzania");
             userRepository.save(fTanzania);
@@ -97,7 +103,7 @@ public class DataInitializer implements CommandLineRunner {
             fNigeria.setFullName("Chief Emeka Okafor");
             fNigeria.setEmail("emeka@samaki.africa");
             fNigeria.setPhone("+2348031122334");
-            fNigeria.setPassword(passwordEncoder.encode("password123"));
+            fNigeria.setPassword(passwordEncoder.encode(seedPassword));
             fNigeria.setRole(Role.FISHER);
             fNigeria.setCountry("Nigeria");
             userRepository.save(fNigeria);
@@ -107,7 +113,7 @@ public class DataInitializer implements CommandLineRunner {
             fSenegal.setFullName("El Hadj Amadou Diop");
             fSenegal.setEmail("diop@samaki.africa");
             fSenegal.setPhone("+221776554433");
-            fSenegal.setPassword(passwordEncoder.encode("password123"));
+            fSenegal.setPassword(passwordEncoder.encode(seedPassword));
             fSenegal.setRole(Role.FISHER);
             fSenegal.setCountry("Senegal");
             userRepository.save(fSenegal);
@@ -117,7 +123,7 @@ public class DataInitializer implements CommandLineRunner {
             fEgypt.setFullName("Captain Tarek Mansour");
             fEgypt.setEmail("tarek@samaki.africa");
             fEgypt.setPhone("+201023456789");
-            fEgypt.setPassword(passwordEncoder.encode("password123"));
+            fEgypt.setPassword(passwordEncoder.encode(seedPassword));
             fEgypt.setRole(Role.FISHER);
             fEgypt.setCountry("Egypt");
             userRepository.save(fEgypt);
@@ -127,7 +133,7 @@ public class DataInitializer implements CommandLineRunner {
             fSA.setFullName("Pieter Van Der Merwe");
             fSA.setEmail("pieter@samaki.africa");
             fSA.setPhone("+27821122334");
-            fSA.setPassword(passwordEncoder.encode("password123"));
+            fSA.setPassword(passwordEncoder.encode(seedPassword));
             fSA.setRole(Role.FISHER);
             fSA.setCountry("South Africa");
             userRepository.save(fSA);
@@ -137,7 +143,7 @@ public class DataInitializer implements CommandLineRunner {
             defaultFisher.setFullName("Captain Dennis Omondi");
             defaultFisher.setEmail("fisher@samaki.africa");
             defaultFisher.setPhone("+254700000001");
-            defaultFisher.setPassword(passwordEncoder.encode("password123"));
+            defaultFisher.setPassword(passwordEncoder.encode(seedPassword));
             defaultFisher.setRole(Role.FISHER);
             defaultFisher.setCountry("Kenya");
             userRepository.save(defaultFisher);
@@ -146,7 +152,7 @@ public class DataInitializer implements CommandLineRunner {
             buyer.setFullName("Sarah Mwangi (Lakefront Bistro)");
             buyer.setEmail("buyer@samaki.africa");
             buyer.setPhone("+254722998877");
-            buyer.setPassword(passwordEncoder.encode("password123"));
+            buyer.setPassword(passwordEncoder.encode(seedPassword));
             buyer.setRole(Role.BUYER);
             buyer.setCountry("Kenya");
             userRepository.save(buyer);
@@ -392,6 +398,8 @@ public class DataInitializer implements CommandLineRunner {
         l.setTerms(terms);
         l.setDescription(desc);
         l.setImageUrl(img);
-        listingRepository.save(l);
+      
+        //listingRepository.save(l);
+
     }
 }

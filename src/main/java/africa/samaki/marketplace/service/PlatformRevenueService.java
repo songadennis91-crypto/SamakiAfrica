@@ -43,6 +43,8 @@ public class PlatformRevenueService {
     public PlatformFinancialSummary getPlatformFinancials() {
         // Gross Marketplace Volume (GMV) from completed orders
         BigDecimal gmv = orderRepository.sumGrossMarketplaceValue();
+        BigDecimal sellerNetEarnings = orderRepository.sumTotalSupplierNetEarnings();
+        BigDecimal outstandingOrderReceivables = orderRepository.sumOutstandingOrderReceivables();
 
         // Total Commissions Earned from completed orders / commission ledger
         BigDecimal totalCommissions = commissionRecordRepository.sumRecognizedCommissions();
@@ -56,12 +58,12 @@ public class PlatformRevenueService {
         // Actual Promotional Revenue collected
         BigDecimal promotionalRevenue = paymentRepository.sumSuccessfulByPaymentType("PROMOTION_BOOST");
 
-        // Gross Platform Revenue (Belonging to SamakiAfrica)
+        // Gross Platform Revenue (Belonging directly to FishQuest)
         BigDecimal grossPlatformRevenue = totalCommissions
                 .add(subscriptionRevenue)
                 .add(promotionalRevenue);
 
-        // Deductions: Payment gateway fees, refunds, operating expenses (KSh 40k-50k monthly maintenance etc.)
+        // Deductions: Payment gateway fees, refunds, operating expenses
         BigDecimal processingFees = paymentRepository.sumProcessingFees();
         BigDecimal refundsTotal = refundRepository.sumProcessedRefunds();
         BigDecimal totalOperatingExpenses = expenseRepository.sumTotalOperatingExpenses();
@@ -75,6 +77,8 @@ public class PlatformRevenueService {
 
         return new PlatformFinancialSummary(
                 gmv,
+                sellerNetEarnings,
+                outstandingOrderReceivables,
                 totalCommissions,
                 subscriptionRevenue,
                 promotionalRevenue,
@@ -133,6 +137,8 @@ public class PlatformRevenueService {
 
     public record PlatformFinancialSummary(
             BigDecimal grossMarketplaceVolume,
+            BigDecimal sellerNetEarnings,
+            BigDecimal outstandingOrderReceivables,
             BigDecimal commissionRevenue,
             BigDecimal subscriptionRevenue,
             BigDecimal promotionalRevenue,

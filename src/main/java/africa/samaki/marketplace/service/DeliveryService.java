@@ -18,16 +18,19 @@ public class DeliveryService {
     private final OrderRepository orderRepository;
     private final WalletService walletService;
     private final CommissionService commissionService;
+    private final NotificationService notificationService;
     private final SecureRandom random = new SecureRandom();
 
     public DeliveryService(DeliveryJobRepository deliveryJobRepository,
                            OrderRepository orderRepository,
                            WalletService walletService,
-                           CommissionService commissionService) {
+                           CommissionService commissionService,
+                           NotificationService notificationService) {
         this.deliveryJobRepository = deliveryJobRepository;
         this.orderRepository = orderRepository;
         this.walletService = walletService;
         this.commissionService = commissionService;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -87,7 +90,16 @@ public class DeliveryService {
         order.setStatus(OrderStatus.PROCESSING);
         orderRepository.save(order);
 
-        return deliveryJobRepository.save(job);
+        DeliveryJob saved = deliveryJobRepository.save(job);
+        notificationService.notify(order.getBuyer(), "DELIVERY",
+                "Delivery Rider Assigned (Order #" + order.getId() + ")",
+                "Rider " + rider.getFullName() + " accepted pickup from " + job.getPickupLocation() + ".",
+                "/my-orders");
+        notificationService.notify(order.getListing().getFisher(), "DELIVERY",
+                "Rider Heading to Pier (Order #" + order.getId() + ")",
+                "Rider " + rider.getFullName() + " (" + rider.getPhone() + ") is collecting your batch.",
+                "/fisher/orders");
+        return saved;
     }
 
     @Transactional
@@ -106,7 +118,12 @@ public class DeliveryService {
         order.setDispatchedAt(LocalDateTime.now());
         orderRepository.save(order);
 
-        return deliveryJobRepository.save(job);
+        DeliveryJob saved = deliveryJobRepository.save(job);
+        notificationService.notify(order.getBuyer(), "DELIVERY",
+                "Fish Collected & In Transit (Order #" + order.getId() + ")",
+                "Your order is on the way! Keep your 4-digit Delivery PIN ready upon arrival.",
+                "/my-orders");
+        return saved;
     }
 
     @Transactional
@@ -138,6 +155,15 @@ public class DeliveryService {
         // Record Ledger Entries for Seller, Buyer, and Rider
         walletService.recordOrderCompletion(order);
         walletService.recordDeliveryCompletion(job);
+
+        notificationService.notify(order.getBuyer(), "DELIVERY",
+                "Order #" + order.getId() + " Delivered & Completed",
+                "Handover confirmed with PIN. Receipt available in My Orders.",
+                "/orders/" + order.getId() + "/receipt");
+        notificationService.notify(order.getListing().getFisher(), "DELIVERY",
+                "Order #" + order.getId() + " Delivered",
+                "Buyer confirmed delivery. Check My Wallet for your net payout ledger.",
+                "/my-wallet");
 
         return job;
     }

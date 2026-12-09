@@ -4,6 +4,7 @@ import africa.samaki.marketplace.model.*;
 import africa.samaki.marketplace.repository.*;
 import africa.samaki.marketplace.service.CommissionService;
 import africa.samaki.marketplace.service.DeliveryService;
+import africa.samaki.marketplace.service.NotificationService;
 import africa.samaki.marketplace.service.WalletService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,6 +25,7 @@ public class OrderController {
     private final CommissionService commissionService;
     private final DeliveryService deliveryService;
     private final WalletService walletService;
+    private final NotificationService notificationService;
 
     public OrderController(OrderRepository orderRepository,
                            ListingRepository listingRepository,
@@ -31,7 +33,8 @@ public class OrderController {
                            DisputeRepository disputeRepository,
                            CommissionService commissionService,
                            DeliveryService deliveryService,
-                           WalletService walletService) {
+                           WalletService walletService,
+                           NotificationService notificationService) {
         this.orderRepository = orderRepository;
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
@@ -39,6 +42,7 @@ public class OrderController {
         this.commissionService = commissionService;
         this.deliveryService = deliveryService;
         this.walletService = walletService;
+        this.notificationService = notificationService;
     }
 
     @GetMapping("/listings/{id}/order")
@@ -113,6 +117,11 @@ public class OrderController {
 
         orderRepository.save(order);
 
+        notificationService.notify(listing.getFisher(), "ORDER",
+                "New Order #" + order.getId() + " (" + quantityKg + " kg)",
+                buyer.getFullName() + " requested " + quantityKg + " kg of " + listing.getFishType() + ".",
+                "/fisher/orders");
+
         redirectAttributes.addFlashAttribute("successMessage", "Order #" + order.getId() + " placed successfully! Awaiting seller acceptance.");
         return "redirect:/my-orders";
     }
@@ -154,6 +163,10 @@ public class OrderController {
             }
 
             orderRepository.save(order);
+            notificationService.notify(order.getBuyer(), "ORDER",
+                    "Order #" + order.getId() + " Accepted by Seller",
+                    listing.getFisher().getFullName() + " accepted your order of " + order.getQuantityKg() + " kg (" + listing.getFishType() + "). You can now proceed to payment.",
+                    "/my-orders");
             redirectAttributes.addFlashAttribute("successMessage", "Order #" + order.getId() + " accepted!");
         }
         return "redirect:/fisher/orders";
@@ -169,6 +182,10 @@ public class OrderController {
             order.setStatus(OrderStatus.DECLINED);
             order.setCancellationReason(reason != null ? reason : "Declined by seller");
             orderRepository.save(order);
+            notificationService.notify(order.getBuyer(), "ORDER",
+                    "Order #" + order.getId() + " Declined",
+                    order.getCancellationReason(),
+                    "/my-orders");
             redirectAttributes.addFlashAttribute("infoMessage", "Order #" + order.getId() + " declined. No commission charged.");
         }
         return "redirect:/fisher/orders";
@@ -215,6 +232,10 @@ public class OrderController {
             order.setStatus(OrderStatus.DISPATCHED);
             order.setDispatchedAt(LocalDateTime.now());
             orderRepository.save(order);
+            notificationService.notify(order.getBuyer(), "DELIVERY",
+                    "Order #" + order.getId() + " Dispatched",
+                    order.getListing().getFishType() + " has been dispatched and is in transit.",
+                    "/my-orders");
             redirectAttributes.addFlashAttribute("successMessage", "Order #" + order.getId() + " marked as Dispatched / In Transit.");
         }
         return "redirect:/fisher/orders";
@@ -249,6 +270,15 @@ public class OrderController {
         commissionService.applyCommissionOnOrder(order);
         orderRepository.save(order);
         walletService.recordOrderCompletion(order);
+
+        notificationService.notify(order.getBuyer(), "ORDER",
+                "Order #" + order.getId() + " Completed",
+                "Transaction completed. Your electronic receipt is ready.",
+                "/orders/" + order.getId() + "/receipt");
+        notificationService.notify(order.getListing().getFisher(), "ORDER",
+                "Order #" + order.getId() + " Completed",
+                "Net settlement updated in your wallet ledger.",
+                "/my-wallet");
 
         redirectAttributes.addFlashAttribute("successMessage", "Order #" + order.getId() + " completed! Financial ledger updated.");
         return currentUser.isSeller() ? "redirect:/fisher/orders" : "redirect:/my-orders";

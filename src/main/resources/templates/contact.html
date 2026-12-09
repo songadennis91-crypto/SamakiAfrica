@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact &amp; Customer Support – FishQuest Kenya</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">🐟</div>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span class="brand-badge">Support</span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/}" class="nav-link">Home</a></li>
+        <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
+        <li><a th:href="@{/faq}" class="nav-link">FAQ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/}" class="btn btn-glass btn-sm">&larr; Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow" style="padding: 2.5rem 1.5rem 5rem;">
+    <div style="margin-bottom: 1.75rem;">
+      <h1>Contact FishQuest Customer Support</h1>
+      <p>Need help with an order, seller verification, photo upload, payment reference, or delivery dispatch? Send a message directly to the FishQuest operations team.</p>
+    </div>
+
+    <div th:if="${successMessage}" class="auth-alert success" style="margin-bottom: 1.25rem;" th:text="${successMessage}">Sent!</div>
+    <div th:if="${errorMessage}" class="auth-alert error" style="margin-bottom: 1.25rem;" th:text="${errorMessage}">Error</div>
+
+    <div class="glass-card" style="margin-bottom: 1.5rem;">
+      <form th:action="@{/contact}" method="post">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Your Name <span class="req">*</span></label>
+            <input type="text" name="name" class="form-input" th:value="${prefillName}" placeholder="Full name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address <span class="req">*</span></label>
+            <input type="email" name="email" class="form-input" th:value="${prefillEmail}" placeholder="you@email.com" required>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Phone / WhatsApp</label>
+            <input type="tel" name="phone" class="form-input" th:value="${prefillPhone}" placeholder="+254712345678">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Support Topic <span class="req">*</span></label>
+            <select name="topic" class="form-select" required>
+              <option value="Buyer Order Help">Buyer Order &amp; Dispute Help</option>
+              <option value="Seller Verification">Seller Verification Review</option>
+              <option value="M-PESA Payment Reference">M-PESA Payment / Receipt Check</option>
+              <option value="Delivery Rider Dispatch">Delivery Rider Support</option>
+              <option value="Report Suspicious Account">Report Suspicious Activity</option>
+              <option value="General Inquiry">General Marketplace Question</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Message <span class="req">*</span></label>
+          <textarea name="message" class="form-textarea" rows="4" placeholder="Include your Order ID or phone number if your question relates to a specific trade..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-orange btn-lg btn-block">Send Support Message</button>
+      </form>
+    </div>
+
+    <div class="glass-card-flat" style="padding: 1.25rem; font-size: 0.9rem; color: var(--text-secondary);">
+      <b>Direct Website:</b> <a href="https://fishquest.co.ke" style="color: var(--accent-cyan);">https://fishquest.co.ke</a> &bull;
+      <b>Support Email:</b> <a href="mailto:support@fishquest.co.ke" style="color: var(--accent-cyan);">support@fishquest.co.ke</a>
+    </div>
+  </main>
+</body>
+</html>

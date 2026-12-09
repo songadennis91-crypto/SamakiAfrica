@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications &amp; Activity – FishQuest | Kenya Fish Marketplace</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a th:href="@{/}" class="brand-logo">
+        <div class="brand-icon-wrap">🐟</div>
+        <span>Fish<span class="text-gradient-orange">Quest</span></span>
+        <span class="brand-badge">Activity</span>
+      </a>
+      <ul class="nav-links">
+        <li><a th:href="@{/dashboard}" class="nav-link">Dashboard</a></li>
+        <li><a th:href="@{/listings}" class="nav-link">Marketplace</a></li>
+        <li><a th:href="@{/messages}" class="nav-link">Messages</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a th:href="@{/dashboard}" class="btn btn-glass btn-sm">&larr; Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow" style="padding: 2.5rem 1.5rem 5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+      <div>
+        <h1>Platform Activity &amp; Notifications</h1>
+        <p>Updates on orders, buyer inquiries, payments, cold-chain deliveries, and account verification.</p>
+      </div>
+      <form th:if="${unreadNotifications > 0}" th:action="@{/notifications/read-all}" method="post">
+        <button type="submit" class="btn btn-blue btn-sm">Mark All as Read (<span th:text="${unreadNotifications}">0</span>)</button>
+      </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(notifications)}" class="glass-card" style="text-align: center; padding: 3rem 1.5rem;">
+      <h3>No notifications yet</h3>
+      <p style="margin-top: 0.5rem;">As orders, payments, messages, and deliveries happen on your account, updates will appear here.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+      <div th:each="n : ${notifications}" class="glass-card"
+           th:style="${n.read ? 'padding:1.1rem;' : 'padding:1.1rem; border-color:rgba(249,115,22,0.55); background:rgba(249,115,22,0.06);'}">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 220px;">
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.3rem;">
+              <span class="badge" th:classappend="${n.read ? 'badge-default' : 'badge-ready'}" th:text="${n.category}">ORDER</span>
+              <b style="color: var(--text-white);" th:text="${n.title}">Title</b>
+              <span th:if="${!n.read}" class="badge badge-caught" style="font-size: 0.68rem;">NEW</span>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);" th:text="${n.message}">Message</p>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy HH:mm')}">Date</div>
+          </div>
+          <a th:href="@{/notifications/{id}/open(id=${n.id})}" class="btn btn-glass btn-sm">Open &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

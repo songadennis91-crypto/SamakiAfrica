@@ -2,6 +2,8 @@ package africa.samaki.marketplace.controller;
 
 import africa.samaki.marketplace.model.*;
 import africa.samaki.marketplace.repository.ListingRepository;
+import africa.samaki.marketplace.repository.MediaAssetRepository;
+import africa.samaki.marketplace.repository.SellerReviewRepository;
 import africa.samaki.marketplace.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -16,10 +18,17 @@ public class ListingController {
 
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
+    private final MediaAssetRepository mediaAssetRepository;
+    private final SellerReviewRepository sellerReviewRepository;
 
-    public ListingController(ListingRepository listingRepository, UserRepository userRepository) {
+    public ListingController(ListingRepository listingRepository,
+                             UserRepository userRepository,
+                             MediaAssetRepository mediaAssetRepository,
+                             SellerReviewRepository sellerReviewRepository) {
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
+        this.mediaAssetRepository = mediaAssetRepository;
+        this.sellerReviewRepository = sellerReviewRepository;
     }
 
     @GetMapping("/listings")
@@ -38,6 +47,7 @@ public class ListingController {
             @RequestParam(required = false) String buyerHub,
             @RequestParam(required = false) Double buyerLat,
             @RequestParam(required = false) Double buyerLng,
+            @RequestParam(required = false, defaultValue = "false") boolean realOnly,
             @RequestParam(required = false, defaultValue = "featured") String sortBy,
             HttpSession session,
             Principal principal,
@@ -115,6 +125,8 @@ public class ListingController {
                     .collect(Collectors.toList());
         }
 
+       
+
         if ("distanceAsc".equalsIgnoreCase(sortBy)) {
             listings.sort(java.util.Comparator.comparing(
                     l -> l.getDistanceKm() != null ? l.getDistanceKm() : Double.MAX_VALUE));
@@ -143,6 +155,7 @@ public class ListingController {
         model.addAttribute("minQty", minQty);
         model.addAttribute("maxDistanceKm", maxDistanceKm);
         model.addAttribute("selectedBuyerHub", buyerHub);
+        model.addAttribute("realOnly", realOnly);
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("totalCount", listings.size());
         model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
@@ -183,6 +196,13 @@ public class ListingController {
         model.addAttribute("listing", listing);
         model.addAttribute("kenyaGeoHubs", AfricanFisheries.getKenyaGeoHubs());
 
+        List<SellerReview> sellerReviews = sellerReviewRepository.findBySellerOrderByCreatedAtDesc(listing.getFisher());
+        double avgSellerRating = sellerReviews.isEmpty() ? 0.0
+                : sellerReviews.stream().mapToInt(SellerReview::getRating).average().orElse(0.0);
+        model.addAttribute("sellerReviews", sellerReviews);
+        model.addAttribute("sellerReviewCount", sellerReviews.size());
+        model.addAttribute("avgSellerRating", String.format(java.util.Locale.US, "%.1f", avgSellerRating));
+
         // Get related catches (same fish type or same landing site or country)
         List<Listing> related = listingRepository.findByStatusNotOrderByCreatedAtDesc(ListingStatus.SOLD).stream()
                 .filter(l -> !l.getId().equals(id) && (l.getFishType().equalsIgnoreCase(listing.getFishType()) || l.getCountry().equalsIgnoreCase(listing.getCountry())))
@@ -217,7 +237,9 @@ public class ListingController {
     }
 
     @PostMapping("/listings")
-    public String create(@ModelAttribute("listing") Listing listing, Principal principal, Model model) {
+    public String create(@ModelAttribute("listing") Listing listing,
+                         @RequestParam(defaultValue = "false") boolean allowNoPhotoPreorder,
+                         Principal principal, Model model) {
         User user = userRepository.findByEmail(principal.getName()).orElseThrow();
         if (user.getRole() != Role.FISHER && !user.isAdmin()) return "redirect:/dashboard";
 
@@ -225,16 +247,23 @@ public class ListingController {
         if (!user.isSubscriptionActive()) {
             long activeCount = listingRepository.countByFisherAndStatusNot(user, ListingStatus.SOLD);
             if (activeCount >= 5) {
-                model.addAttribute("listing", listing);
-                model.addAttribute("isEdit", false);
-                model.addAttribute("currentUser", user);
-                model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
-                model.addAttribute("majorBasins", AfricanFisheries.getMajorBasins());
-                model.addAttribute("kenyanRegions", AfricanFisheries.getKenyanRegions());
-                model.addAttribute("kenyaGeoHubs", AfricanFisheries.getKenyaGeoHubs());
+                populateFormAttributes(model, listing, user, false);
                 model.addAttribute("errorMessage", "Free Starter accounts support up to 5 active catches. Mark sold catches as SOLD or subscribe to All Fish Sellers Plan for unlimited listings.");
                 return "listing-form";
             }
+        }
+
+        normalizeMediaFields(listing);
+        if (hasTemporaryMediaUrl(listing.getImageUrl()) || hasTemporaryMediaUrl(listing.getGalleryImageUrls()) || hasTemporaryMediaUrl(listing.getVideoUrl())) {
+            populateFormAttributes(model, listing, user, false);
+            model.addAttribute("errorMessage", "Temporary browser preview links (blob:/data:) are not permanent. Please re-upload your fish photograph before publishing.");
+            return "listing-form";
+        }
+        boolean photoRequired = listing.getStatus() != ListingStatus.GOING_FISHING || !allowNoPhotoPreorder;
+        if (photoRequired && !listing.hasRealPhoto()) {
+            populateFormAttributes(model, listing, user, false);
+            model.addAttribute("errorMessage", "Please upload at least one real fish photograph (wait until upload reaches 100% / green check) before publishing.");
+            return "listing-form";
         }
 
         if ((listing.getSellingLocation() == null || listing.getSellingLocation().isBlank()) && listing.getLandingSite() != null) {
@@ -242,7 +271,9 @@ public class ListingController {
         }
         AfricanFisheries.populateListingLocationAndDistance(listing, null, null);
         listing.setFisher(user);
-        listingRepository.save(listing);
+     
+        Listing saved = listingRepository.save(listing);
+        linkMediaAssetsToListing(saved);
         return "redirect:/my-listings";
     }
 
@@ -265,11 +296,32 @@ public class ListingController {
     }
 
     @PostMapping("/listings/{id}/edit")
-    public String update(@PathVariable Long id, @ModelAttribute("listing") Listing updatedListing, Principal principal) {
+    public String update(@PathVariable Long id,
+                         @ModelAttribute("listing") Listing updatedListing,
+                         @RequestParam(defaultValue = "false") boolean allowNoPhotoPreorder,
+                         Principal principal,
+                         Model model) {
         User user = userRepository.findByEmail(principal.getName()).orElseThrow();
         Listing existing = listingRepository.findById(id).orElseThrow();
         if (!existing.getFisher().getId().equals(user.getId()) && !user.isAdmin()) {
             return "redirect:/my-listings";
+        }
+
+        normalizeMediaFields(updatedListing);
+        if (hasTemporaryMediaUrl(updatedListing.getImageUrl()) || hasTemporaryMediaUrl(updatedListing.getGalleryImageUrls()) || hasTemporaryMediaUrl(updatedListing.getVideoUrl())) {
+            updatedListing.setId(id);
+            populateFormAttributes(model, updatedListing, user, true);
+            model.addAttribute("errorMessage", "Temporary browser preview links (blob:/data:) cannot be saved. Please upload the image file properly.");
+            return "listing-form";
+        }
+        boolean photoRequired = updatedListing.getStatus() != ListingStatus.GOING_FISHING
+                && updatedListing.getStatus() != ListingStatus.SOLD
+                && !allowNoPhotoPreorder;
+        if (photoRequired && !updatedListing.hasRealPhoto()) {
+            updatedListing.setId(id);
+            populateFormAttributes(model, updatedListing, user, true);
+            model.addAttribute("errorMessage", "Please upload at least one real catch photograph before saving.");
+            return "listing-form";
         }
 
         existing.setFishType(updatedListing.getFishType());
@@ -289,6 +341,7 @@ public class ListingController {
         existing.setTerms(updatedListing.getTerms());
         existing.setDescription(updatedListing.getDescription());
         existing.setImageUrl(updatedListing.getImageUrl());
+        existing.setGalleryImageUrls(updatedListing.getGalleryImageUrls());
         existing.setVideoUrl(updatedListing.getVideoUrl());
         existing.setCageDetails(updatedListing.getCageDetails());
         existing.setFarmingMethod(updatedListing.getFarmingMethod());
@@ -297,8 +350,54 @@ public class ListingController {
         existing.setStatus(updatedListing.getStatus());
 
         AfricanFisheries.populateListingLocationAndDistance(existing, null, null);
-        listingRepository.save(existing);
+        Listing saved = listingRepository.save(existing);
+        linkMediaAssetsToListing(saved);
         return user.isAdmin() ? "redirect:/dashboard" : "redirect:/my-listings";
+    }
+
+    private void populateFormAttributes(Model model, Listing listing, User user, boolean isEdit) {
+        model.addAttribute("listing", listing);
+        model.addAttribute("isEdit", isEdit);
+        model.addAttribute("currentUser", user);
+        model.addAttribute("africanCountries", AfricanFisheries.getAllCountries());
+        model.addAttribute("majorBasins", AfricanFisheries.getMajorBasins());
+        model.addAttribute("kenyanRegions", AfricanFisheries.getKenyanRegions());
+        model.addAttribute("kenyaGeoHubs", AfricanFisheries.getKenyaGeoHubs());
+    }
+
+    private void normalizeMediaFields(Listing listing) {
+        java.util.List<String> photos = listing.getAllPhotoUrls();
+        if (photos.isEmpty()) {
+            listing.setImageUrl(null);
+            listing.setGalleryImageUrls(null);
+        } else {
+            listing.setImageUrl(photos.get(0));
+            listing.setGalleryImageUrls(String.join("\n", photos));
+        }
+    }
+
+    private boolean hasTemporaryMediaUrl(String value) {
+        if (value == null || value.isBlank()) return false;
+        String lower = value.toLowerCase();
+        return lower.contains("blob:") || lower.contains("data:image") || lower.contains("data:video") || lower.contains("file://");
+    }
+
+    private void linkMediaAssetsToListing(Listing saved) {
+        java.util.List<String> urls = new java.util.ArrayList<>(saved.getAllPhotoUrls());
+        if (saved.getVideoUrl() != null && !saved.getVideoUrl().isBlank()) {
+            urls.add(saved.getVideoUrl().trim());
+        }
+        for (String u : urls) {
+            String fileName = MediaUploadController.extractFileNameFromUrl(u);
+            if (fileName != null) {
+                mediaAssetRepository.findByFileName(fileName).ifPresent(asset -> {
+                    if (!saved.getId().equals(asset.getListingId())) {
+                        asset.setListingId(saved.getId());
+                        mediaAssetRepository.save(asset);
+                    }
+                });
+            }
+        }
     }
 
     @PostMapping("/listings/{id}/delete")

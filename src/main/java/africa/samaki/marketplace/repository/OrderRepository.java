@@ -40,6 +40,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT COALESCE(SUM(o.totalPrice), 0) FROM Order o WHERE o.status = africa.samaki.marketplace.model.OrderStatus.COMPLETED")
     BigDecimal sumGrossMarketplaceValue();
 
+    @Query("SELECT COALESCE(SUM(o.supplierNetAmount), 0) FROM Order o WHERE o.status = africa.samaki.marketplace.model.OrderStatus.COMPLETED")
+    BigDecimal sumTotalSupplierNetEarnings();
+
+    @Query("SELECT COALESCE(SUM(o.totalPrice), 0) FROM Order o WHERE o.paymentConfirmed = false AND o.status IN (africa.samaki.marketplace.model.OrderStatus.ACCEPTED, africa.samaki.marketplace.model.OrderStatus.PAYMENT_PENDING)")
+    BigDecimal sumOutstandingOrderReceivables();
+
     @Query("SELECT COALESCE(SUM(o.commissionAmount), 0) FROM Order o WHERE o.status = africa.samaki.marketplace.model.OrderStatus.COMPLETED")
     BigDecimal sumTotalCommissionsRecognized();
 }

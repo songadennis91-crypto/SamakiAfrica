@@ -66,6 +66,36 @@ public class User {
     private boolean verifiedSupplier = false;
 
     @Column(nullable = false)
+    private boolean phoneVerified = false;
+
+    @Column(length = 12)
+    private String phoneVerificationCode;
+
+    private LocalDateTime phoneVerificationSentAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private UserVerificationStatus verificationStatus = UserVerificationStatus.UNVERIFIED;
+
+    @Column(length = 80)
+    private String verificationDocType;
+
+    @Column(length = 30)
+    private String verificationIdLast4;
+
+    @Column(length = 500)
+    private String verificationDocUrl;
+
+    @Column(length = 600)
+    private String verificationNotes;
+
+    private LocalDateTime verificationSubmittedAt;
+    private LocalDateTime verifiedAt;
+
+    @Column(length = 160)
+    private String verifiedBy;
+
+    @Column(nullable = false)
     private int freeIntroTradesLeft = 3;
 
     private LocalDateTime subscribedUntil;
@@ -135,8 +165,60 @@ public class User {
     public String getBusinessName() { return businessName; }
     public void setBusinessName(String businessName) { this.businessName = businessName; }
 
-    public boolean isVerifiedSupplier() { return verifiedSupplier; }
-    public void setVerifiedSupplier(boolean verifiedSupplier) { this.verifiedSupplier = verifiedSupplier; }
+    public boolean isVerifiedSupplier() {
+        return verifiedSupplier || verificationStatus == UserVerificationStatus.VERIFIED;
+    }
+    public void setVerifiedSupplier(boolean verifiedSupplier) {
+        this.verifiedSupplier = verifiedSupplier;
+        if (verifiedSupplier) {
+            this.verificationStatus = UserVerificationStatus.VERIFIED;
+        } else if (this.verificationStatus == UserVerificationStatus.VERIFIED) {
+            this.verificationStatus = UserVerificationStatus.UNVERIFIED;
+        }
+    }
+
+    public boolean isPhoneVerified() { return phoneVerified; }
+    public void setPhoneVerified(boolean phoneVerified) { this.phoneVerified = phoneVerified; }
+
+    public String getPhoneVerificationCode() { return phoneVerificationCode; }
+    public void setPhoneVerificationCode(String phoneVerificationCode) { this.phoneVerificationCode = phoneVerificationCode; }
+
+    public LocalDateTime getPhoneVerificationSentAt() { return phoneVerificationSentAt; }
+    public void setPhoneVerificationSentAt(LocalDateTime phoneVerificationSentAt) { this.phoneVerificationSentAt = phoneVerificationSentAt; }
+
+    public UserVerificationStatus getVerificationStatus() {
+        if (verificationStatus != null) return verificationStatus;
+        return verifiedSupplier ? UserVerificationStatus.VERIFIED : UserVerificationStatus.UNVERIFIED;
+    }
+    public void setVerificationStatus(UserVerificationStatus verificationStatus) {
+        this.verificationStatus = verificationStatus;
+        if (verificationStatus == UserVerificationStatus.VERIFIED) {
+            this.verifiedSupplier = true;
+        } else if (verificationStatus == UserVerificationStatus.REJECTED || verificationStatus == UserVerificationStatus.UNVERIFIED || verificationStatus == UserVerificationStatus.PENDING_REVIEW) {
+            this.verifiedSupplier = false;
+        }
+    }
+
+    public String getVerificationDocType() { return verificationDocType; }
+    public void setVerificationDocType(String verificationDocType) { this.verificationDocType = verificationDocType; }
+
+    public String getVerificationIdLast4() { return verificationIdLast4; }
+    public void setVerificationIdLast4(String verificationIdLast4) { this.verificationIdLast4 = verificationIdLast4; }
+
+    public String getVerificationDocUrl() { return verificationDocUrl; }
+    public void setVerificationDocUrl(String verificationDocUrl) { this.verificationDocUrl = verificationDocUrl; }
+
+    public String getVerificationNotes() { return verificationNotes; }
+    public void setVerificationNotes(String verificationNotes) { this.verificationNotes = verificationNotes; }
+
+    public LocalDateTime getVerificationSubmittedAt() { return verificationSubmittedAt; }
+    public void setVerificationSubmittedAt(LocalDateTime verificationSubmittedAt) { this.verificationSubmittedAt = verificationSubmittedAt; }
+
+    public LocalDateTime getVerifiedAt() { return verifiedAt; }
+    public void setVerifiedAt(LocalDateTime verifiedAt) { this.verifiedAt = verifiedAt; }
+
+    public String getVerifiedBy() { return verifiedBy; }
+    public void setVerifiedBy(String verifiedBy) { this.verifiedBy = verifiedBy; }
 
     public int getFreeIntroTradesLeft() { return freeIntroTradesLeft; }
     public void setFreeIntroTradesLeft(int freeIntroTradesLeft) { this.freeIntroTradesLeft = freeIntroTradesLeft; }
