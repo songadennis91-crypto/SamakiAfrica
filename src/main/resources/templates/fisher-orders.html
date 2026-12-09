@@ -107,7 +107,7 @@
 
           <div>
             <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">
-              Platform Commission (<span th:text="${o.commissionRate} + '%'">1.5%</span>)
+              Platform Commission (<span th:text="${o.commissionRate} + '%'">1.0%</span>)
             </div>
             <div style="font-size: 1.1rem; font-weight: 700; color: #ef4444;" th:text="'- ' + ${o.commissionAmount + ' ' + o.listing.currency}">- KES 228.00</div>
             <div th:if="${o.promoApplied}" style="font-size: 0.72rem; color: #22c55e;">Promo applied: KSh 0 fee</div>

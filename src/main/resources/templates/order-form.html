@@ -72,10 +72,10 @@
           <div class="stat-label">Estimated Order Total</div>
           <div class="stat-num highlight" id="totalDisplay">KES 0.00</div>
           <div id="orderTierDisplay" style="font-size: 0.85rem; color: var(--accent-cyan); font-weight: 600; margin-top: 0.35rem;">
-            Order Bracket: Middlemen (1 - 10 kg · 3.0% platform fee to seller)
+            Order Bracket: Middlemen (1 - 10 kg · 2.5% platform fee to seller)
           </div>
           <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
-            &lt; 1 kg: Lower Customers (1.5%) &bull; 1&ndash;10 kg: Middlemen (3.0%) &bull; &gt; 10 kg: Wholesalers (3.5%). Buyers pay 0% extra surcharge.
+            &lt; 1 kg: Lower Customers (1.0%) &bull; 1&ndash;10 kg: Middlemen (2.5%) &bull; &gt; 10 kg: Wholesalers (3.0%). Buyers pay 0% extra surcharge.
           </div>
         </div>
 
@@ -115,11 +115,11 @@
       var tierEl = document.getElementById('orderTierDisplay');
       if (tierEl) {
         if (qty > 0 && qty < 1.0) {
-          tierEl.innerText = 'Order Bracket: Lower Customer (< 1 kg · 1.5% seller commission)';
+          tierEl.innerText = 'Order Bracket: Lower Customer (< 1 kg · 1.0% seller commission)';
         } else if (qty >= 1.0 && qty <= 10.0) {
-          tierEl.innerText = 'Order Bracket: Middleman (1 - 10 kg · 3.0% seller commission)';
+          tierEl.innerText = 'Order Bracket: Middleman (1 - 10 kg · 2.5% seller commission)';
         } else if (qty > 10.0) {
-          tierEl.innerText = 'Order Bracket: Wholesale (> 10 kg · 3.5% seller commission)';
+          tierEl.innerText = 'Order Bracket: Wholesale (> 10 kg · 3.0% seller commission)';
         }
       }
     }

@@ -67,7 +67,7 @@
         <div class="stat-num" style="color: #ef4444;" th:text="'- KES ' + ${#numbers.formatDecimal(summary.totalCommissionsPaid, 0, 'COMMA', 2, 'POINT')}">- KES 0.00</div>
         <div class="stat-label">Commissions Deducted</div>
         <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
-          Tier rate: <b th:text="${currentUser.sellerTier != null ? currentUser.sellerTier.defaultCommissionRate + '%' : '1.5%'}">1.5%</b>
+          Tier rate: <b th:text="${currentUser.sellerTier != null ? currentUser.sellerTier.defaultCommissionRate + '%' : '1.0%'}">1.0%</b>
         </div>
       </div>
 

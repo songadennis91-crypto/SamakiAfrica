@@ -248,14 +248,17 @@ public class DataInitializer implements CommandLineRunner {
                     true, null, null, null, 0);
         }
 
-        // 4. Seed Commission Settings idempotently by category & country
-        ensureCommission("SMALL_SCALE_SELLER", "Ordinary / Small-scale Fish Seller", "ALL", new BigDecimal("1.50"),
-                new BigDecimal("10.00"), new BigDecimal("5000.00"), "KES", "Small-scale artisanal fishermen and small fish farmers (1.5%)");
-        ensureCommission("MIDDLE_LEVEL_SELLER", "Middle-level Fish Seller", "ALL", new BigDecimal("3.00"),
-                new BigDecimal("20.00"), new BigDecimal("15000.00"), "KES", "Medium-scale fish suppliers and cooperative groups (3.0%)");
-        ensureCommission("WHOLESALE_LARGE_SELLER", "Wholesale / Large Fish Seller", "ALL", new BigDecimal("3.50"),
-                new BigDecimal("50.00"), new BigDecimal("50000.00"), "KES", "Commercial wholesalers and large seafood distributors (3.5%)");
-        ensureCommission("FISH_MARKETPLACE", "Fish Catch Marketplace (Base)", "ALL", new BigDecimal("1.50"),
+        // 4. Seed & align Commission Settings idempotently by category & country (1.0%, 2.5%, 3.0%)
+        ensureOrReduceDefaultCommission("SMALL_SCALE_SELLER", "Ordinary / Small-scale Fish Seller", "ALL",
+                new BigDecimal("1.50"), new BigDecimal("1.00"),
+                new BigDecimal("10.00"), new BigDecimal("5000.00"), "KES", "Small-scale artisanal fishermen and small fish farmers (1.0%)");
+        ensureOrReduceDefaultCommission("MIDDLE_LEVEL_SELLER", "Middle-level Fish Seller", "ALL",
+                new BigDecimal("3.00"), new BigDecimal("2.50"),
+                new BigDecimal("20.00"), new BigDecimal("15000.00"), "KES", "Medium-scale fish suppliers and cooperative groups (2.5%)");
+        ensureOrReduceDefaultCommission("WHOLESALE_LARGE_SELLER", "Wholesale / Large Fish Seller", "ALL",
+                new BigDecimal("3.50"), new BigDecimal("3.00"),
+                new BigDecimal("50.00"), new BigDecimal("50000.00"), "KES", "Commercial wholesalers and large seafood distributors (3.0%)");
+        ensureCommission("FISH_MARKETPLACE", "Fish Catch Marketplace (Base)", "ALL", new BigDecimal("1.00"),
                 new BigDecimal("10.00"), new BigDecimal("15000.00"), "KES", "Standard Pan-African base fish sales commission");
         ensureCommission("COLD_CHAIN_LOGISTICS", "Cold-Chain Logistics & Riders", "ALL", new BigDecimal("5.00"),
                 new BigDecimal("20.00"), new BigDecimal("5000.00"), "KES", "Delivery arrangement fee");
@@ -340,6 +343,24 @@ public class DataInitializer implements CommandLineRunner {
         p.setPromoExpiryDate(expiry);
         p.setFreeTrialDays(trialDays);
         subscriptionPackageRepository.save(p);
+    }
+
+    private void ensureOrReduceDefaultCommission(String category, String label, String country,
+                                                 BigDecimal previousDefaultRate, BigDecimal newRate,
+                                                 BigDecimal min, BigDecimal max, String currency, String notes) {
+        var existing = commissionSettingRepository.findByCategoryAndCountryCode(category, country);
+        if (existing.isEmpty()) {
+            seedCommission(category, label, country, newRate, min, max, currency, notes);
+        } else {
+            CommissionSetting s = existing.get();
+            if ("owner@samaki.africa".equalsIgnoreCase(s.getUpdatedBy())
+                    && s.getRatePercentage() != null
+                    && s.getRatePercentage().compareTo(previousDefaultRate) == 0) {
+                s.setRatePercentage(newRate);
+                s.setNotes(notes);
+                commissionSettingRepository.save(s);
+            }
+        }
     }
 
     private void ensureCommission(String category, String label, String country, BigDecimal rate,

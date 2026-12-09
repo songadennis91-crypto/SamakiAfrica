@@ -32,7 +32,7 @@ public class CommissionService {
      * Priority:
      * 1. Active country-specific CommissionSetting for the tier key (e.g., SMALL_SCALE_SELLER + Kenya)
      * 2. Active Pan-African "ALL" CommissionSetting for the tier key
-     * 3. SellerTier enum default (1.5%, 3.0%, 3.5%)
+     * 3. SellerTier enum default (1.0%, 2.5%, 3.0%)
      */
     public BigDecimal resolveConfigurableTierRate(SellerTier tier, String country) {
         SellerTier safeTier = tier != null ? tier : SellerTier.SMALL_SCALE;
@@ -63,9 +63,9 @@ public class CommissionService {
     /**
      * Resolves the commission tier based on order weight so lower customers, middlemen, and wholesalers
      * are served in exact order:
-     * - Below 1 kg (< 1.0 kg): Lower / Ordinary Customer tier (1.5%)
-     * - 1 kg to 10 kg (1.0 - 10.0 kg): Middlemen tier (3.0%)
-     * - Above 10 kg (> 10.0 kg): Wholesale / Large tier (3.5%)
+     * - Below 1 kg (< 1.0 kg): Lower / Ordinary Customer tier (1.0%)
+     * - 1 kg to 10 kg (1.0 - 10.0 kg): Middlemen tier (2.5%)
+     * - Above 10 kg (> 10.0 kg): Wholesale / Large tier (3.0%)
      */
     public SellerTier resolveTierByQuantity(Double quantityKg, SellerTier fallbackTier) {
         if (quantityKg == null || quantityKg <= 0) {
@@ -82,9 +82,9 @@ public class CommissionService {
 
     /**
      * Calculates the commission rate and amount for an order.
-     * - Lower customers (< 1 kg) or Small-scale fallback: 1.5% (configurable)
-     * - Middlemen (1 kg to 10 kg) or Middle-level fallback: 3.0% (configurable)
-     * - Wholesalers (> 10 kg) or Wholesale/Large fallback: 3.5% (configurable)
+     * - Lower customers (< 1 kg) or Small-scale fallback: 1.0% (configurable)
+     * - Middlemen (1 kg to 10 kg) or Middle-level fallback: 2.5% (configurable)
+     * - Wholesalers (> 10 kg) or Wholesale/Large fallback: 3.0% (configurable)
      * - First 3 successful transactions for eligible sellers: 0.0%
      * - System Owner / Admin: 0.0% (exempt)
      */
@@ -118,7 +118,7 @@ public class CommissionService {
             );
         }
 
-        // Order-quantity tier first (Lower <1kg: 1.5%, Middlemen 1-10kg: 3.0%, Wholesalers >10kg: 3.5%), falling back to seller tier
+        // Order-quantity tier first (Lower <1kg: 1.0%, Middlemen 1-10kg: 2.5%, Wholesalers >10kg: 3.0%), falling back to seller tier
         SellerTier tier = resolveTierByQuantity(quantityKg, seller.getSellerTier());
         BigDecimal rate = resolveConfigurableTierRate(tier, country);
 

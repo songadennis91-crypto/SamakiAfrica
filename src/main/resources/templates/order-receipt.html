@@ -99,7 +99,7 @@
           </div>
 
           <div th:if="${!isBuyer}" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
-            <span style="color: var(--text-muted);">FishQuest Commission (<span th:text="${order.commissionRate} + '%'">1.5%</span>):</span>
+            <span style="color: var(--text-muted);">FishQuest Commission (<span th:text="${order.commissionRate} + '%'">1.0%</span>):</span>
             <b style="color: #ef4444;" th:text="'- ' + ${order.commissionAmount + ' ' + order.listing.currency}">- 228 KES</b>
           </div>
 
