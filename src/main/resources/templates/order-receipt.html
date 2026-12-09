@@ -99,13 +99,13 @@
           </div>
 
           <div th:if="${!isBuyer}" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
-            <span style="color: var(--text-muted);">FishQuest Commission (<span th:text="${order.commissionRate} + '%'">1.0%</span>):</span>
-            <b style="color: #ef4444;" th:text="'- ' + ${order.commissionAmount + ' ' + order.listing.currency}">- 228 KES</b>
+            <span style="color: var(--text-muted);">FishQuest Commission (<span th:text="${order.commissionRate} + '%'">1.5%</span>):</span>
+            <b style="color: #44d0ef;" th:text="'- ' + ${order.commissionAmount + ' ' + order.listing.currency}">- 228 KES</b>
           </div>
 
           <div th:if="${!isBuyer}" style="display: flex; justify-content: space-between; padding-top: 0.5rem; border-top: 1px solid var(--glass-border); font-size: 1.05rem;">
             <span style="font-weight: 700; color: var(--text-white);">Supplier Net Payout:</span>
-            <b style="color: #22c55e;" th:text="${order.supplierNetAmount + ' ' + order.listing.currency}">14,972 KES</b>
+            <b style="color: #79c522;" th:text="${order.supplierNetAmount + ' ' + order.listing.currency}">14,972 KES</b>
           </div>
 
           <div th:if="${isBuyer}" style="display: flex; justify-content: space-between; padding-top: 0.5rem; border-top: 1px solid var(--glass-border); font-size: 1.05rem;">
