@@ -248,12 +248,12 @@ public class DataInitializer implements CommandLineRunner {
                     true, null, null, null, 0);
         }
 
-        // 4. Seed & align Commission Settings idempotently by category & country (1.0%, 2.5%, 3.0%)
+        // 4. Seed & align Commission Settings idempotently by category & country (1.0%, 2.%, 2.5%)
         ensureOrReduceDefaultCommission("SMALL_SCALE_SELLER", "Ordinary / Small-scale Fish Seller", "ALL",
                 new BigDecimal("1.50"), new BigDecimal("1.00"),
                 new BigDecimal("10.00"), new BigDecimal("5000.00"), "KES", "Small-scale artisanal fishermen and small fish farmers (1.0%)");
         ensureOrReduceDefaultCommission("MIDDLE_LEVEL_SELLER", "Middle-level Fish Seller", "ALL",
-                new BigDecimal("3.00"), new BigDecimal("2.50"),
+                new BigDecimal("3.00"), new BigDecimal("2.0"),
                 new BigDecimal("20.00"), new BigDecimal("15000.00"), "KES", "Medium-scale fish suppliers and cooperative groups (2.5%)");
         ensureOrReduceDefaultCommission("WHOLESALE_LARGE_SELLER", "Wholesale / Large Fish Seller", "ALL",
                 new BigDecimal("3.50"), new BigDecimal("3.00"),
