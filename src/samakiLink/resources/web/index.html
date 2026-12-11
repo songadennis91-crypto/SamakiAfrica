@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS for Live GPS Google Map Tracking -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
     <!-- Link to external stylesheet -->
     <link rel="stylesheet" href="style.css">
 </head>
@@ -59,16 +61,20 @@
                             <option value="buyer4">7. Supermarket / Wholesale Buyer</option>
                         </optgroup>
                         <optgroup label="Layer C: Service Providers">
-                            <option value="transporter1">8. Transporter (SamakiMove)</option>
+                            <option value="transporter1">8. Rider / Transporter (SamakiMove)</option>
                             <option value="coldstorage1">9. Cold Storage Operator</option>
                         </optgroup>
                         <optgroup label="Layer D: Governance & Data">
-                            <option value="admin1">10. Foundation Administrator</option>
+                            <option value="admin1">10. System Owner (Administrator)</option>
                             <option value="gov1">11. Government Observer (KFMA)</option>
                             <option value="donor1">12. Development Partner / Donor</option>
                         </optgroup>
                     </select>
                 </div>
+
+                <button type="button" class="btn btn-secondary btn-sm" id="header-open-register-btn" title="Create New Account (First Trade 0% Commission FREE)">
+                    <i class="fa-solid fa-user-plus"></i> New Account
+                </button>
             </div>
 
             <!-- Profile Info Widget -->
@@ -80,10 +86,15 @@
                     <div class="profile-name" id="user-display-name">Juma Omari</div>
                     <div class="profile-role-tag" id="user-role-badge">Fisher</div>
                 </div>
+                <!-- Commission Status Badge -->
+                <div class="wallet-badge" id="header-comm-badge" style="background: rgba(20, 184, 166, 0.12); border-color: var(--color-teal);" title="Platform Owner Commission Status">
+                    <i class="fa-solid fa-percent" style="color: var(--color-teal);"></i>
+                    <span id="header-comm-text" style="color: var(--color-teal); font-size: 0.78rem; font-weight: 600;">0.5% Comm</span>
+                </div>
                 <!-- Header Subscription Badge -->
-                <div class="wallet-badge" id="header-sub-badge" style="background: rgba(245, 158, 11, 0.15); border-color: var(--color-gold); cursor: pointer; display: none;">
-                    <i class="fa-solid fa-credit-card" style="color: var(--color-gold);"></i>
-                    <span id="header-sub-text" style="color: var(--color-gold); font-size: 0.8rem; font-weight: 600;">Monthly: KSh 200</span>
+                <div class="wallet-badge" id="header-sub-badge" style="background: rgba(245, 158, 11, 0.15); border-color: var(--color-gold); cursor: pointer; display: none;" title="Click to Pay KSh 500 Monthly Installment">
+                    <i class="fa-solid fa-bell" style="color: var(--color-gold);"></i>
+                    <span id="header-sub-text" style="color: var(--color-gold); font-size: 0.8rem; font-weight: 600;">Monthly: KSh 500</span>
                 </div>
                 <div class="wallet-badge" id="user-wallet-badge">
                     <i class="fa-solid fa-wallet"></i>
@@ -107,6 +118,27 @@
 
             <!-- Main Content Area -->
             <main class="main-content" id="main-content-panel">
+
+                <!-- Global Monthly KSh 500 Installment Alert Banner -->
+                <div id="monthly-due-banner" class="alert alert-warning monthly-due-banner hidden">
+                    <div class="alert-icon"><i class="fa-solid fa-bell-concierge fa-shake"></i></div>
+                    <div class="alert-body flex-1">
+                        <h4>Monthly Installment Alert (1 Month Count Elapsed)</h4>
+                        <p id="monthly-due-banner-msg">Your 1-month trading cycle is due. All traders, wholesalers, and riders pay KSh 500.00 monthly installment to keep trading smoothly.</p>
+                    </div>
+                    <div class="monthly-due-actions">
+                        <button type="button" class="btn btn-primary btn-sm" id="banner-pay-monthly-btn"><i class="fa-solid fa-credit-card"></i> Pay KSh 500 Now</button>
+                    </div>
+                </div>
+
+                <!-- First Trade Free Banner (shown to newly registered accounts on their 1st trade) -->
+                <div id="first-trade-free-banner" class="alert alert-info first-trade-banner hidden">
+                    <div class="alert-icon"><i class="fa-solid fa-gift"></i></div>
+                    <div class="alert-body">
+                        <h4>Welcome Bonus Active: Your First Trade is 0% Commission FREE!</h4>
+                        <p>As a newly created account, your first trade on SamakiLink carries <strong>0% commission</strong> (instead of 0.5%). All trades afterwards carry 0.5% commission to the system owner.</p>
+                    </div>
+                </div>
                 
                 <!-- View: Loading Screen -->
                 <div id="view-loading" class="view-panel active">
@@ -161,8 +193,8 @@
 
                         <!-- Registration Form Section (hidden by default) -->
                         <div id="register-section" class="register-section-container hidden">
-                            <h3>Register Account & Pay License Capital</h3>
-                            <p class="section-subtitle">Select your role and operational site. Registration fee will be paid out of your starting capital.</p>
+                            <h3>Register Account (First Trade 0% Commission FREE)</h3>
+                            <p class="section-subtitle">Create your trader, wholesaler, fisher, or rider account. Your first trade has <strong>0% commission</strong>, followed by 0.5% owner commission and KSh 500 monthly installment alerts every 1 month.</p>
                             
                             <form id="signup-form" class="standard-form signup-form-layout">
                                 <div class="form-row">
@@ -188,6 +220,8 @@
                                             <option value="Mbita">Mbita Point Beach</option>
                                             <option value="Mfangano Island">Mfangano Island Jetty</option>
                                             <option value="Sori Beach">Sori Beach (Migori)</option>
+                                            <option value="Kibuye Market (Kisumu)">Kibuye Market (Kisumu)</option>
+                                            <option value="Nairobi">Nairobi Wholesale Market</option>
                                         </select>
                                     </div>
                                 </div>
@@ -199,43 +233,51 @@
                                                 <option value="Fisher" selected>Fisher</option>
                                                 <option value="Cooperative">Cooperative</option>
                                             </optgroup>
-                                            <optgroup label="Buyers">
+                                            <optgroup label="Buyers / Traders / Wholesalers">
                                                 <option value="Fish Buyer / Local Trader">Fish Buyer / Local Trader</option>
                                                 <option value="Restaurant / Hotel">Restaurant / Hotel</option>
                                                 <option value="Fish Processor">Fish Processor</option>
                                                 <option value="Supermarket / Wholesale Buyer">Supermarket / Wholesale Buyer</option>
                                             </optgroup>
-                                            <optgroup label="Service Providers">
-                                                <option value="Transporter">Transporter</option>
+                                            <optgroup label="Riders & Service Providers">
+                                                <option value="Transporter">Rider / Transporter (Bolt/Uber Delivery)</option>
                                                 <option value="Cold Storage Operator">Cold Storage Operator</option>
                                             </optgroup>
                                         </select>
                                     </div>
                                     <div class="form-group flex-1">
-                                        <label for="reg-capital">Initial Capital / Deposit (KSh):</label>
-                                        <input type="number" id="reg-capital" class="form-control" required placeholder="e.g. 50000" min="0">
+                                        <label for="reg-capital">Initial Wallet Deposit (KSh):</label>
+                                        <input type="number" id="reg-capital" class="form-control" required placeholder="e.g. 50000" value="50000" min="0">
                                     </div>
                                 </div>
                                 
                                 <!-- Dynamic Fee Display Card -->
                                 <div class="fee-preview-card">
-                                    <div class="fee-preview-title"><i class="fa-solid fa-receipt"></i> Required Platform Charges</div>
+                                    <div class="fee-preview-title"><i class="fa-solid fa-receipt"></i> Platform Commission & Monthly Plan</div>
                                     <div class="fee-preview-row">
-                                        <span>Registration Capital Fee (Paid Once):</span>
-                                        <strong id="display-reg-fee" class="text-teal">KSh 1,000.00</strong>
+                                        <span>Account Registration Fee:</span>
+                                        <strong id="display-reg-fee" class="text-emerald">KSh 0.00 (Free)</strong>
                                     </div>
                                     <div class="fee-preview-row">
-                                        <span>Monthly Subscription Installment:</span>
-                                        <strong id="display-monthly-fee" class="text-gold">KSh 200.00 / month</strong>
+                                        <span>First Trade Commission:</span>
+                                        <strong class="text-emerald">0% FREE (First Trade Bonus!)</strong>
+                                    </div>
+                                    <div class="fee-preview-row">
+                                        <span>Subsequent Trades Commission (Owner):</span>
+                                        <strong class="text-teal">0.5% per trade / ride</strong>
+                                    </div>
+                                    <div class="fee-preview-row">
+                                        <span>Monthly Installment (Alert every 1 month):</span>
+                                        <strong id="display-monthly-fee" class="text-gold">KSh 500.00 / month</strong>
                                     </div>
                                     <div class="fee-preview-row divider">
-                                        <span>Remaining Wallet Capital:</span>
-                                        <strong id="display-net-capital" class="text-emerald">KSh 4,000.00</strong>
+                                        <span>Starting Wallet Balance:</span>
+                                        <strong id="display-net-capital" class="text-emerald">KSh 50,000.00</strong>
                                     </div>
                                 </div>
                                 
                                 <button type="submit" class="btn btn-primary w-full margin-top-md" id="btn-register-submit">
-                                    <i class="fa-solid fa-credit-card"></i> Pay Registration Fee & Register
+                                    <i class="fa-solid fa-user-check"></i> Create Account & Start First Free Trade
                                 </button>
                             </form>
                         </div>
@@ -277,8 +319,12 @@
                             <div class="stat-icon"><i class="fa-solid fa-credit-card"></i></div>
                             <div class="stat-info">
                                 <h3>Monthly Installment</h3>
-                                <span class="stat-value" id="fisher-sub-val" style="font-size: 1.25rem;">KSh 200.00</span>
-                                <button class="btn btn-secondary btn-sm" id="fisher-pay-sub-btn" style="margin-top: 5px; padding: 2px 6px; font-size: 0.75rem;"><i class="fa-solid fa-wallet"></i> Pay Installment</button>
+                                <span class="stat-value" id="fisher-sub-val" style="font-size: 1.25rem;">KSh 500.00</span>
+                                <small id="fisher-sub-due-txt" class="text-muted" style="display:block; font-size:0.72rem;">Due every 1 month</small>
+                                <div style="display:flex; gap:6px; margin-top:5px; flex-wrap:wrap;">
+                                    <button class="btn btn-secondary btn-sm" id="fisher-pay-sub-btn" style="padding: 3px 8px; font-size: 0.75rem;"><i class="fa-solid fa-wallet"></i> Pay KSh 500</button>
+                                    <button class="btn btn-secondary btn-sm sim-month-btn" style="padding: 3px 8px; font-size: 0.72rem;" title="Simulate 1 month elapsed to test alert"><i class="fa-solid fa-forward-fast"></i> +1 Mo</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -813,34 +859,169 @@
                         </div>
                     </div>
                 </div>
+                <!-- View: Live GPS Tracking (Bolt / Uber Style Delivery & Escrow Confirmation) -->
+                <div id="view-live-tracking" class="view-panel">
+                    <div class="dashboard-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <h2>Live GPS Fish Delivery & Escrow Tracker (Bolt / Uber Mode)</h2>
+                            <span class="sub-text">Both buyer & seller track fish movement from pickup corner to dropoff on GPS Google Map and confirm exact needed quantity on Escrow</span>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <select id="gps-map-layer-select" class="form-control" style="width:auto; padding:6px 10px; font-size:12px;">
+                                <option value="google_streets">Google Maps Streets</option>
+                                <option value="google_hybrid">Google Maps Satellite Hybrid</option>
+                                <option value="osm">OpenStreetMap Fallback</option>
+                            </select>
+                            <a id="open-google-maps-link" href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+                                <i class="fa-solid fa-up-right-from-square"></i> Open in Google Maps
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Trip Selector Strip -->
+                    <div class="trip-selector-strip" id="trip-selector-strip">
+                        <!-- Dynamically populated trip pills -->
+                    </div>
+
+                    <div class="tracking-grid">
+                        <!-- Left: Interactive GPS Google Map -->
+                        <div class="card map-card-panel">
+                            <div class="card-header" style="margin-bottom: 12px;">
+                                <h3><i class="fa-solid fa-location-crosshairs text-teal"></i> Live GPS Route Map</h3>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <span class="badge badge-active" id="gps-trip-status-badge">In Transit</span>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="btn-share-browser-gps" title="Push real device GPS coordinates as Rider">
+                                        <i class="fa-solid fa-satellite-dish"></i> Use Device GPS
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Live Telemetry Bar -->
+                            <div class="gps-telemetry-bar">
+                                <div class="telemetry-item">
+                                    <span class="telemetry-label">Pickup Corner</span>
+                                    <strong id="gps-origin-name">-</strong>
+                                </div>
+                                <div class="telemetry-item">
+                                    <span class="telemetry-label">Destination</span>
+                                    <strong id="gps-dest-name">-</strong>
+                                </div>
+                                <div class="telemetry-item">
+                                    <span class="telemetry-label">Speed / ETA</span>
+                                    <strong id="gps-eta-text" class="text-teal">-</strong>
+                                </div>
+                                <div class="telemetry-item">
+                                    <span class="telemetry-label">Progress</span>
+                                    <strong id="gps-progress-text" class="text-emerald">0%</strong>
+                                </div>
+                            </div>
+
+                            <!-- Map Canvas Container -->
+                            <div id="gps-google-map" class="gps-map-canvas"></div>
+                            <canvas id="gps-fallback-canvas" class="gps-fallback-canvas hidden" width="700" height="360"></canvas>
+                        </div>
+
+                        <!-- Right: Mutual Agreement, Escrow Money Confirmation & Exact Quantity Verification -->
+                        <div class="card tracking-details-panel">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-file-signature text-emerald"></i> Agreement & Escrow Verification</h3>
+                            </div>
+
+                            <div id="tracking-empty-state" class="empty-state hidden">
+                                <i class="fa-solid fa-route info-icon-large"></i>
+                                <h3>No Active Delivery Trips</h3>
+                                <p>Purchase a fish lot from the Marketplace to dispatch a Bolt/Uber rider and track live movement here.</p>
+                            </div>
+
+                            <div id="tracking-trip-details">
+                                <!-- Escrow Money Confirmation Banner -->
+                                <div class="escrow-confirm-box" id="tracking-escrow-box">
+                                    <div class="escrow-confirm-title"><i class="fa-solid fa-shield-halved"></i> Money Confirmed in Escrow</div>
+                                    <div class="escrow-confirm-amount" id="tracking-escrow-amount">KSh 0.00</div>
+                                    <div class="escrow-confirm-meta" id="tracking-escrow-meta">Commission: 0.5% to Owner (0% on 1st trade)</div>
+                                </div>
+
+                                <!-- Exact Quantity & Parties Info -->
+                                <div class="passport-meta-block" style="margin-top:12px;">
+                                    <div class="passport-field"><label>Trip & Lot ID</label><span id="trk-ids">-</span></div>
+                                    <div class="passport-field"><label>Fish Species</label><span id="trk-species">-</span></div>
+                                    <div class="passport-field"><label>Exact Needed Quantity</label><span id="trk-agreed-qty" class="text-gold" style="font-size:15px;">0.00 kg</span></div>
+                                    <div class="passport-field"><label>Seller / Corner</label><span id="trk-seller">-</span></div>
+                                    <div class="passport-field"><label>Customer / Buyer</label><span id="trk-buyer">-</span></div>
+                                    <div class="passport-field"><label>Assigned Rider</label><span id="trk-rider">-</span></div>
+                                    <div class="passport-field"><label>Live GPS Coords</label><span id="trk-coords">-</span></div>
+                                </div>
+
+                                <!-- Mutual Agreement Status -->
+                                <div class="agreement-checks-box">
+                                    <div class="agree-pill" id="agree-buyer-pill"><i class="fa-solid fa-check-circle"></i> Buyer Agreed</div>
+                                    <div class="agree-pill" id="agree-seller-pill"><i class="fa-solid fa-clock"></i> Seller Dispatch</div>
+                                    <div class="agree-pill" id="agree-rider-pill"><i class="fa-solid fa-motorcycle"></i> Rider Accepted</div>
+                                </div>
+
+                                <!-- Action Buttons by Role -->
+                                <div class="tracking-actions-stack">
+                                    <button type="button" class="btn btn-secondary w-full hidden" id="btn-seller-agree">
+                                        <i class="fa-solid fa-handshake"></i> Seller: Confirm Handover & Agreement
+                                    </button>
+                                    <button type="button" class="btn btn-secondary w-full hidden" id="btn-rider-accept">
+                                        <i class="fa-solid fa-motorcycle"></i> Rider: Accept Delivery Ride
+                                    </button>
+                                    <button type="button" class="btn btn-primary w-full hidden" id="btn-rider-start">
+                                        <i class="fa-solid fa-play"></i> Rider: Pick Up Fish & Start GPS Movement
+                                    </button>
+                                </div>
+
+                                <!-- Customer Exact Quantity Inspection & Escrow Release -->
+                                <div class="qty-verify-box" id="qty-verify-box">
+                                    <h4><i class="fa-solid fa-scale-balanced"></i> Customer: Confirm Exact Needed Quantity</h4>
+                                    <p class="step-desc" style="margin-bottom:8px; font-size:12px;">
+                                        Verify the exact kilograms delivered match the agreed quantity before Escrow releases funds to the Seller & Rider.
+                                    </p>
+                                    <div class="form-row" style="align-items:flex-end;">
+                                        <div class="form-group flex-1" style="margin-bottom:0;">
+                                            <label for="confirm-delivered-qty">Delivered Weight (kg):</label>
+                                            <input type="number" step="0.1" id="confirm-delivered-qty" class="form-control" placeholder="Exact kg received">
+                                        </div>
+                                        <button type="button" class="btn btn-primary" id="btn-confirm-exact-qty">
+                                            <i class="fa-solid fa-circle-check"></i> Confirm & Release Escrow
+                                        </button>
+                                    </div>
+                                    <div id="qty-dispute-alert" class="text-red hidden" style="margin-top:8px; font-size:12px; font-weight:600;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- View: Admin panel (Dispute, escrow, onboarding) -->
                 <div id="view-admin-panel" class="view-panel">
                     <div class="dashboard-header">
-                        <h2>Foundation Administration</h2>
-                        <span class="sub-text">Escrow dispute resolution, platform monetization settings, and fee tracking</span>
+                        <h2>System Owner & Foundation Administration</h2>
+                        <span class="sub-text">0.5% Owner Commission ledger, KSh 500 Monthly Installments, and Escrow dispute resolution</span>
                     </div>
 
                     <!-- Admin Statistics Strip -->
                     <div class="metrics-strip margin-bottom-lg" style="margin-bottom: 20px;">
                         <div class="metric-box">
-                            <div class="metric-label">Total Admin Earnings</div>
+                            <div class="metric-label">Owner Account Balance</div>
                             <div class="metric-val text-emerald" id="admin-stat-earnings">KSh 0.00</div>
-                            <div class="metric-sub">Capital & Installment fees</div>
+                            <div class="metric-sub" id="admin-stat-breakdown">0.5% Comm + KSh 500 Monthly</div>
                         </div>
                         <div class="metric-box">
-                            <div class="metric-label">Sellers Fee Config</div>
-                            <div class="metric-val" id="admin-stat-seller-fee" style="font-size: 1.1rem;">Reg: KSh 1,000 / Mo: 200</div>
-                            <div class="metric-sub">Fisher / Cooperative</div>
+                            <div class="metric-label">0.5% Commission Revenue</div>
+                            <div class="metric-val text-teal" id="admin-stat-comm-rev" style="font-size: 1.35rem;">KSh 0.00</div>
+                            <div class="metric-sub">1st trade FREE for new accounts</div>
                         </div>
                         <div class="metric-box">
-                            <div class="metric-label">Buyers Fee Config</div>
-                            <div class="metric-val" id="admin-stat-buyer-fee" style="font-size: 1.1rem;">Reg: KSh 5,000 / Mo: 1,000</div>
-                            <div class="metric-sub">Wholesalers & Processors</div>
+                            <div class="metric-label">KSh 500 Monthly Revenue</div>
+                            <div class="metric-val text-gold" id="admin-stat-monthly-rev" style="font-size: 1.35rem;">KSh 0.00</div>
+                            <div class="metric-sub">Traders, Wholesalers & Riders</div>
                         </div>
                         <div class="metric-box">
-                            <div class="metric-label">Service Providers Config</div>
-                            <div class="metric-val" id="admin-stat-provider-fee" style="font-size: 1.1rem;">Reg: KSh 3,000 / Mo: 500</div>
-                            <div class="metric-sub">Transporters & Cold Storages</div>
+                            <div class="metric-label">Active Commission & Plan</div>
+                            <div class="metric-val" id="admin-stat-rate-display" style="font-size: 1.1rem;">0.5% / KSh 500 mo</div>
+                            <div class="metric-sub">Uniform across all trading roles</div>
                         </div>
                     </div>
 
@@ -849,49 +1030,56 @@
                         <!-- Column 1: Fee Configuration Form -->
                         <div class="card">
                             <div class="card-header">
-                                <h3><i class="fa-solid fa-gears"></i> Platform Fee Configuration</h3>
+                                <h3><i class="fa-solid fa-gears"></i> Owner Commission & Monthly Plan</h3>
                             </div>
                             <form id="admin-fees-form" class="standard-form">
-                                <h4 class="settings-group-title text-teal" style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; margin-bottom: 10px; margin-top: 10px;">Seller Charges (Fisher, Cooperative)</h4>
                                 <div class="form-row">
                                     <div class="form-group flex-1">
-                                        <label for="cfg-seller-reg">Reg Capital Fee (KSh):</label>
-                                        <input type="number" id="cfg-seller-reg" class="form-control" value="1000" min="0">
+                                        <label for="cfg-commission-pct">System Owner Commission (%):</label>
+                                        <input type="number" step="0.1" id="cfg-commission-pct" class="form-control" value="0.5" min="0" max="10">
                                     </div>
                                     <div class="form-group flex-1">
-                                        <label for="cfg-seller-monthly">Monthly Installment (KSh):</label>
-                                        <input type="number" id="cfg-seller-monthly" class="form-control" value="200" min="0">
+                                        <label for="cfg-seller-reg">Registration Fee (KSh):</label>
+                                        <input type="number" id="cfg-seller-reg" class="form-control" value="0" min="0">
                                     </div>
                                 </div>
 
-                                <h4 class="settings-group-title text-gold" style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; margin-bottom: 10px; margin-top: 15px;">Buyer Charges (Traders, Processors, Hotels)</h4>
+                                <h4 class="settings-group-title text-teal" style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; margin-bottom: 10px; margin-top: 10px;">Monthly Installment (Alerted Every 1 Month)</h4>
                                 <div class="form-row">
                                     <div class="form-group flex-1">
-                                        <label for="cfg-buyer-reg">Reg Capital Fee (KSh):</label>
-                                        <input type="number" id="cfg-buyer-reg" class="form-control" value="5000" min="0">
+                                        <label for="cfg-seller-monthly">Sellers / Fishers (KSh/mo):</label>
+                                        <input type="number" id="cfg-seller-monthly" class="form-control" value="500" min="0">
                                     </div>
                                     <div class="form-group flex-1">
-                                        <label for="cfg-buyer-monthly">Monthly Installment (KSh):</label>
-                                        <input type="number" id="cfg-buyer-monthly" class="form-control" value="1000" min="0">
-                                    </div>
-                                </div>
-
-                                <h4 class="settings-group-title text-blue" style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; margin-bottom: 10px; margin-top: 15px;">Service Provider Charges (Transport, Storage)</h4>
-                                <div class="form-row">
-                                    <div class="form-group flex-1">
-                                        <label for="cfg-provider-reg">Reg Capital Fee (KSh):</label>
-                                        <input type="number" id="cfg-provider-reg" class="form-control" value="3000" min="0">
+                                        <label for="cfg-buyer-monthly">Traders / Wholesalers (KSh/mo):</label>
+                                        <input type="number" id="cfg-buyer-monthly" class="form-control" value="500" min="0">
                                     </div>
                                     <div class="form-group flex-1">
-                                        <label for="cfg-provider-monthly">Monthly Installment (KSh):</label>
+                                        <label for="cfg-provider-monthly">Riders / Logistics (KSh/mo):</label>
                                         <input type="number" id="cfg-provider-monthly" class="form-control" value="500" min="0">
                                     </div>
                                 </div>
+                                <input type="hidden" id="cfg-buyer-reg" value="0">
+                                <input type="hidden" id="cfg-provider-reg" value="0">
 
                                 <button type="submit" class="btn btn-primary w-full margin-top-md" style="margin-top:15px;">
-                                    <i class="fa-solid fa-floppy-disk"></i> Update Preferred Platform Fees
+                                    <i class="fa-solid fa-floppy-disk"></i> Save Owner Commission & Monthly Settings
                                 </button>
                             </form>
+
+                            <!-- Demo Month Counter Tester -->
+                            <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border-color);">
+                                <h4 style="font-size:13px; margin-bottom:8px; color:var(--color-gold);"><i class="fa-solid fa-clock-rotate-left"></i> Monthly Alert Tester (Simulate 1-Month Count)</h4>
+                                <div class="form-row">
+                                    <select id="admin-sim-user" class="form-control flex-1">
+                                        <option value="fisher1">fisher1 (Juma Omari)</option>
+                                        <option value="buyer1">buyer1 (Amani Local Traders)</option>
+                                        <option value="buyer4">buyer4 (Naivas Wholesale)</option>
+                                        <option value="transporter1">transporter1 (SamakiMove Rider)</option>
+                                    </select>
+                                    <button type="button" id="admin-sim-month-btn" class="btn btn-secondary btn-sm">Trigger 1-Month Alert</button>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Column 2: System Earnings Ledger Audit -->
@@ -1067,7 +1255,92 @@
             </main>
         </div>
     </div>
-    
+
+    <!-- Modal: Bolt / Uber Order, Exact Quantity & GPS Escrow Agreement -->
+    <div class="modal" id="order-agreement-modal">
+        <div class="modal-content max-w-md">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-route text-teal"></i> Order Agreement & Bolt/Uber Dispatch</h3>
+                <button type="button" class="btn btn-close" id="close-order-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="listing-summary-snippet" id="order-listing-snippet">
+                    <!-- Loaded dynamically -->
+                </div>
+                <form id="order-agreement-form" class="standard-form">
+                    <input type="hidden" id="order-listing-id">
+                    <input type="hidden" id="order-unit-price">
+                    <input type="hidden" id="order-max-qty">
+
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label for="order-exact-qty">Exact Needed Quantity (kg):</label>
+                            <input type="number" step="0.5" min="0.5" id="order-exact-qty" class="form-control" required>
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="order-rider-select">Assign Rider / Transporter:</label>
+                            <select id="order-rider-select" class="form-control">
+                                <option value="transporter1" data-fee="450">SamakiMove Boda/Van (KSh 450)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="order-dest-select">Dropoff Corner (GPS Destination):</label>
+                        <div class="form-row" style="gap:8px;">
+                            <select id="order-dest-select" class="form-control flex-1">
+                                <option value="Kibuye Market (Kisumu)" data-lat="-0.0955" data-lng="34.7575">Kibuye Market (Kisumu)</option>
+                                <option value="Jubilee Market (Kisumu)" data-lat="-0.1022" data-lng="34.7519">Jubilee Market (Kisumu)</option>
+                                <option value="Kisumu Port Cold Hub" data-lat="-0.0998" data-lng="34.7458">Kisumu Port Cold Hub</option>
+                                <option value="Kisumu" data-lat="-0.0917" data-lng="34.7680">Kisumu CBD</option>
+                                <option value="Homa Bay" data-lat="-0.5273" data-lng="34.4571">Homa Bay Town Market</option>
+                                <option value="Gikomba Market (Nairobi)" data-lat="-1.2839" data-lng="36.8419">Gikomba Market (Nairobi)</option>
+                            </select>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-order-use-my-gps" title="Use browser GPS coordinates">
+                                <i class="fa-solid fa-location-crosshairs"></i> My GPS
+                            </button>
+                        </div>
+                        <input type="hidden" id="order-dest-lat" value="-0.0955">
+                        <input type="hidden" id="order-dest-lng" value="34.7575">
+                        <small id="order-gps-preview" class="form-help">GPS: -0.0955, 34.7575</small>
+                    </div>
+
+                    <div class="fee-preview-card" style="margin-bottom:14px;">
+                        <div class="fee-preview-title"><i class="fa-solid fa-shield-halved"></i> Escrow & Commission Breakdown</div>
+                        <div class="fee-preview-row">
+                            <span>Fish Cost (<span id="order-sum-qty">0</span> kg):</span>
+                            <strong id="order-sum-fish">KSh 0.00</strong>
+                        </div>
+                        <div class="fee-preview-row">
+                            <span>Rider Delivery Fee:</span>
+                            <strong id="order-sum-delivery">KSh 450.00</strong>
+                        </div>
+                        <div class="fee-preview-row">
+                            <span>Owner Commission (<span id="order-comm-label">0.5%</span>):</span>
+                            <strong id="order-sum-comm" class="text-teal">KSh 0.00</strong>
+                        </div>
+                        <div class="fee-preview-row divider">
+                            <span>Total Locked in Escrow:</span>
+                            <strong id="order-sum-total" class="text-emerald">KSh 0.00</strong>
+                        </div>
+                    </div>
+
+                    <label class="checkbox-container" style="margin-bottom:14px; font-size:12px;">
+                        <input type="checkbox" id="order-agree-chk" checked required>
+                        <span class="checkmark"></span>
+                        I agree to lock funds in Escrow & track live GPS movement until exact needed quantity is delivered.
+                    </label>
+
+                    <button type="submit" class="btn btn-primary w-full">
+                        <i class="fa-solid fa-lock"></i> Confirm Agreement, Lock Escrow & Track on Map
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS for Live GPS Google Map Tracking -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <!-- Link to external JS code -->
     <script src="app.js"></script>
 </body>

@@ -11,6 +11,11 @@ const state = {
     pools: [],
     bookings: [],
     escrowTxs: [],
+    deliveries: [],
+    selectedTripId: null,
+    feeStats: null,
+    allUsers: [],
+    lastAlertedDueUser: null,
     sfpi: {},
     tradeProfiles: {},
     marketStats: {},
@@ -26,13 +31,21 @@ const state = {
         urgency: 'High',
         priceExpectation: 0,
         isPrelanding: true
-    }
+    },
+    mapInstance: null,
+    mapTileLayer: null,
+    mapMarkers: {},
+    mapRouteLine: null,
+    mapCoveredLine: null,
+    currentMapLayerKey: 'google_streets',
+    gpsWatchId: null
 };
 
 // Available View Options per Role Category
 const roleViews = {
     "Fisher": [
         { id: "dashboard", label: "My Dashboard", icon: "fa-chart-pie", viewId: "view-fisher-dashboard" },
+        { id: "tracking", label: "Live GPS Tracking", icon: "fa-route", viewId: "view-live-tracking" },
         { id: "decision-helper", label: "Decision Helper", icon: "fa-calculator", viewId: "view-fisher-helper" },
         { id: "price-index", label: "Fair Price Index (SFPI)", icon: "fa-money-check-dollar", viewId: "view-fisher-helper" }
     ],
@@ -40,36 +53,43 @@ const roleViews = {
         { id: "bmu", label: "Inspect Catches", icon: "fa-scale-balanced", viewId: "view-bmu-panel" }
     ],
     "Cooperative": [
-        { id: "coop", label: "Cooperative Pools", icon: "fa-object-group", viewId: "view-coop-panel" }
+        { id: "coop", label: "Cooperative Pools", icon: "fa-object-group", viewId: "view-coop-panel" },
+        { id: "tracking", label: "Live GPS Tracking", icon: "fa-route", viewId: "view-live-tracking" }
     ],
     "Fish Buyer / Local Trader": [
         { id: "market", label: "Marketplace", icon: "fa-store", viewId: "view-buyer-market" },
+        { id: "tracking", label: "Live GPS Tracking", icon: "fa-route", viewId: "view-live-tracking" },
         { id: "traceability", label: "Traceability QR", icon: "fa-qrcode", viewId: "view-traceability" },
         { id: "logistics", label: "SamakiMove & Cold Hubs", icon: "fa-truck-cooling", viewId: "view-logistics" }
     ],
     "Restaurant / Hotel": [
         { id: "market", label: "Marketplace", icon: "fa-store", viewId: "view-buyer-market" },
+        { id: "tracking", label: "Live GPS Tracking", icon: "fa-route", viewId: "view-live-tracking" },
         { id: "traceability", label: "Traceability QR", icon: "fa-qrcode", viewId: "view-traceability" },
         { id: "logistics", label: "SamakiMove & Cold Hubs", icon: "fa-truck-cooling", viewId: "view-logistics" }
     ],
     "Fish Processor": [
         { id: "market", label: "Marketplace", icon: "fa-store", viewId: "view-buyer-market" },
+        { id: "tracking", label: "Live GPS Tracking", icon: "fa-route", viewId: "view-live-tracking" },
         { id: "traceability", label: "Traceability QR", icon: "fa-qrcode", viewId: "view-traceability" },
         { id: "logistics", label: "SamakiMove & Cold Hubs", icon: "fa-truck-cooling", viewId: "view-logistics" }
     ],
     "Supermarket / Wholesale Buyer": [
         { id: "market", label: "Marketplace", icon: "fa-store", viewId: "view-buyer-market" },
+        { id: "tracking", label: "Live GPS Tracking", icon: "fa-route", viewId: "view-live-tracking" },
         { id: "traceability", label: "Traceability QR", icon: "fa-qrcode", viewId: "view-traceability" },
         { id: "logistics", label: "SamakiMove & Cold Hubs", icon: "fa-truck-cooling", viewId: "view-logistics" }
     ],
     "Transporter": [
+        { id: "tracking", label: "Live Rider GPS Rides", icon: "fa-motorcycle", viewId: "view-live-tracking" },
         { id: "logistics", label: "My Bookings", icon: "fa-calendar-check", viewId: "view-logistics" }
     ],
     "Cold Storage Operator": [
         { id: "logistics", label: "My Storage Bookings", icon: "fa-warehouse", viewId: "view-logistics" }
     ],
     "Foundation Administrator": [
-        { id: "admin", label: "Admin Panel", icon: "fa-user-lock", viewId: "view-admin-panel" }
+        { id: "admin", label: "Owner & Admin Panel", icon: "fa-user-lock", viewId: "view-admin-panel" },
+        { id: "tracking", label: "All Live GPS Trips", icon: "fa-route", viewId: "view-live-tracking" }
     ],
     "Government / Fisheries Observer": [
         { id: "gov", label: "Impact & Fairness Index", icon: "fa-globe", viewId: "view-analytics" }
@@ -99,6 +119,44 @@ function setupEventListeners() {
     // Persona dropdown switch
     document.getElementById("persona-switcher").addEventListener("change", (e) => {
         handlePersonaSwitch(e.target.value);
+    });
+
+    // Header "New Account" shortcut
+    const openRegBtn = document.getElementById("header-open-register-btn");
+    if (openRegBtn) {
+        openRegBtn.addEventListener("click", () => {
+            showView("view-login");
+            switchLoginTab("register");
+        });
+    }
+
+    // Login / Register Tabs
+    const tabDemo = document.getElementById("tab-demo-personas");
+    const tabReg = document.getElementById("tab-register-account");
+    if (tabDemo) tabDemo.addEventListener("click", () => switchLoginTab("personas"));
+    if (tabReg) tabReg.addEventListener("click", () => switchLoginTab("register"));
+
+    // Registration Capital / Fee preview
+    const regCap = document.getElementById("reg-capital");
+    const regRole = document.getElementById("reg-role");
+    if (regCap) regCap.addEventListener("input", updateRegistrationFeePreview);
+    if (regRole) regRole.addEventListener("change", updateRegistrationFeePreview);
+
+    const signupForm = document.getElementById("signup-form");
+    if (signupForm) signupForm.addEventListener("submit", handleAccountRegistration);
+
+    // Monthly KSh 500 Installment Payment Buttons
+    const headerSubBadge = document.getElementById("header-sub-badge");
+    const bannerPayBtn = document.getElementById("banner-pay-monthly-btn");
+    const fisherPayBtn = document.getElementById("fisher-pay-sub-btn");
+    if (headerSubBadge) headerSubBadge.addEventListener("click", payMonthlyInstallment);
+    if (bannerPayBtn) bannerPayBtn.addEventListener("click", payMonthlyInstallment);
+    if (fisherPayBtn) fisherPayBtn.addEventListener("click", payMonthlyInstallment);
+
+    document.querySelectorAll(".sim-month-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (state.currentUser) simulateMonthTick(state.currentUser.username);
+        });
     });
 
     // Network status toggle (Online/Offline simulator)
@@ -193,6 +251,80 @@ function setupEventListeners() {
     
     document.getElementById("bmu-verify-form").addEventListener("submit", submitBMUVerification);
 
+    // Order & GPS Delivery Agreement Modal triggers
+    const closeOrderBtn = document.getElementById("close-order-modal-btn");
+    if (closeOrderBtn) {
+        closeOrderBtn.addEventListener("click", () => {
+            document.getElementById("order-agreement-modal").classList.remove("active");
+        });
+    }
+    const orderQtyInput = document.getElementById("order-exact-qty");
+    if (orderQtyInput) orderQtyInput.addEventListener("input", updateOrderAgreementSummary);
+    const orderRiderSel = document.getElementById("order-rider-select");
+    if (orderRiderSel) orderRiderSel.addEventListener("change", updateOrderAgreementSummary);
+    const orderDestSel = document.getElementById("order-dest-select");
+    if (orderDestSel) {
+        orderDestSel.addEventListener("change", () => {
+            const opt = orderDestSel.options[orderDestSel.selectedIndex];
+            document.getElementById("order-dest-lat").value = opt.dataset.lat;
+            document.getElementById("order-dest-lng").value = opt.dataset.lng;
+            document.getElementById("order-gps-preview").textContent = `GPS: ${opt.dataset.lat}, ${opt.dataset.lng}`;
+        });
+    }
+    const useMyGpsBtn = document.getElementById("btn-order-use-my-gps");
+    if (useMyGpsBtn) {
+        useMyGpsBtn.addEventListener("click", () => {
+            if (!navigator.geolocation) {
+                alert("Browser Geolocation is not supported on this device.");
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(pos => {
+                const lat = pos.coords.latitude.toFixed(6);
+                const lng = pos.coords.longitude.toFixed(6);
+                document.getElementById("order-dest-lat").value = lat;
+                document.getElementById("order-dest-lng").value = lng;
+                document.getElementById("order-gps-preview").textContent = `My Device GPS: ${lat}, ${lng}`;
+            }, err => {
+                alert("Could not read GPS location: " + err.message);
+            });
+        });
+    }
+    const orderForm = document.getElementById("order-agreement-form");
+    if (orderForm) orderForm.addEventListener("submit", submitOrderAgreement);
+
+    // Live GPS Tracking Controls
+    const mapLayerSel = document.getElementById("gps-map-layer-select");
+    if (mapLayerSel) {
+        mapLayerSel.addEventListener("change", (e) => {
+            state.currentMapLayerKey = e.target.value;
+            if (state.mapInstance) {
+                applyMapTileLayer();
+            }
+        });
+    }
+    const shareGpsBtn = document.getElementById("btn-share-browser-gps");
+    if (shareGpsBtn) shareGpsBtn.addEventListener("click", toggleDeviceGpsBroadcast);
+
+    const sellerAgreeBtn = document.getElementById("btn-seller-agree");
+    if (sellerAgreeBtn) sellerAgreeBtn.addEventListener("click", () => handleDeliveryAction("agree", { side: "seller" }));
+    const riderAcceptBtn = document.getElementById("btn-rider-accept");
+    if (riderAcceptBtn) riderAcceptBtn.addEventListener("click", () => handleDeliveryAction("accept", { riderId: state.currentUser.username }));
+    const riderStartBtn = document.getElementById("btn-rider-start");
+    if (riderStartBtn) riderStartBtn.addEventListener("click", () => handleDeliveryAction("start", {}));
+    const confirmExactQtyBtn = document.getElementById("btn-confirm-exact-qty");
+    if (confirmExactQtyBtn) confirmExactQtyBtn.addEventListener("click", submitConfirmExactQuantity);
+
+    // Admin Fee Settings & Month Simulator
+    const adminFeesForm = document.getElementById("admin-fees-form");
+    if (adminFeesForm) adminFeesForm.addEventListener("submit", submitAdminFeeUpdate);
+    const adminSimBtn = document.getElementById("admin-sim-month-btn");
+    if (adminSimBtn) {
+        adminSimBtn.addEventListener("click", () => {
+            const targetUser = document.getElementById("admin-sim-user").value;
+            simulateMonthTick(targetUser);
+        });
+    }
+
     // Cooperative pooling trigger
     const createPoolBtn = document.getElementById("create-pool-btn");
     if (createPoolBtn) {
@@ -216,7 +348,121 @@ function setupEventListeners() {
     // Logout
     document.getElementById("logout-button").addEventListener("click", () => {
         showView("view-login");
+        switchLoginTab("personas");
     });
+}
+
+function switchLoginTab(tab) {
+    const tabDemo = document.getElementById("tab-demo-personas");
+    const tabReg = document.getElementById("tab-register-account");
+    const personasSec = document.getElementById("personas-section");
+    const regSec = document.getElementById("register-section");
+    if (!tabDemo || !tabReg || !personasSec || !regSec) return;
+
+    if (tab === "register") {
+        tabDemo.classList.remove("active");
+        tabReg.classList.add("active");
+        personasSec.classList.add("hidden");
+        regSec.classList.remove("hidden");
+        updateRegistrationFeePreview();
+    } else {
+        tabReg.classList.remove("active");
+        tabDemo.classList.add("active");
+        regSec.classList.add("hidden");
+        personasSec.classList.remove("hidden");
+    }
+}
+
+function updateRegistrationFeePreview() {
+    const cap = parseFloat(document.getElementById("reg-capital")?.value) || 0;
+    const regEl = document.getElementById("display-reg-fee");
+    const moEl = document.getElementById("display-monthly-fee");
+    const netEl = document.getElementById("display-net-capital");
+    if (regEl) regEl.textContent = "KSh 0.00 (Free)";
+    if (moEl) moEl.textContent = "KSh 500.00 / month";
+    if (netEl) netEl.textContent = "KSh " + cap.toLocaleString('en-KE', { minimumFractionDigits: 2 });
+}
+
+async function handleAccountRegistration(e) {
+    e.preventDefault();
+    const payload = {
+        username: document.getElementById("reg-username").value.trim(),
+        displayName: document.getElementById("reg-displayname").value.trim(),
+        password: document.getElementById("reg-password").value.trim(),
+        location: document.getElementById("reg-location").value,
+        role: document.getElementById("reg-role").value,
+        initialCapital: parseFloat(document.getElementById("reg-capital").value) || 0
+    };
+
+    try {
+        const res = await fetch(`${API_URL}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const ans = await res.json();
+        if (!ans.success) {
+            alert(ans.message || "Registration failed");
+            return;
+        }
+        // Add to persona switcher and auto-login
+        const switcher = document.getElementById("persona-switcher");
+        if (switcher && !Array.from(switcher.options).some(o => o.value === ans.user.username)) {
+            const opt = document.createElement("option");
+            opt.value = ans.user.username;
+            opt.textContent = `${ans.user.displayName} (${ans.user.role})`;
+            switcher.appendChild(opt);
+        }
+        switcher.value = ans.user.username;
+        alert(ans.message);
+        state.currentUser = ans.user;
+        applyLoggedInUser(ans.user);
+    } catch (err) {
+        alert("Failed to register account: " + err.message);
+    }
+}
+
+async function payMonthlyInstallment() {
+    if (!state.currentUser) return;
+    if (!confirm(`Pay monthly installment of KSh 500.00 to the System Owner from your wallet?`)) return;
+    try {
+        const res = await fetch(`${API_URL}/pay-installment`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: state.currentUser.username })
+        });
+        const ans = await res.json();
+        alert(ans.message);
+        if (ans.success && ans.user) {
+            state.currentUser = ans.user;
+            state.lastAlertedDueUser = null;
+            updateWalletUI(ans.user.balance);
+            updateSubscriptionAndCommissionUI();
+            pollServerState();
+        }
+    } catch (err) {
+        alert("Payment error: " + err.message);
+    }
+}
+
+async function simulateMonthTick(username) {
+    try {
+        const res = await fetch(`${API_URL}/simulate-month-tick`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username })
+        });
+        const ans = await res.json();
+        alert(ans.message);
+        state.lastAlertedDueUser = null;
+        if (state.currentUser && state.currentUser.username === username && ans.user) {
+            state.currentUser = ans.user;
+            updateSubscriptionAndCommissionUI();
+        }
+        pollServerState();
+    } catch (err) {
+        alert("Simulation failed: " + err.message);
+    }
 }
 
 // Switching Persona Handler
@@ -224,7 +470,7 @@ async function handlePersonaSwitch(username) {
     showView("view-loading");
     
     try {
-        // Authenticate mock session
+        // Authenticate session
         const response = await fetch(`${API_URL}/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -233,30 +479,104 @@ async function handlePersonaSwitch(username) {
         const result = await response.json();
         
         if (result.success) {
-            state.currentUser = result.user;
-            
-            // Update UI widgets
-            document.getElementById("user-display-name").textContent = state.currentUser.displayName;
-            document.getElementById("user-role-badge").textContent = state.currentUser.role;
-            updateWalletUI(state.currentUser.balance);
-            
-            // Build navigation menu items based on role
-            renderSidebarNavigation();
-            
-            // Automatically navigate to first tab of role
-            const tabs = roleViews[state.currentUser.role] || [];
-            if (tabs.length > 0) {
-                navigateToTab(tabs[0]);
-            } else {
-                showView("view-login");
-            }
+            applyLoggedInUser(result.user);
         }
     } catch (e) {
         console.error("Login failed, falling back to local simulation:", e);
         // Fallback for offline load
-        state.currentUser = { username: username, role: "Fisher", displayName: "Juma Omari (Offline)", balance: 2500 };
+        state.currentUser = { username: username, role: "Fisher", displayName: "Juma Omari (Offline)", balance: 2500, isTradingRole: true, monthlyDue: false, firstTradeFree: false };
         renderSidebarNavigation();
         showView("view-fisher-dashboard");
+    }
+}
+
+function applyLoggedInUser(user) {
+    state.currentUser = user;
+    document.getElementById("user-display-name").textContent = state.currentUser.displayName;
+    document.getElementById("user-role-badge").textContent = state.currentUser.role;
+    updateWalletUI(state.currentUser.balance);
+    updateSubscriptionAndCommissionUI();
+    renderSidebarNavigation();
+
+    const tabs = roleViews[state.currentUser.role] || [];
+    if (tabs.length > 0) {
+        navigateToTab(tabs[0]);
+    } else {
+        showView("view-login");
+    }
+}
+
+function updateSubscriptionAndCommissionUI() {
+    const user = state.currentUser;
+    if (!user) return;
+
+    const commBadge = document.getElementById("header-comm-badge");
+    const commText = document.getElementById("header-comm-text");
+    const subBadge = document.getElementById("header-sub-badge");
+    const subText = document.getElementById("header-sub-text");
+    const dueBanner = document.getElementById("monthly-due-banner");
+    const dueBannerMsg = document.getElementById("monthly-due-banner-msg");
+    const firstTradeBanner = document.getElementById("first-trade-free-banner");
+
+    if (user.isTradingRole) {
+        if (commBadge) commBadge.style.display = "flex";
+        if (user.firstTradeFree) {
+            if (commText) commText.textContent = "1st Trade: 0% FREE";
+            if (commBadge) {
+                commBadge.style.borderColor = "var(--color-emerald)";
+                commBadge.style.background = "rgba(16, 185, 129, 0.15)";
+            }
+            if (firstTradeBanner) firstTradeBanner.classList.remove("hidden");
+        } else {
+            if (commText) commText.textContent = "0.5% Owner Comm";
+            if (commBadge) {
+                commBadge.style.borderColor = "var(--color-teal)";
+                commBadge.style.background = "rgba(20, 184, 166, 0.12)";
+            }
+            if (firstTradeBanner) firstTradeBanner.classList.add("hidden");
+        }
+
+        if (subBadge) subBadge.style.display = "flex";
+        if (user.monthlyDue) {
+            if (subText) subText.textContent = "DUE NOW: KSh 500";
+            if (subBadge) {
+                subBadge.style.borderColor = "var(--color-red)";
+                subBadge.style.background = "rgba(239, 68, 68, 0.2)";
+            }
+            if (dueBanner) dueBanner.classList.remove("hidden");
+            if (dueBannerMsg) {
+                dueBannerMsg.textContent = `1-Month Alert for ${user.displayName} (${user.role}): Your monthly cycle is complete. Please pay KSh 500.00 monthly installment to the system owner.`;
+            }
+            if (state.lastAlertedDueUser !== user.username) {
+                state.lastAlertedDueUser = user.username;
+                // Non-blocking toast alert in console + subtle notification if desired
+                setTimeout(() => {
+                    if (state.currentUser && state.currentUser.username === user.username && state.currentUser.monthlyDue) {
+                        alert(`MONTHLY INSTALLMENT ALERT (KSh 500)\n\nHello ${user.displayName}, a full 1-month cycle has elapsed. Please pay your KSh 500.00 monthly installment using the alert banner or header badge.`);
+                    }
+                }, 400);
+            }
+        } else {
+            const days = user.daysUntilDue != null ? user.daysUntilDue : 30;
+            if (subText) subText.textContent = `KSh 500 (${days}d left)`;
+            if (subBadge) {
+                subBadge.style.borderColor = "var(--color-gold)";
+                subBadge.style.background = "rgba(245, 158, 11, 0.15)";
+            }
+            if (dueBanner) dueBanner.classList.add("hidden");
+        }
+    } else {
+        if (commBadge) commBadge.style.display = "none";
+        if (subBadge) subBadge.style.display = "none";
+        if (dueBanner) dueBanner.classList.add("hidden");
+        if (firstTradeBanner) firstTradeBanner.classList.add("hidden");
+    }
+
+    // Fisher dashboard card text
+    const fisherSubDueTxt = document.getElementById("fisher-sub-due-txt");
+    if (fisherSubDueTxt && user.isTradingRole) {
+        fisherSubDueTxt.textContent = user.monthlyDue ? "DUE NOW! 1 month elapsed" : `Next due in ${user.daysUntilDue || 30} days`;
+        fisherSubDueTxt.style.color = user.monthlyDue ? "var(--color-red)" : "var(--text-muted)";
     }
 }
 
@@ -322,6 +642,11 @@ function triggerViewLoad(tabId) {
 
     if (tabId === "dashboard" && state.currentUser.role === "Fisher") {
         renderFisherDashboard();
+    } else if (tabId === "tracking") {
+        renderLiveTracking();
+        setTimeout(() => {
+            if (state.mapInstance) state.mapInstance.invalidateSize();
+        }, 120);
     } else if (tabId === "bmu") {
         renderBMUInspector();
     } else if (tabId === "coop") {
@@ -341,10 +666,13 @@ function triggerViewLoad(tabId) {
 
 // Polling data updates
 async function pollServerState() {
-    if (!state.networkOnline) return; // skip API fetches in offline mode
+    if (!state.networkOnline) {
+        if (state.activeView === "view-live-tracking") renderLiveTracking();
+        return; // skip API fetches in offline mode
+    }
 
     try {
-        const [listingsRes, auctionsRes, poolsRes, bookingsRes, sfpiRes, profilesRes, escrowsRes, statsRes] = await Promise.all([
+        const [listingsRes, auctionsRes, poolsRes, bookingsRes, sfpiRes, profilesRes, escrowsRes, deliveriesRes, statsRes] = await Promise.all([
             fetch(`${API_URL}/catch-listings`).then(r => r.json()),
             fetch(`${API_URL}/auctions`).then(r => r.json()),
             fetch(`${API_URL}/coop-pools`).then(r => r.json()),
@@ -352,6 +680,7 @@ async function pollServerState() {
             fetch(`${API_URL}/sfpi`).then(r => r.json()),
             fetch(`${API_URL}/trade-profiles`).then(r => r.json()),
             fetch(`${API_URL}/escrow-txs`).then(r => r.json()),
+            fetch(`${API_URL}/deliveries`).then(r => r.json()),
             fetch(`${API_URL}/market-fairness`).then(r => r.json())
         ]);
 
@@ -362,11 +691,14 @@ async function pollServerState() {
         state.sfpi = sfpiRes;
         state.tradeProfiles = profilesRes;
         state.escrowTxs = escrowsRes;
+        state.deliveries = deliveriesRes;
         state.marketStats = statsRes;
 
         // Dynamic visual updates for currently active views
         if (state.activeView === "view-fisher-dashboard") {
             renderFisherDashboard();
+        } else if (state.activeView === "view-live-tracking") {
+            renderLiveTracking();
         } else if (state.activeView === "view-bmu-panel") {
             renderBMUInspector();
         } else if (state.activeView === "view-coop-panel") {
@@ -379,8 +711,6 @@ async function pollServerState() {
             renderAnalyticsDashboards();
         }
 
-        // Live update active user balance
-        const me = state.listings.find(l => l.fisherId === state.currentUser.username) || {}; // update profile rates
         updateUserHeaderWidget();
 
     } catch (e) {
@@ -389,14 +719,16 @@ async function pollServerState() {
 }
 
 function updateUserHeaderWidget() {
-    // Poll updates current balance from backend users pool if available
+    if (!state.currentUser) return;
     fetch(`${API_URL}/users`)
         .then(r => r.json())
         .then(users => {
+            state.allUsers = users;
             const match = users.find(u => u.username === state.currentUser.username);
             if (match) {
-                state.currentUser.balance = match.balance;
+                state.currentUser = match;
                 updateWalletUI(state.currentUser.balance);
+                updateSubscriptionAndCommissionUI();
             }
         }).catch(() => {});
 }
@@ -456,7 +788,11 @@ function renderFisherDashboard() {
         let actionBtn = '';
         if (cl.status === 'Pending Escrow') {
             // Funds locked in escrow, awaiting delivery confirmation
-            actionBtn = `<button class="btn btn-primary btn-sm confirm-release-btn" data-id="${cl.id}"><i class="fa-solid fa-circle-check"></i> Release Escrow</button>`;
+            actionBtn = `
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-secondary btn-sm track-gps-btn" data-id="${cl.id}"><i class="fa-solid fa-route"></i> Track GPS</button>
+                    <button class="btn btn-primary btn-sm confirm-release-btn" data-id="${cl.id}"><i class="fa-solid fa-circle-check"></i> Release Escrow</button>
+                </div>`;
         } else if (cl.status === 'Direct Market') {
             actionBtn = `<button class="btn btn-secondary btn-sm start-auction-btn" data-id="${cl.id}"><i class="fa-solid fa-gavel"></i> Put to Auction</button>`;
         } else if (cl.status === 'Offline Cached') {
@@ -489,6 +825,16 @@ function renderFisherDashboard() {
     });
 
     // Bind dynamic actions
+    document.querySelectorAll(".track-gps-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            const listingId = e.currentTarget.dataset.id;
+            const trip = (state.deliveries || []).find(t => t.listingId === listingId);
+            if (trip) state.selectedTripId = trip.id;
+            const trackTab = (roleViews[state.currentUser.role] || []).find(t => t.id === "tracking");
+            if (trackTab) navigateToTab(trackTab);
+        });
+    });
+
     document.querySelectorAll(".confirm-release-btn").forEach(btn => {
         btn.addEventListener("click", async (e) => {
             const id = e.currentTarget.dataset.id;
@@ -499,8 +845,10 @@ function renderFisherDashboard() {
             });
             const ans = await res.json();
             if (ans.success) {
-                alert("Escrow release confirmed! Funds deposited into your mobile wallet.");
+                alert(ans.message || "Escrow release confirmed! Funds deposited into your mobile wallet.");
                 pollServerState();
+            } else {
+                alert(ans.message || "Could not release escrow.");
             }
         });
     });
@@ -649,9 +997,9 @@ async function submitWizardCatchListing() {
 
     if (!state.networkOnline) {
         // Offline Cache Mechanism
-        payload.id = "OFF-" + String.format("%03d", state.offlineCache.length + 1);
+        payload.id = "OFF-" + String(state.offlineCache.length + 1).padStart(3, '0');
         payload.status = "Offline Cached";
-        payload.timestamp = System.currentTimeMillis ? System.currentTimeMillis() : Date.now();
+        payload.timestamp = Date.now();
         payload.verifiedWeight = 0.0;
         
         state.offlineCache.push(payload);
@@ -738,10 +1086,13 @@ function calculateDecisionMargins() {
         platformAverageRate = state.sfpi[species][loc];
     }
 
-    // Platform Deductions Calculation
-    const transportCost = 1500.0; // flat rate for delivery transport to nearby buyer/coop
+    // Platform Deductions Calculation (0.5% Owner Commission; 0% on 1st Trade)
+    const transportCost = 450.0; // Bolt/Uber rider dispatch rate
     const storageCost = 300.0; // flat 1 day cold room hub fee
-    const commission = (platformAverageRate * weight) * 0.02; // 2% service charge
+    const isFirstFree = state.currentUser && state.currentUser.firstTradeFree;
+    const commRate = isFirstFree ? 0.0 : 0.005; // 0.5% owner commission
+    const commLabel = isFirstFree ? "0% (First Trade FREE)" : "0.5% Owner Commission";
+    const commission = (platformAverageRate * weight) * commRate;
 
     const platformGross = platformAverageRate * weight;
     const platformNet = platformGross - transportCost - storageCost - commission;
@@ -766,7 +1117,7 @@ function calculateDecisionMargins() {
                     <span>KSh ${platformGross.toLocaleString()}</span>
                 </div>
                 <div class="comparison-row text-red">
-                    <span>Less: Transport Fee</span>
+                    <span>Less: Rider Delivery Fee</span>
                     <span>- KSh ${transportCost.toFixed(2)}</span>
                 </div>
                 <div class="comparison-row text-red">
@@ -774,7 +1125,7 @@ function calculateDecisionMargins() {
                     <span>- KSh ${storageCost.toFixed(2)}</span>
                 </div>
                 <div class="comparison-row text-red">
-                    <span>Less: Escrow commission (2%)</span>
+                    <span>Less: ${commLabel}</span>
                     <span>- KSh ${commission.toFixed(2)}</span>
                 </div>
                 <div class="comparison-row total-row text-emerald">
@@ -812,7 +1163,7 @@ function calculateDecisionMargins() {
                     <span>KSh ${platformAverageRate.toFixed(2)}/kg</span>
                 </div>
                 <div class="comparison-row text-red">
-                    <span>Less: Platform Fees</span>
+                    <span>Less: Platform Fees (${commLabel})</span>
                     <span>- KSh ${(transportCost + storageCost + commission).toLocaleString()}</span>
                 </div>
                 <div class="comparison-row total-row">
@@ -1011,28 +1362,116 @@ function renderMarketplace() {
             <td>${cl.qualityScore}/10</td>
             <td>KSh ${cl.priceExpectation}/kg</td>
             <td><strong>KSh ${total.toLocaleString()}</strong></td>
-            <td><button class="btn btn-primary btn-sm buy-now-btn" data-id="${cl.id}"><i class="fa-solid fa-cart-shopping"></i> Purchase</button></td>
+            <td><button class="btn btn-primary btn-sm buy-now-btn" data-id="${cl.id}"><i class="fa-solid fa-route"></i> Order & Track</button></td>
         `;
         tableBody.appendChild(tr);
     });
 
     document.querySelectorAll(".buy-now-btn").forEach(btn => {
-        btn.addEventListener("click", async (e) => {
+        btn.addEventListener("click", (e) => {
             const id = e.currentTarget.dataset.id;
-            const res = await fetch(`${API_URL}/escrow-deposit`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ listingId: id, buyerId: state.currentUser.username })
-            });
-            const ans = await res.json();
-            if (ans.success) {
-                alert(`Order confirmed! KSh ${(ans.listing.salePrice * (ans.listing.verifiedWeight || ans.listing.weight)).toLocaleString()} locked in Escrow. QR Passport generated.`);
-                pollServerState();
-            } else {
-                alert(ans.message || "Failed to purchase listing.");
-            }
+            openOrderAgreementModal(id);
         });
     });
+}
+
+function openOrderAgreementModal(listingId) {
+    const cl = state.listings.find(item => item.id === listingId);
+    if (!cl) return;
+    const availWeight = cl.verifiedWeight > 0 ? cl.verifiedWeight : cl.weight;
+    const unitPrice = cl.salePrice > 0 ? cl.salePrice : cl.priceExpectation;
+
+    document.getElementById("order-listing-id").value = cl.id;
+    document.getElementById("order-unit-price").value = unitPrice;
+    document.getElementById("order-max-qty").value = availWeight;
+
+    const qtyInput = document.getElementById("order-exact-qty");
+    qtyInput.max = availWeight;
+    qtyInput.value = Math.min(availWeight, 50);
+
+    document.getElementById("order-listing-snippet").innerHTML = `
+        <div><strong>Lot ID:</strong> ${cl.id} (${cl.species})</div>
+        <div><strong>Pickup Corner:</strong> ${cl.landingLocation}</div>
+        <div><strong>Available Stock:</strong> ${availWeight} kg</div>
+        <div><strong>Agreed Rate:</strong> KSh ${unitPrice}/kg</div>
+    `;
+
+    updateOrderAgreementSummary();
+    document.getElementById("order-agreement-modal").classList.add("active");
+}
+
+function updateOrderAgreementSummary() {
+    const qty = parseFloat(document.getElementById("order-exact-qty").value) || 0;
+    const unitPrice = parseFloat(document.getElementById("order-unit-price").value) || 0;
+    const riderSel = document.getElementById("order-rider-select");
+    const deliveryFee = parseFloat(riderSel.options[riderSel.selectedIndex]?.dataset.fee) || 450;
+
+    const fishCost = qty * unitPrice;
+    const isFirstFree = state.currentUser && state.currentUser.firstTradeFree;
+    const commAmt = isFirstFree ? 0 : Math.round((fishCost * 0.005) * 100) / 100;
+    const escrowLock = fishCost + deliveryFee;
+
+    document.getElementById("order-sum-qty").textContent = qty.toFixed(1);
+    document.getElementById("order-sum-fish").textContent = "KSh " + fishCost.toLocaleString('en-KE', { minimumFractionDigits: 2 });
+    document.getElementById("order-sum-delivery").textContent = "KSh " + deliveryFee.toLocaleString('en-KE', { minimumFractionDigits: 2 });
+    document.getElementById("order-comm-label").textContent = isFirstFree ? "0% FREE 1st Trade" : "0.5%";
+    document.getElementById("order-sum-comm").textContent = isFirstFree ? "KSh 0.00 (FREE)" : "KSh " + commAmt.toLocaleString('en-KE', { minimumFractionDigits: 2 });
+    document.getElementById("order-sum-total").textContent = "KSh " + escrowLock.toLocaleString('en-KE', { minimumFractionDigits: 2 });
+}
+
+async function submitOrderAgreement(e) {
+    e.preventDefault();
+    const listingId = document.getElementById("order-listing-id").value;
+    const maxQty = parseFloat(document.getElementById("order-max-qty").value) || 0;
+    const qty = parseFloat(document.getElementById("order-exact-qty").value) || 0;
+
+    if (qty <= 0 || qty > maxQty + 0.001) {
+        alert(`Please enter an exact quantity between 0.5 kg and ${maxQty} kg.`);
+        return;
+    }
+
+    const destSel = document.getElementById("order-dest-select");
+    const destName = destSel.value;
+    const destLat = parseFloat(document.getElementById("order-dest-lat").value);
+    const destLng = parseFloat(document.getElementById("order-dest-lng").value);
+    const riderSel = document.getElementById("order-rider-select");
+    const riderId = riderSel.value;
+    const deliveryFee = parseFloat(riderSel.options[riderSel.selectedIndex]?.dataset.fee) || 450;
+
+    const res = await fetch(`${API_URL}/escrow-deposit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            listingId,
+            buyerId: state.currentUser.username,
+            quantityKg: qty,
+            destName,
+            destLat,
+            destLng,
+            deliveryFee,
+            riderId
+        })
+    });
+    const ans = await res.json();
+    if (!ans.success) {
+        alert(ans.message || "Failed to place escrow order.");
+        return;
+    }
+
+    document.getElementById("order-agreement-modal").classList.remove("active");
+    alert(ans.message);
+    if (ans.trip) {
+        state.selectedTripId = ans.trip.id;
+    }
+    await pollServerState();
+    // Navigate directly to Live GPS Tracking view (Bolt/Uber experience)
+    const tabs = roleViews[state.currentUser.role] || [];
+    const trackTab = tabs.find(t => t.id === "tracking");
+    if (trackTab) {
+        navigateToTab(trackTab);
+    } else {
+        renderMarketplace();
+    }
 }
 
 function updateLiveAuctionsGrid() {
@@ -1053,7 +1492,7 @@ function updateLiveAuctionsGrid() {
 
         const timeLeft = Math.max(0, Math.round((auc.endTimeMillis - Date.now()) / 1000));
         const minStr = Math.floor(timeLeft / 60);
-        const secStr = String.format("03d", timeLeft % 60).substring(1); // pads correctly
+        const secStr = String(timeLeft % 60).padStart(2, '0');
 
         card.innerHTML = `
             <div class="auction-timer"><i class="fa-solid fa-stopwatch"></i> ${minStr}:${secStr}</div>
@@ -1095,6 +1534,333 @@ function updateLiveAuctionsGrid() {
             }
         });
     });
+}
+
+// --- LIVE BOLT / UBER GPS TRACKING & ESCROW VERIFICATION ---
+function renderLiveTracking() {
+    const strip = document.getElementById("trip-selector-strip");
+    const emptyEl = document.getElementById("tracking-empty-state");
+    const detailsEl = document.getElementById("tracking-trip-details");
+    if (!strip) return;
+
+    const myRole = state.currentUser ? state.currentUser.role : "";
+    const me = state.currentUser ? state.currentUser.username : "";
+
+    // Show trips involving the user (or all trips for Admin/Rider/Coop)
+    let visibleTrips = state.deliveries || [];
+    if (myRole === "Fisher") {
+        const own = visibleTrips.filter(t => t.sellerId === me);
+        if (own.length > 0) visibleTrips = own;
+    } else if (myRole.includes("Buyer") || myRole.includes("Restaurant") || myRole.includes("Processor") || myRole.includes("Supermarket")) {
+        const own = visibleTrips.filter(t => t.buyerId === me);
+        if (own.length > 0) visibleTrips = own;
+    }
+
+    strip.innerHTML = "";
+    if (visibleTrips.length === 0) {
+        if (emptyEl) emptyEl.classList.remove("hidden");
+        if (detailsEl) detailsEl.classList.add("hidden");
+        return;
+    }
+
+    if (emptyEl) emptyEl.classList.add("hidden");
+    if (detailsEl) detailsEl.classList.remove("hidden");
+
+    if (!state.selectedTripId || !visibleTrips.some(t => t.id === state.selectedTripId)) {
+        const activeFirst = visibleTrips.find(t => t.status !== "Confirmed & Paid") || visibleTrips[0];
+        state.selectedTripId = activeFirst.id;
+    }
+
+    visibleTrips.forEach(t => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = `trip-pill ${t.id === state.selectedTripId ? 'active' : ''}`;
+        pill.innerHTML = `<i class="fa-solid fa-motorcycle"></i> ${t.id}: ${t.species} (${t.agreedQuantityKg}kg) <span class="badge ${t.status === 'Confirmed & Paid' ? 'badge-success' : 'badge-active'}">${t.status}</span>`;
+        pill.addEventListener("click", () => {
+            state.selectedTripId = t.id;
+            renderLiveTracking();
+        });
+        strip.appendChild(pill);
+    });
+
+    const trip = visibleTrips.find(t => t.id === state.selectedTripId);
+    if (!trip) return;
+
+    // Telemetry header
+    document.getElementById("gps-origin-name").textContent = trip.originName;
+    document.getElementById("gps-dest-name").textContent = trip.destName;
+    document.getElementById("gps-eta-text").textContent = trip.status === "Confirmed & Paid" ? "Delivered" : `${trip.speedKmh.toFixed(0)} km/h • ${trip.etaMinutes} min`;
+    document.getElementById("gps-progress-text").textContent = `${Math.round(trip.progress * 100)}%`;
+
+    const badge = document.getElementById("gps-trip-status-badge");
+    badge.textContent = trip.status;
+    badge.className = `badge ${trip.status === 'Confirmed & Paid' ? 'badge-success' : (trip.status === 'Quantity Disputed' ? 'badge-pending' : 'badge-active')}`;
+
+    const gmapUrl = `https://www.google.com/maps/dir/?api=1&origin=${trip.originLat},${trip.originLng}&destination=${trip.destLat},${trip.destLng}&travelmode=driving`;
+    const gmapLink = document.getElementById("open-google-maps-link");
+    if (gmapLink) gmapLink.href = gmapUrl;
+
+    // Escrow & Agreement details
+    const totalLocked = trip.fishEscrowAmount + trip.deliveryFee;
+    document.getElementById("tracking-escrow-amount").textContent = "KSh " + totalLocked.toLocaleString('en-KE', { minimumFractionDigits: 2 });
+    const escrowBox = document.getElementById("tracking-escrow-box");
+    const escrowMeta = document.getElementById("tracking-escrow-meta");
+    if (trip.status === "Confirmed & Paid") {
+        escrowBox.classList.add("released");
+        escrowMeta.textContent = `ESCROW RELEASED • Owner 0.5% Commission Paid: KSh ${trip.totalCommissionPaid.toFixed(2)}`;
+    } else {
+        escrowBox.classList.remove("released");
+        escrowMeta.textContent = `Escrow ID: ${trip.escrowTxId} (Fish: KSh ${trip.fishEscrowAmount.toLocaleString()} + Rider: KSh ${trip.deliveryFee}) • 0.5% Owner Comm (0% on 1st Trade)`;
+    }
+
+    document.getElementById("trk-ids").textContent = `${trip.id} / ${trip.listingId}`;
+    document.getElementById("trk-species").textContent = `${trip.species} (@ KSh ${trip.unitPrice}/kg)`;
+    document.getElementById("trk-agreed-qty").textContent = `${trip.agreedQuantityKg.toFixed(2)} kg`;
+    document.getElementById("trk-seller").textContent = `${trip.sellerId} (${trip.originName})`;
+    document.getElementById("trk-buyer").textContent = `${trip.buyerId} (${trip.destName})`;
+    document.getElementById("trk-rider").textContent = trip.riderId;
+    document.getElementById("trk-coords").textContent = `${trip.currentLat.toFixed(4)}, ${trip.currentLng.toFixed(4)}`;
+
+    // Agreement pills
+    const bPill = document.getElementById("agree-buyer-pill");
+    const sPill = document.getElementById("agree-seller-pill");
+    const rPill = document.getElementById("agree-rider-pill");
+    bPill.className = `agree-pill ${trip.buyerAgreed ? 'done' : ''}`;
+    sPill.className = `agree-pill ${trip.sellerAgreed ? 'done' : ''}`;
+    rPill.className = `agree-pill ${trip.riderAccepted ? 'done' : ''}`;
+
+    // Role-specific action buttons
+    const sellerAgreeBtn = document.getElementById("btn-seller-agree");
+    const riderAcceptBtn = document.getElementById("btn-rider-accept");
+    const riderStartBtn = document.getElementById("btn-rider-start");
+    const qtyBox = document.getElementById("qty-verify-box");
+    const deliveredInput = document.getElementById("confirm-delivered-qty");
+    const disputeEl = document.getElementById("qty-dispute-alert");
+
+    const isDone = trip.status === "Confirmed & Paid";
+    sellerAgreeBtn.classList.toggle("hidden", isDone || trip.sellerAgreed);
+    riderAcceptBtn.classList.toggle("hidden", isDone || trip.riderAccepted);
+    riderStartBtn.classList.toggle("hidden", isDone || trip.status === "In Transit" || trip.status === "Arrived at Destination");
+    qtyBox.classList.toggle("hidden", isDone);
+
+    if (!deliveredInput.value || deliveredInput.dataset.tripId !== trip.id) {
+        deliveredInput.value = trip.agreedQuantityKg;
+        deliveredInput.dataset.tripId = trip.id;
+    }
+
+    if (trip.disputeNote) {
+        disputeEl.textContent = trip.disputeNote;
+        disputeEl.classList.remove("hidden");
+    } else {
+        disputeEl.classList.add("hidden");
+    }
+
+    // Update Google Map / Leaflet or Offline Fallback Radar
+    initOrUpdateGpsMap(trip);
+}
+
+function getTileUrlForKey(key) {
+    if (key === "google_hybrid") return "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}";
+    if (key === "osm") return "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+    return "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}";
+}
+
+function applyMapTileLayer() {
+    if (!state.mapInstance || typeof L === "undefined") return;
+    if (state.mapTileLayer) {
+        state.mapInstance.removeLayer(state.mapTileLayer);
+    }
+    state.mapTileLayer = L.tileLayer(getTileUrlForKey(state.currentMapLayerKey), {
+        maxZoom: 19,
+        attribution: "GPS Live Tracker"
+    }).addTo(state.mapInstance);
+}
+
+function initOrUpdateGpsMap(trip) {
+    const mapDiv = document.getElementById("gps-google-map");
+    const fallbackCanvas = document.getElementById("gps-fallback-canvas");
+    if (!mapDiv || !fallbackCanvas) return;
+
+    if (typeof L === "undefined" || !state.networkOnline) {
+        mapDiv.classList.add("hidden");
+        fallbackCanvas.classList.remove("hidden");
+        drawFallbackRadar(fallbackCanvas, trip);
+        return;
+    }
+
+    mapDiv.classList.remove("hidden");
+    fallbackCanvas.classList.add("hidden");
+
+    const originPt = [trip.originLat, trip.originLng];
+    const destPt = [trip.destLat, trip.destLng];
+    const currPt = [trip.currentLat, trip.currentLng];
+
+    if (!state.mapInstance) {
+        state.mapInstance = L.map("gps-google-map", { zoomControl: true }).setView(currPt, 12);
+        applyMapTileLayer();
+    }
+
+    // Origin Marker
+    const originIcon = L.divIcon({
+        className: 'custom-gps-pin',
+        html: `<div class="gps-pin origin"><i class="fa-solid fa-fish"></i></div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+    });
+    const destIcon = L.divIcon({
+        className: 'custom-gps-pin',
+        html: `<div class="gps-pin dest"><i class="fa-solid fa-flag-checkered"></i></div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+    });
+    const riderIcon = L.divIcon({
+        className: 'custom-gps-pin',
+        html: `<div class="gps-pin rider"><i class="fa-solid fa-motorcycle"></i></div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+    });
+
+    if (!state.mapMarkers.origin) {
+        state.mapMarkers.origin = L.marker(originPt, { icon: originIcon }).addTo(state.mapInstance);
+        state.mapMarkers.dest = L.marker(destPt, { icon: destIcon }).addTo(state.mapInstance);
+        state.mapMarkers.rider = L.marker(currPt, { icon: riderIcon }).addTo(state.mapInstance);
+    } else {
+        state.mapMarkers.origin.setLatLng(originPt);
+        state.mapMarkers.dest.setLatLng(destPt);
+        state.mapMarkers.rider.setLatLng(currPt);
+    }
+
+    state.mapMarkers.origin.bindPopup(`<strong>Pickup Corner:</strong> ${trip.originName}<br>${trip.species} (${trip.agreedQuantityKg} kg)`);
+    state.mapMarkers.dest.bindPopup(`<strong>Customer Dropoff:</strong> ${trip.destName}<br>Buyer: ${trip.buyerId}`);
+    state.mapMarkers.rider.bindPopup(`<strong>Rider: ${trip.riderId}</strong><br>Status: ${trip.status}<br>ETA: ${trip.etaMinutes} min`);
+
+    if (state.mapRouteLine) state.mapInstance.removeLayer(state.mapRouteLine);
+    if (state.mapCoveredLine) state.mapInstance.removeLayer(state.mapCoveredLine);
+
+    state.mapRouteLine = L.polyline([originPt, destPt], { color: '#3b82f6', weight: 4, dashArray: '8, 8', opacity: 0.7 }).addTo(state.mapInstance);
+    state.mapCoveredLine = L.polyline([originPt, currPt], { color: '#10b981', weight: 5, opacity: 0.95 }).addTo(state.mapInstance);
+
+    if (state.mapMarkers.lastTripId !== trip.id) {
+        state.mapMarkers.lastTripId = trip.id;
+        const bounds = L.latLngBounds([originPt, destPt, currPt]);
+        state.mapInstance.fitBounds(bounds, { padding: [45, 45] });
+    }
+}
+
+function drawFallbackRadar(canvas, trip) {
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Dark map grid background
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    const ox = 90, oy = h - 75;
+    const dx = w - 90, dy = 75;
+    const cx = ox + (dx - ox) * trip.progress;
+    const cy = oy + (dy - oy) * trip.progress;
+
+    // Planned route dashed
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = "#3b82f6";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(dx, dy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Covered route
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(cx, cy); ctx.stroke();
+
+    // Origin, Dest, Rider dots
+    ctx.fillStyle = "#14b8a6";
+    ctx.beginPath(); ctx.arc(ox, oy, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 12px Inter, sans-serif";
+    ctx.fillText(`Pickup: ${trip.originName}`, ox - 45, oy + 26);
+
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath(); ctx.arc(dx, dy, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillText(`Dropoff: ${trip.destName}`, dx - 85, dy - 18);
+
+    ctx.fillStyle = "#10b981";
+    ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(`Rider (${Math.round(trip.progress * 100)}%)`, cx - 32, cy - 20);
+}
+
+async function handleDeliveryAction(action, bodyPayload) {
+    if (!state.selectedTripId) return;
+    const payload = { tripId: state.selectedTripId, ...bodyPayload };
+    const res = await fetch(`${API_URL}/delivery/${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const ans = await res.json();
+    if (ans.success) {
+        await pollServerState();
+        renderLiveTracking();
+    } else {
+        alert(ans.message || "Action failed");
+    }
+}
+
+function toggleDeviceGpsBroadcast() {
+    if (!state.selectedTripId) return;
+    if (state.gpsWatchId !== null) {
+        navigator.geolocation.clearWatch(state.gpsWatchId);
+        state.gpsWatchId = null;
+        document.getElementById("btn-share-browser-gps").innerHTML = `<i class="fa-solid fa-satellite-dish"></i> Use Device GPS`;
+        return;
+    }
+    if (!navigator.geolocation) {
+        alert("Geolocation not supported by this browser.");
+        return;
+    }
+    document.getElementById("btn-share-browser-gps").innerHTML = `<i class="fa-solid fa-tower-broadcast fa-beat"></i> Live GPS Active`;
+    state.gpsWatchId = navigator.geolocation.watchPosition(async (pos) => {
+        await fetch(`${API_URL}/delivery/update-location`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                tripId: state.selectedTripId,
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude
+            })
+        });
+        pollServerState();
+    }, err => {
+        alert("GPS error: " + err.message);
+    }, { enableHighAccuracy: true });
+}
+
+async function submitConfirmExactQuantity() {
+    if (!state.selectedTripId) return;
+    const deliveredQty = parseFloat(document.getElementById("confirm-delivered-qty").value) || 0;
+    const res = await fetch(`${API_URL}/delivery/confirm-delivery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            tripId: state.selectedTripId,
+            deliveredQuantityKg: deliveredQty
+        })
+    });
+    const ans = await res.json();
+    alert(ans.message);
+    await pollServerState();
+    renderLiveTracking();
 }
 
 // --- TRACEABILITY & QR CERTIFICATE SYSTEM ---
@@ -1213,9 +1979,11 @@ async function handleLogisticsBooking(e) {
     });
     const ans = await res.json();
     if (ans.success) {
-        alert(`Logistics booking ${ans.booking.id} confirmed and paid!`);
+        alert(ans.message || `Logistics booking ${ans.booking.id} confirmed and paid!`);
         pollServerState();
         renderLogisticsBookings();
+    } else {
+        alert(ans.message || "Booking failed");
     }
 }
 
@@ -1231,8 +1999,44 @@ function renderAnalyticsDashboards() {
     document.getElementById("metric-escrow").textContent = "KSh " + (stats.totalEscrowLocked + stats.totalEscrowReleased).toLocaleString(undefined, {maximumFractionDigits: 0});
 }
 
-// --- ADMIN SYSTEM REGISTRIES ---
-function renderAdminDashboard() {
+// --- ADMIN / OWNER SYSTEM REGISTRIES ---
+async function renderAdminDashboard() {
+    // Load fee & commission stats from backend
+    try {
+        const stats = await fetch(`${API_URL}/admin/fee-stats`).then(r => r.json());
+        if (stats && stats.success) {
+            state.feeStats = stats;
+            const commPct = ((stats.commissionRate || 0.005) * 100).toFixed(1);
+            document.getElementById("admin-stat-earnings").textContent = "KSh " + (stats.ownerBalance || stats.adminEarnings || 0).toLocaleString('en-KE', { minimumFractionDigits: 2 });
+            document.getElementById("admin-stat-comm-rev").textContent = "KSh " + (stats.ownerCommissionEarnings || 0).toLocaleString('en-KE', { minimumFractionDigits: 2 });
+            document.getElementById("admin-stat-monthly-rev").textContent = "KSh " + (stats.ownerMonthlyEarnings || 0).toLocaleString('en-KE', { minimumFractionDigits: 2 });
+            document.getElementById("admin-stat-rate-display").textContent = `${commPct}% / KSh ${(stats.fees?.Seller?.monthlyFee || 500)} mo`;
+
+            // Populate Revenue Audit Trail table
+            const payBody = document.querySelector("#admin-payments-table tbody");
+            if (payBody) {
+                payBody.innerHTML = "";
+                if (!stats.payments || stats.payments.length === 0) {
+                    payBody.innerHTML = `<tr><td colspan="5" class="text-center">No commission or monthly installment payments logged yet.</td></tr>`;
+                } else {
+                    [...stats.payments].reverse().forEach(p => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td><strong>${p.txId}</strong></td>
+                            <td>${p.username}</td>
+                            <td>${p.role}</td>
+                            <td>${p.feeType}</td>
+                            <td class="text-emerald"><strong>KSh ${p.amount.toLocaleString('en-KE', { minimumFractionDigits: 2 })}</strong></td>
+                        `;
+                        payBody.appendChild(tr);
+                    });
+                }
+            }
+        }
+    } catch (e) {
+        console.warn("Could not load admin fee stats:", e);
+    }
+
     const tableBody = document.querySelector("#admin-escrow-table tbody");
     if (!tableBody) return;
     tableBody.innerHTML = "";
@@ -1271,8 +2075,35 @@ function renderAdminDashboard() {
     document.querySelectorAll(".admin-refund-btn").forEach(b => {
         b.addEventListener("click", async (e) => {
             const id = e.currentTarget.dataset.id;
-            alert("Dispute Resolved. Refunding buyer's mobile wallet balance directly.");
-            // Mock delete/refund if user wants to play with dispute
+            const res = await fetch(`${API_URL}/admin/escrow-refund`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ listingId: id })
+            });
+            const ans = await res.json();
+            alert(ans.message || "Refund processed.");
+            pollServerState();
         });
     });
+}
+
+async function submitAdminFeeUpdate(e) {
+    e.preventDefault();
+    const payload = {
+        commissionPercent: parseFloat(document.getElementById("cfg-commission-pct").value) || 0.5,
+        sellerReg: parseFloat(document.getElementById("cfg-seller-reg").value) || 0,
+        sellerMonthly: parseFloat(document.getElementById("cfg-seller-monthly").value) || 500,
+        buyerReg: parseFloat(document.getElementById("cfg-buyer-reg").value) || 0,
+        buyerMonthly: parseFloat(document.getElementById("cfg-buyer-monthly").value) || 500,
+        providerReg: parseFloat(document.getElementById("cfg-provider-reg").value) || 0,
+        providerMonthly: parseFloat(document.getElementById("cfg-provider-monthly").value) || 500
+    };
+    const res = await fetch(`${API_URL}/admin/update-fees`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const ans = await res.json();
+    alert(ans.message || "Settings saved!");
+    renderAdminDashboard();
 }

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: samakilink-africa
+    runtime: docker
+    dockerfilePath: ./Dockerfile.samaki
+    branch: samakilink-live
+    plan: free
+    healthCheckPath: /api/market-fairness
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: TZ
+        value: Africa/Nairobi
